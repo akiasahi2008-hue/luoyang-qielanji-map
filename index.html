@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>洛陽ミクロGIS — 北魏洛陽 区域・里坊（『洛陽伽藍記』）Phase 1 最小表示</title>
-  <meta name="description" content="北魏・楊衒之『洛陽伽藍記』をもとに、北魏洛陽の外郭・内城・宮城・苑囿・市場・里坊45を、宮前閶闔門を原点とする城内ローカル座標（メートル）で描く模式地図。Phase 1 最小表示。">
+  <title>洛陽ミクロGIS — 北魏洛陽 区域・里坊・施設180（『洛陽伽藍記』）</title>
+  <meta name="description" content="北魏・楊衒之『洛陽伽藍記』をもとに、北魏洛陽の区域13・里坊45・施設180（寺83〈立条44・傍及25・郭外14〉・宮殿・官閣・官署・邸宅・門・池園・橋など）を、宮前閶闔門を原点とする城内ローカル座標（メートル）で描く模式ミクロGIS。施設カード（原文句・和訳リンク・確度・人物逸話24）と異体字吸収検索、ズーム連動のマーカー間引きを備える。">
   <meta name="theme-color" content="#2c261f">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="css/style.css">
@@ -14,7 +14,13 @@
     <header id="topbar">
       <div class="brand">
         <h1>洛陽ミクロGIS</h1>
-        <p class="subtitle">『洛陽伽藍記』による北魏洛陽城 区域・里坊 ／ Phase 1 最小表示（模式図）</p>
+        <p class="subtitle">『洛陽伽藍記』による北魏洛陽城 区域・里坊・施設 ／ 施設180（配置163・未配置3・郭外14）・人物逸話24</p>
+      </div>
+      <div class="search-wrap" role="search">
+        <input id="search-input" type="search" autocomplete="off" spellcheck="false"
+               placeholder="施設・人物・区域・里坊を検索（異体字吸収）" aria-label="施設・人物・区域・里坊を検索"
+               aria-controls="search-results" aria-autocomplete="list">
+        <div id="search-results" class="search-results" role="listbox" hidden></div>
       </div>
       <div class="header-actions">
         <div id="stats" class="stats" aria-live="polite">データを読み込み中…</div>
@@ -36,7 +42,7 @@
       </div>
 
       <aside id="info" class="info" aria-live="polite">
-        <p class="info-default">区域または里坊をクリックすると、『洛陽伽藍記』の原文・位置の根拠・確度・注記を表示します。<br>ドラッグで移動、ホイールで拡大・縮小できます。<br><strong>模式図</strong>です。位置は原文の相対記載と復原研究から推定したもので、実測の境界ではありません。線種で確度を示します（実線＝高／破線＝中／点線＝低）。<br>「外郭」「内城」「宮城」「皇城」「銅駝街」などは<strong>原文に無い用語</strong>であり、その旨を各カードに注記しています。</p>
+        <p class="info-default">区域・里坊・施設マーカーをクリックすると、原文・確度・根拠・注記・人物逸話を表示します。ドラッグ移動／ホイール拡大、上部の検索（異体字吸収）で施設・人物を探せます。<br><strong>模式図</strong>です（位置は推定、線種: 実線=高／破線=中／点線=低。マーカーは拡大で間引き: 高＋中→全施設）。「外郭」「内城」「宮城」などは<strong>原文に無い用語</strong>として注記しています。</p>
       </aside>
 
       <div id="scalebar" class="scalebar" aria-label="スケールバー">
@@ -61,26 +67,33 @@
             <div class="legend-row"><span class="swatch sw-grid"></span>1里方眼（方300歩・模式）</div>
           </div>
           <div class="legend-notes">
-            <div class="legend-heading">確度（線種）</div>
+            <div class="legend-heading">確度（線種・マーカー）</div>
             <div class="legend-row"><span class="line-sample line-high"></span>高（実線）</div>
             <div class="legend-row"><span class="line-sample line-mid"></span>中（破線）</div>
             <div class="legend-row"><span class="line-sample line-low"></span>低（点線）</div>
             <div class="legend-note">1里＝502.2m（北魏前尺0.279m・暫定）<br>原点＝宮前閶闔門（宮城正門）<br>x東・y南（メートル）</div>
           </div>
         </div>
+        <div class="legend-places" aria-label="施設マーカー凡例">
+          <div class="legend-heading">施設マーカー（施設180：配置163・未配置3・郭外14）</div>
+          <div id="kind-legend" class="kind-legend"></div>
+          <div class="legend-note">マーカー色＝種別、白文字＝種別アイコン。線の実線/破線/点線＝確度 高/中/低。人物・逸話24件は独立マーカーを置かず施設カード内に表示（郭外14は「不在數限」として地図外）。</div>
+        </div>
         <div class="legend-layers" aria-label="レイヤー表示切替">
           <span class="legend-heading">レイヤー</span>
           <label><input type="checkbox" id="toggle-grid" checked> 1里方眼</label>
           <label><input type="checkbox" id="toggle-areas" checked> 区域</label>
+          <label><input type="checkbox" id="toggle-places" checked> 施設</label>
         </div>
-        <div class="legend-zoom" id="zoom-legend">区域13・里坊45（配置43・未配置2）</div>
+        <div class="legend-zoom" id="zoom-legend">区域13・里坊45（配置43・未配置2）・施設163</div>
       </div>
     </main>
   </div>
 
   <noscript>
-    <p class="noscript">この地図の表示には JavaScript が必要です。データは data/areas.json（区域13）と data/fang.json（里坊45：里43・坊2）にあります。北魏・楊衒之『洛陽伽藍記』の原文と復原研究をもとにした模式図であり、位置は推定です。原文に無い用語（外郭・内城・宮城など）は注記して使用しています。</p>
+    <p class="noscript">この地図の表示には JavaScript が必要です。データは data/areas.json（区域13）・data/fang.json（里坊45：里43・坊2）・data/places.json（施設180：寺83〈立条44・傍及25・郭外14〉・宮殿9・台閣11・官署23・礼制5・邸宅11・門20・池園10・橋4・水利1・その他3／配置163・未配置3・郭外14）・data/episodes.json（人物・逸話24）にあります。北魏・楊衒之『洛陽伽藍記』の原文と復原研究をもとにした模式図であり、位置は推定です。原文に無い用語（外郭・内城・宮城など）は注記して使用しています。</p>
   </noscript>
+  <script src="js/search_norm.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

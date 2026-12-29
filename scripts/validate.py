@@ -319,9 +319,6 @@ for token in [".fang", ".fang-label", ".area", ".area-label", ".conf-mid", ".con
 for token in ["data/areas.json", "data/fang.json", "viewBox", "wheel", "pointerdown", "pointermove", "toggle-grid", "toggle-areas", "row-", "../和訳/", "setPointerCapture"]:
     check(token in js, f"app.js に {token} が無い")
 check("fetch('data/areas.json'" in js and "fetch('data/fang.json'" in js, "app.js の fetch パスが想定外")
-# 禁止: 施設マーカー・Phase 2 機能を先取りしていないか（最小表示の確認）
-for token in ["place", "facility", "寺院マーカー", "search-input"]:
-    check(token not in ih, f"index.html に Phase 1 最小表示以外の要素 {token} が含まれる")
 # JS 構文チェック（node があれば）
 try:
     ng = subprocess.run(["node", "--check", str(ROOT / "js" / "app.js")], capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -341,13 +338,170 @@ if shot.is_file():
     b = shot.read_bytes()
     check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"スクリーンショットがPNGでないか小さすぎる: {len(b)} bytes")
 
+after_p1 = checks
+
+# ---------- 8. Phase 2（T2-1〜T2-3） ----------
+p2_required = [
+    "data/places.json", "data/places_specs/temples.json", "data/places_specs/vol0.json", "data/places_specs/vol1.json",
+    "data/places_specs/vol2.json", "data/places_specs/vol3.json", "data/places_specs/vol4.json", "data/places_specs/vol5.json",
+    "data/episodes.json", "data/episodes_spec.json", "scripts/generate_places.py", "scripts/generate_episodes.py",
+    "js/search_norm.js", "assets/screenshots/phase2_overview.png", "assets/screenshots/phase2_facility_card.png",
+]
+for f in p2_required:
+    check((ROOT / f).is_file(), f"Phase 2 必須ファイルが無い: {f}")
+
+# 生成物の一致（原文照合に失敗すれば生成中止される）
+gp = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "generate_places.py"), "--check"],
+                    capture_output=True, text=True, encoding="utf-8", errors="replace")
+check(gp.returncode == 0, f"generate_places.py --check 失敗: {(gp.stdout or '') + (gp.stderr or '')}")
+ge = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "generate_episodes.py"), "--check"],
+                    capture_output=True, text=True, encoding="utf-8", errors="replace")
+check(ge.returncode == 0, f"generate_episodes.py --check 失敗: {(ge.stdout or '') + (ge.stderr or '')}")
+
+pl = load(ROOT / "data" / "places.json")
+pls = pl["summary"]
+places = pl["places"]
+ids = [p["id"] for p in places]
+check(len(ids) == len(set(ids)), "places.json: id重複")
+check(pl["generator"] == "scripts/generate_places.py", "places.json generator 不正")
+check(pls["total"] == 180 and len(places) == 180, f"places.json 総数が180でない: {len(places)}")
+exp_kinds = {"寺": 83, "宮殿": 9, "台閣": 11, "官署": 23, "礼制": 5, "邸宅": 11, "門": 20, "池園": 10, "橋": 4, "水利": 1, "その他": 3}
+check(pls["by_kind"] == exp_kinds, f"places.json by_kind 不一致: {pls['by_kind']}")
+check(pl["kinds"] == list(exp_kinds.keys()), "places.json kinds 順序が想定外")
+check(pls["by_confidence"] == {"高": 4, "中": 82, "低": 94}, f"places.json by_confidence 不一致: {pls['by_confidence']}")
+check(pls["by_status"] == {"配置": 163, "未配置": 3, "郭外": 14}, f"places.json by_status 不一致: {pls['by_status']}")
+check(pls["temples"] == {"total": 83, "by_subtype": {"立条": 44, "傍及": 25, "郭外": 14}}, f"places.json temples 内訳不一致: {pls['temples']}")
+check([u["name"] for u in pls["unplaced"]] == ["般若寺", "禪林寺", "靈覺寺"], f"places.json 未配置施設の顔ぶれが一致しない: {[u['name'] for u in pls['unplaced']]}")
+check(len(pls["guowai"]) == 14, f"places.json 郭外が14件でない: {len(pls['guowai'])}")
+check(sum(v["total"] for v in pls["by_volume"].values()) == 180, "places.json by_volume 合計が180でない")
+
+# 巻別件数（生成物から独立に再計算して照合）
+vc = Counter(p["volume"] for p in places)
+for v in IDS:
+    check(pls["by_volume"][v]["total"] == vc.get(v, 0), f"places.json by_volume {v} 不一致")
+exp_vol_totals = {"序": 14, "巻1": 73, "巻2": 34, "巻3": 22, "巻4": 18, "巻5": 19}
+for v, n in exp_vol_totals.items():
+    check(vc.get(v, 0) == n, f"巻別施設数 {v}: {vc.get(v, 0)} != {n}")
+
+for p in places:
+    lab = f"places.json {p['id']}({p['name']})"
+    for k in ["id", "name", "kind", "subtype", "volume", "row", "source_text", "pos_text", "status", "confidence", "basis", "link"]:
+        check(k in p, f"{lab}: 必須項目 {k} が無い")
+    check(p["kind"] in exp_kinds, f"{lab}: kind不正 {p['kind']}")
+    check(p["confidence"] in ("高", "中", "低"), f"{lab}: confidence不正")
+    check(p["status"] in ("配置", "未配置", "郭外"), f"{lab}: status不正")
+    check(p["line"] == p["row"] + 3, f"{lab}: line != row+3")
+    check(quote_ok(p["volume"], p["row"], p["source_text"]), f"{lab}: source_text が原文に無い")
+    check(p["link"] == f"../和訳/{p['volume']}.html#row-{p['row']}", f"{lab}: link 不一致 {p['link']}")
+    check(p["row"] in [int(x) for x in re.findall(r'id="row-(\d+)"', html[p["volume"]])], f"{lab}: HTMLに row-{p['row']} が無い")
+    check(bool(p["basis"]), f"{lab}: basis空")
+    if p["status"] == "配置":
+        check(p["x"] is not None and p["y"] is not None, f"{lab}: 配置なのに座標なし")
+        if p["x"] is not None:
+            check(ve["x0"] <= p["x"] <= ve["x1"] and ve["y0"] <= p["y"] <= ve["y1"], f"{lab}: 座標が view_extent 外")
+    else:
+        check(p["x"] is None and p["y"] is None, f"{lab}: {p['status']} なのに座標がある")
+    if p["status"] == "郭外":
+        check("不在數限" in (p["basis"] + p["note"]), f"{lab}: 郭外の「不在數限」注記が無い")
+    if p["kind"] == "寺" and p["subtype"] == "立条":
+        check(p["confidence"] in ("高", "中", "低"), f"{lab}: 立条の確度不正")
+
+# 寺院（立条44・傍及25・郭外14）の原文句は Phase 0 temples.json のものと一致すること
+ph_temples = load(ROOT / "data" / "phase0" / "temples.json")["temples"]
+ph_rates = {(t["id"]): t for t in ph_temples}
+# id 対応: place-T002 -> t-002
+tmap = {"place-T" + t["id"].split("-")[1]: t for t in ph_temples if t["class"] in ("立条", "傍及", "郭外")}
+for p in places:
+    if p["kind"] != "寺":
+        continue
+    t = tmap.get(p["id"])
+    check(t is not None, f"{p['id']}: Phase 0 寺院に対応が無い")
+    if t:
+        check(p["name"] == t["name"] and p["volume"] == t["volume"] and p["row"] == t["row"] and p["source_text"] == t["source_text"], f"{p['id']}: Phase 0 寺院と名称/巻/row/原文句が不一致")
+        check(p["subtype"] == t["class"], f"{p['id']}: subtype が Phase 0 の class と不一致")
+
+# 人物・逸話（episodes.json）
+ep = load(ROOT / "data" / "episodes.json")
+eps = ep["episodes"]
+es = ep["summary"]
+check(ep["generator"] == "scripts/generate_episodes.py", "episodes.json generator 不正")
+check(es["total"] == 24 and len(eps) == 24, f"episodes 件数が24でない: {len(eps)}")
+check(es["by_category"] == {"人物": 8, "逸話": 9, "祥異": 4, "事件": 3}, f"episodes by_category 不一致: {es['by_category']}")
+check(es["facilities_with_episodes"] == 21, f"episodes 対象施設数が21でない: {es['facilities_with_episodes']}")
+check(es["unique_persons"] == 23, f"episodes 人物数が23でない: {es['unique_persons']}")
+check(len(set(e["id"] for e in eps)) == 24, "episodes: id重複")
+pmap = {p["id"]: p for p in places}
+for e in eps:
+    check(e["facility_id"] in pmap, f"episodes {e['id']}: facility_id が places.json に無い")
+    if e["facility_id"] in pmap:
+        check(pmap[e["facility_id"]]["name"] == e["facility_name"], f"episodes {e['id']}: facility_name 不一致")
+    check(e["category"] in ("人物", "逸話", "祥異", "事件"), f"episodes {e['id']}: category不正")
+    check(e["line"] == e["row"] + 3, f"episodes {e['id']}: line != row+3")
+    check(quote_ok(e["volume"], e["row"], e["source_text"]), f"episodes {e['id']}: source_text が原文に無い")
+    check(e["link"] == f"../和訳/{e['volume']}.html#row-{e['row']}", f"episodes {e['id']}: link 不一致")
+    check(e["row"] in [int(x) for x in re.findall(r'id="row-(\d+)"', html[e["volume"]])], f"episodes {e['id']}: HTMLに row-{e['row']} が無い")
+    check(bool(e["title"]) and bool(e["summary"]), f"episodes {e['id']}: title/summary空")
+    for person in e.get("persons", []):
+        check(person in es["persons"], f"episodes {e['id']}: 人物 {person} が persons 集計に無い")
+
+# 検索正規化（search_norm.js）
+sn = (ROOT / "js" / "search_norm.js").read_text(encoding="utf-8")
+for token in ["LuoyangSearchNorm", "CHAR_MAP", "normalize", "NFKC", "竜"]:
+    check(token in sn, f"search_norm.js に {token} が無い")
+try:
+    node_test = (
+        "require('./js/search_norm.js');const n=globalThis.LuoyangSearchNorm.normalize;"
+        "const pairs=[['龍華寺','竜華寺'],['德','徳'],['佛','仏'],['惠','恵'],['卷','巻'],['尒朱','爾朱']];"
+        "for(const [a,b] of pairs){if(n(a)!==n(b)){console.error('NG',a,b,n(a),n(b));process.exit(1);}}"
+        "console.log('OK');"
+    )
+    nt = subprocess.run(["node", "-e", node_test], cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    check(nt.returncode == 0, f"search_norm.js の異体字吸収テスト失敗: {(nt.stdout or '') + (nt.stderr or '')}")
+except FileNotFoundError:
+    pass
+
+# UI 配線（Phase 2）
+for token in ['id="search-input"', 'id="search-results"', 'id="kind-legend"', 'id="toggle-places"', 'src="js/search_norm.js"',
+              '施設180', '配置163', '未配置3', '郭外14', '人物逸話24', '異体字吸収', '不在數限', 'data/episodes.json', 'data/places.json']:
+    check(token in ih, f"index.html に Phase 2 要素 {token} が無い")
+for token in [".search-wrap", ".search-result", ".kind-chip", ".place-marker", ".place-dot", ".place-glyph", ".place-label", ".episode", ".rel-btn", ".kind-legend"]:
+    check(token in css, f"style.css に Phase 2 クラス {token} が無い")
+for token in ["data/places.json", "data/episodes.json", "place-marker", "rel-btn", "search-input", "focusFacility", "episodesByFacility",
+              "updateMarkerScaleAndVisibility", "OVERVIEW_ALL_THRESHOLD", "showFacility", "LuoyangSearchNorm", "kind-legend"]:
+    check(token in js, f"app.js に Phase 2 機能 {token} が無い")
+for token in ['getElementById("search-input")', 'id="search-input"']:
+    pass
+check("search-input" in js and "search-results" in js, "app.js の検索要素参照が無い")
+# 間引き: 表示幅が閾値より広いとき低確度を出さない実装であること
+check("showAll || m.conf !== '低'" in js, "app.js の間引きロジック（高＋中→全施設）が想定と異なる")
+
+# README・報告書・スクリーンショット（Phase 2）
+for s in ["Phase 2", "施設180", "配置163", "未配置3", "郭外14", "T2-1", "T2-2", "T2-3", "data/places.json", "data/episodes.json",
+          "scripts/generate_places.py", "scripts/generate_episodes.py", "phase2_overview.png", "phase2_facility_card.png", "異体字吸収"]:
+    check(s in readme, f"README.md に Phase 2 の記載が無い: {s}")
+for s in ["Phase 2", "T2-1", "T2-2", "T2-3", "施設180", "立条44", "傍及25", "郭外14"]:
+    check(s in report, f"data/volumes.md に Phase 2 の記載が無い: {s}")
+for name in ["phase2_overview.png", "phase2_facility_card.png"]:
+    sp = ROOT / "assets" / "screenshots" / name
+    if sp.is_file():
+        b = sp.read_bytes()
+        check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"{name} がPNGでないか小さすぎる: {len(b)} bytes")
+
 # ---------- 出力 ----------
-print("Phase 1 validation (plus Phase 0)")
+p1_checks = after_p1 - p0_checks
+p2_checks = checks - after_p1
+print("Phase 2 validation (plus Phase 0, Phase 1)")
 print(f"  Phase 0: checks {p0_checks} / errors {p0_errors}")
+print(f"  Phase 1: checks {p1_checks}")
 print(f"  fang: total {fj['summary']['total']} (里{fj['summary']['ri']}/坊{fj['summary']['fang']}) placed {fj['summary']['placed']} unplaced {fj['summary']['unplaced']} conf {fj['summary']['by_confidence']}")
 print(f"  areas: {len(areas)} conf {dict(ac)} kinds {dict(ak)}")
 print(f"  comparison: {len(rows)} rows {dict(st)}")
-print(f"  Phase 1 checks: {checks - p0_checks} / total checks: {checks} / errors: {len(errors)}")
+print(f"  Phase 2: checks {p2_checks}")
+print(f"  places: total {pls['total']} by_kind {pls['by_kind']}")
+print(f"          conf {pls['by_confidence']} status {pls['by_status']} temples {pls['temples']['by_subtype']}")
+print(f"          by_volume " + " ".join(f"{v}:{pls['by_volume'][v]['total']}" for v in IDS))
+print(f"  episodes: total {es['total']} {es['by_category']} facilities {es['facilities_with_episodes']} persons {es['unique_persons']}")
+print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks}) / errors: {len(errors)}")
 if errors:
     for e in errors:
         print("  ERROR:", e)

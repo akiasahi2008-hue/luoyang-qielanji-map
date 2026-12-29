@@ -1,0 +1,10 @@
+{
+  "_note": "Phase 2 (T2-1) 巻4（城西）の非寺院施設。台閣1・池園1・邸宅1・橋1・水利1＝5件。",
+  "facilities": [
+    {"id": "place-4-01", "name": "皇女臺", "kind": "台閣", "subtype": "臺", "volume": "巻4", "row": 20, "source_text": "市南有皇女臺，漢大將軍梁冀所造，猶高五丈餘。", "pos_text": "洛陽大市の南", "ward": "", "area": "城西（大市南）", "placement_status": "配置", "placement": {"type": "xy", "x": -3013.2, "y": 1560.0}, "confidence": "中", "basis": "洛陽大市（y=417.4〜1,421.8）の南（r20）。大市の南縁から約140m南に模式配置。", "note": "漢大將軍梁冀造。高五丈餘。上に靈仙寺（r20）。臺西に河陽縣臺、臺東に侯剛宅。"},
+    {"id": "place-4-02", "name": "土山魚池", "kind": "池園", "subtype": "池", "volume": "巻4", "row": 20, "source_text": "市西北有土山魚池，亦冀之所造。", "pos_text": "洛陽大市の西北", "ward": "", "area": "城西（大市西北）", "placement_status": "配置", "placement": {"type": "xy", "x": -3720.0, "y": 320.0}, "confidence": "低", "basis": "洛陽大市の西北（r20）。大市の北西に模式配置。", "note": "梁冀の造る所。采土築山、十里九阪、以象二崤。"},
+    {"id": "place-4-03", "name": "侯剛宅", "kind": "邸宅", "subtype": "宅", "volume": "巻4", "row": 20, "source_text": "臺東有侍中侯剛宅。", "pos_text": "皇女臺の東", "ward": "", "area": "城西（皇女臺東）", "placement_status": "配置", "placement": {"type": "xy", "x": -2750.0, "y": 1560.0}, "confidence": "中", "basis": "皇女臺の東（r20）。皇女臺(-3013.2,1560)の東に模式配置。", "note": "侍中侯剛の宅。"},
+    {"id": "place-4-04", "name": "長分橋（張方橋）", "kind": "橋", "subtype": "石橋", "volume": "巻4", "row": 47, "source_text": "出閶闔門城外七里，有長分橋。", "pos_text": "閶闔門城外七里", "ward": "", "area": "城西（外郭西辺）", "placement_status": "配置", "placement": {"type": "xy", "x": -5000.0, "y": -699.0}, "confidence": "中", "basis": "城門閶闔門(-1491.2,-699)の外七里＝西へ約3,515m（r47）。外郭西边付近に模式配置。", "note": "別名 張方橋・張夫人橋（c-08）。r48「或云…因名為張方橋也。未知孰是」。r24「張方橋，即漢之夕陽亭也」。西に千金堰。"},
+    {"id": "place-4-05", "name": "千金堰", "kind": "水利", "subtype": "堰", "volume": "巻4", "row": 49, "source_text": "長分橋西，有千金堰。", "pos_text": "長分橋の西", "ward": "", "area": "城西（長分橋西）", "placement_status": "配置", "placement": {"type": "xy", "x": -5160.0, "y": -699.0}, "confidence": "中", "basis": "長分橋の西（r49）。長分橋(-5000,-699)の西に模式配置（図郭西端）。", "note": "計其水利、日益千金、因以為名。都水使者陳勰所造。"}
+  ]
+}

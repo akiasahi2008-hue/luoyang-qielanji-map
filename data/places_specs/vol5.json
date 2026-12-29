@@ -1,0 +1,8 @@
+{
+  "_note": "Phase 2 (T2-1) 巻5（城北）の非寺院施設。その他1（閱武場）・邸宅2＝3件。宋雲・惠生行紀の西域寺院は洛陽の施設ではないため対象外（Phase 0で西域5寺として別記）。",
+  "facilities": [
+    {"id": "place-5-01", "name": "閱武場", "kind": "その他", "subtype": "軍事施設", "volume": "巻5", "row": 0, "source_text": "寺前有閱武場", "pos_text": "禪虛寺の前", "ward": "", "area": "城北（大夏門外）", "placement_status": "配置", "placement": {"type": "xy", "x": -650.0, "y": -2420.0}, "confidence": "低", "basis": "禪虛寺（大夏門御道西、-650,-2350）の前（r0）。寺の北に模式配置。", "note": "歲終農隙、甲士習戰。千乘萬騎、常在於此。"},
+    {"id": "place-5-02", "name": "宋雲宅", "kind": "邸宅", "subtype": "宅", "volume": "巻5", "row": 5, "source_text": "聞義里有敦煌人宋雲宅，雲與惠生俱使西域也。", "pos_text": "聞義里内", "ward": "聞義里", "area": "城北（聞義里）", "placement_status": "配置", "placement": {"type": "fang", "anchor_id": "fang-043", "rx": 0.50, "ry": 0.50}, "confidence": "低", "basis": "聞義里内（r5）。聞義里セル内に模式配置。", "note": "宋雲は惠生と共に西域に使す。"},
+    {"id": "place-5-03", "name": "郭文遠宅", "kind": "邸宅", "subtype": "宅", "volume": "巻5", "row": 4, "source_text": "唯冠軍將軍郭文遠遊憩其中，堂宇園林，匹於邦君。", "pos_text": "上商里（聞義里）", "ward": "聞義里", "area": "城北（聞義里）", "placement_status": "配置", "placement": {"type": "fang", "anchor_id": "fang-043", "rx": 0.25, "ry": 0.75}, "confidence": "低", "basis": "上商里（高祖改名聞義里）に郭文遠が遊憩した（r3-r4）。聞義里セル内に模式配置。", "note": "冠軍將軍郭文遠。堂宇園林、匹於邦君。"}
+  ]
+}

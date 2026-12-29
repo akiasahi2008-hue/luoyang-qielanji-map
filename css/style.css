@@ -472,6 +472,211 @@ html, body {
   line-height: 1.7;
 }
 
+/* ---- Phase 2: search, kind legend, facility markers, episodes ---- */
+.search-wrap {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 380px;
+  min-width: 170px;
+}
+#search-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #6f6250;
+  border-radius: 7px;
+  background: #fffbf3;
+  color: var(--ink);
+  font-family: var(--cjk-sans);
+  font-size: 13px;
+  line-height: 1.3;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+#search-input::placeholder { color: #8a7a66; }
+#search-input:focus { outline: 2px solid #e1b05d; outline-offset: 1px; }
+.search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: min(420px, 86vw);
+  max-height: min(64vh, 560px);
+  overflow: auto;
+  padding: 6px;
+  background: #fffbf3;
+  color: var(--ink);
+  border: 1px solid #a8957a;
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(20, 15, 8, 0.28);
+  font-size: 12px;
+  z-index: 20;
+}
+.search-results[hidden] { display: none; }
+.search-group-label {
+  padding: 6px 8px 3px;
+  border-top: 1px solid #e4d8c4;
+  color: #7b6a56;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.search-group-label:first-child { border-top: none; }
+.search-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.search-result:hover, .search-result.active { background: #f3e3c3; }
+.search-result:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.search-text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.search-name {
+  font-family: var(--cjk-serif);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.search-sub { font-size: 10.5px; line-height: 1.4; color: #6b5b47; overflow-wrap: anywhere; }
+.search-mark {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.search-empty, .search-more { margin: 0; padding: 10px; color: #6b5b47; font-size: 11px; line-height: 1.6; }
+
+.kind-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: #fff;
+  font-family: var(--cjk-sans);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+.kind-chip.chip-legend { width: 17px; height: 17px; font-size: 10px; }
+.kind-chip.chip-card { width: 22px; height: 22px; font-size: 12px; margin-right: 4px; vertical-align: middle; }
+.kind-chip.chip-search { width: 20px; height: 20px; margin-top: 1px; font-size: 10.5px; }
+
+.legend-places {
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(150, 130, 100, 0.3);
+}
+.kind-legend { display: grid; grid-template-columns: repeat(4, auto); gap: 1px 10px; }
+.legend-row.kind-legend-row { gap: 4px; }
+.kind-legend-label { font-size: 10.5px; }
+.legend-places .legend-note { white-space: normal; max-width: 520px; }
+
+.layer-places { pointer-events: none; }
+.place-marker { pointer-events: visiblePainted; cursor: pointer; }
+.place-hit { fill: transparent; pointer-events: all; }
+.place-dot {
+  stroke: #fffaf0;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+.place-glyph {
+  fill: #fff;
+  font-family: var(--cjk-sans);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.18);
+  stroke-width: 2px;
+}
+.place-marker:hover .place-dot { stroke: #2c261f; stroke-width: 2.4px; }
+.place-marker.selected .place-dot { stroke: #1a140d; stroke-width: 3px; }
+.place-marker.conf-mid .place-dot { stroke-dasharray: 4 2; }
+.place-marker.conf-low .place-dot { fill-opacity: 0.58; stroke-dasharray: 1.5 2; stroke-opacity: 0.9; }
+.place-marker.conf-low .place-glyph { fill-opacity: 0.88; }
+
+.place-label {
+  fill: #2e2419;
+  font-family: var(--cjk-serif);
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgba(255, 250, 240, 0.9);
+  stroke-width: 8px;
+}
+
+.episode {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid #e2d6c2;
+  border-radius: 6px;
+}
+.episode-title { font-family: var(--cjk-serif); font-weight: 700; font-size: 12.5px; color: #4a2c16; }
+.episode-meta { color: #7a6a57; font-size: 10.5px; margin: 1px 0 3px; }
+.episode-quote { font-family: var(--cjk-serif); font-size: 12.5px; color: #2e2419; }
+.episode-summary { color: #4d4336; font-size: 11.5px; line-height: 1.55; margin-top: 2px; }
+.episode-tag {
+  display: inline-block;
+  padding: 0 6px;
+  margin-right: 4px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  background: #8a5a2b;
+}
+.episode-tag.cat-人物 { background: #7a3e5c; }
+.episode-tag.cat-逸話 { background: #8a5a2b; }
+.episode-tag.cat-祥異 { background: #4c6b3c; }
+.episode-tag.cat-事件 { background: #7a3a2a; }
+
+.rel-list { margin: 0; padding: 0; list-style: none; }
+.rel-list li { margin-bottom: 3px; }
+.rel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rel-btn:hover { background: #f3e3c3; text-decoration: underline; }
+.rel-kind-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+
+.info { max-height: calc(100% - 320px); }
+.north { bottom: 260px; }
+
+@media (max-width: 1100px) {
+  .search-wrap { max-width: 260px; }
+  .stats { display: none; }
+}
 @media (max-width: 900px) {
   .brand .subtitle { display: none; }
   .stats { display: none; }

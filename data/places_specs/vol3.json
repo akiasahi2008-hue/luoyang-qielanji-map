@@ -1,0 +1,10 @@
+{
+  "_note": "Phase 2 (T2-1) 巻3（城南）の非寺院施設。礼制3・官署1・橋1＝5件。",
+  "facilities": [
+    {"id": "place-3-01", "name": "靈臺", "kind": "礼制", "subtype": "臺", "volume": "巻3", "row": 11, "source_text": "寺東有靈臺一所，基址雖頹，猶高五丈餘，即是漢光武所立者。", "pos_text": "景明寺の東", "ward": "", "area": "城南（景明寺東）", "placement_status": "配置", "placement": {"type": "xy", "x": 650.0, "y": 2774.0}, "confidence": "中", "basis": "景明寺（宣陽門外一里御道東、250,2774）の東（r11）。東へ約400mに模式配置。", "note": "漢光武所立。基址雖頹、猶高五丈餘。汝南王が磚浮圖を造る。"},
+    {"id": "place-3-02", "name": "辟雍", "kind": "礼制", "subtype": "辟雍", "volume": "巻3", "row": 11, "source_text": "靈臺東辟雍，是魏武帝所立者。", "pos_text": "靈臺の東", "ward": "", "area": "城南（靈臺東）", "placement_status": "配置", "placement": {"type": "xy", "x": 900.0, "y": 2774.0}, "confidence": "中", "basis": "靈臺の東（r11）。靈臺(650,2774)の東に模式配置。", "note": "魏武帝所立。"},
+    {"id": "place-3-03", "name": "明堂", "kind": "礼制", "subtype": "明堂", "volume": "巻3", "row": 11, "source_text": "造明堂於辟雍之西南，上圓下方，八窗四闥。", "pos_text": "辟雍の西南", "ward": "", "area": "城南（辟雍西南）", "placement_status": "配置", "placement": {"type": "xy", "x": 780.0, "y": 2960.0}, "confidence": "中", "basis": "辟雍の西南（r11）。辟雍(900,2774)の南西に模式配置。", "note": "正光中造。上圓下方、八窗四闥。"},
+    {"id": "place-3-04", "name": "漢國子學堂", "kind": "官署", "subtype": "文教", "volume": "巻3", "row": 13, "source_text": "開陽門御道東有漢國子學堂。", "pos_text": "開陽門御道東", "ward": "勸學里", "area": "城南（開陽門外）", "placement_status": "配置", "placement": {"type": "xy", "x": 1450.0, "y": 2520.0}, "confidence": "低", "basis": "開陽門御道東（r13）。開陽門(1150,2271.8)の外・御道東に模式配置。", "note": "堂前に三種字石経・石碑・典論碑。高祖題為勸學里。"},
+    {"id": "place-3-05", "name": "永橋", "kind": "橋", "subtype": "浮橋", "volume": "巻3", "row": 20, "source_text": "宣陽門外四里，至洛水上，作浮橋，所謂永橋也。", "pos_text": "宣陽門外四里・洛水上", "ward": "", "area": "城南（洛水）", "placement_status": "配置", "placement": {"type": "xy", "x": 0.0, "y": 4280.6}, "confidence": "高", "basis": "宣陽門(0,2271.8)の外四里=2,008.8m、洛水上（r20）。", "note": "浮橋。南北両岸に華表（舉高二十丈、r22）。"}
+  ]
+}
