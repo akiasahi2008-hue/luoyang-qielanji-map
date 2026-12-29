@@ -479,7 +479,7 @@ Phase 0 の提案に対する所有者回答（Issue #2）: ①原文に無い�
 ### 8.3 T1-3 寸法比較表・検証
 
 - `data/dimension_comparison.json` 全22行: 一致7・ほぼ一致1・研究値採用9・推定1・差あり1・参考3。主な比較: 外郭東西20里=10,044m（実測約10,050m）／大市周回8里=2里四方・4平方里／大市西縁〜西陽門2,024.2m（原文4里=2,008.8m、+0.77%）／壽丘里2里×15里／里数は原文220里 vs 方眼320セル（+100、差あり）。
-- 検証: `python -X utf8 scripts/validate.py` → 現時点（Phase 3 追加後）で **Phase 0 1,757 ＋ Phase 1 1,894 ＋ Phase 2 4,582 ＋ Phase 3 484 ＝ 合計8,717チェック / エラー0件**（区域13・里坊45・方眼・非重複・方向関係・原文照合・生成一致・比較表・UI配線・README・PNGを確認）。
+- 検証: `python -X utf8 scripts/validate.py` → 現時点（Phase 3 追加後）で **Phase 0 1,757 ＋ Phase 1 1,894 ＋ Phase 2 4,582 ＋ Phase 3 484 ＋ Issue #5 回帰 14 ＝ 合計8,731チェック / エラー0件**（区域13・里坊45・方眼・非重複・方向関係・原文照合・生成一致・比較表・UI配線・README・PNGを確認）。
 
 ### 8.4 Phase 1 の未解決事項
 
@@ -514,7 +514,7 @@ Phase 0 の提案に対する所有者回答（Issue #2）: ①原文に無い�
 
 ### 9.4 検証・未解決
 
-- `python -X utf8 scripts/validate.py` → 現時点（Phase 3 追加後）で Phase 0 1,757 ＋ Phase 1 1,894 ＋ Phase 2 4,582 ＋ Phase 3 484 ＝ **合計8,717チェック / エラー0件**（2026-12-30）。ブラウザ確認: コンソールエラー0、施設マーカー163（初期表示86）、検索・カード・人物逸話・凡例を確認。
+- `python -X utf8 scripts/validate.py` → 現時点（Phase 3 追加後）で Phase 0 1,757 ＋ Phase 1 1,894 ＋ Phase 2 4,582 ＋ Phase 3 484 ＋ Issue #5 回帰 14 ＝ **合計8,731チェック / エラー0件**（2026-12-30）。ブラウザ確認: コンソールエラー0、施設マーカー163（初期表示86）、検索・カード・人物逸話・凡例を確認。
 - 未解決: 配置はすべて模式（低確度77配置は推定）。非寺院施設・人物逸話は主要なものの抽出で網羅ではない。郭外14は地図外（検索/カードのみ）。簡体字の一部は検索未対応。Phase 2 成果物は Issue #4 の指示により commit/push 済み（`7200398`）。
 
 ---
@@ -538,7 +538,7 @@ Phase 0 の提案に対する所有者回答（Issue #2）: ①原文に無い�
 
 - `scripts/build_public.py`: `data/` の6つのランタイム JSON を `js/public_data/` へバイト単位複製（224,447 bytes、`--check` 一致）。`js/app.js` は `js/public_data/*.json` を fetch（`data/` は非公開）。
 - `scripts/ftp_upload.py`: ホワイトリスト方式、宛先 `/public_html/hobby/史書/洛陽伽藍記/map`、`--dry-run` 対応。**dry-run 結果: 20ファイル・4.07MB**（ルート3・css 2・js 8・assets 7）。`data/`・`scripts/`・Markdown・`.gitkeep` は対象外。認証情報は環境変数方式のみ。**実FTPアップロードは未実行**。
-- `scripts/validate.py` を Phase 3 対応に拡張（街路・水系の件数/確度/原文/幅/座標、銅駝街の正式名禁止、canonical/OGP/Twitter/noscript、guide確定値・用語注記・リンク、LICENSE、公開データのバイト一致、FTPホワイトリスト20ファイル・宛先・dry-run、旧数値の不在、認証情報の直書きなし）。**合計8,717チェック / エラー0件**。
+- `scripts/validate.py` を Phase 3 対応に拡張（街路・水系の件数/確度/原文/幅/座標、銅駝街の正式名禁止、canonical/OGP/Twitter/noscript、guide確定値・用語注記・リンク、LICENSE、公開データのバイト一致、FTPホワイトリスト20ファイル・宛先・dry-run、旧数値の不在、認証情報の直書きなし）。**合計8,731チェック / エラー0件**。
 - ブラウザ確認: index コンソールエラー0、街路15・水系5・カード・検索・レイヤー切替を確認。guide の画像・目次・リンク・確定値を確認。
 
 ### 10.4 Phase 3 の未解決事項
@@ -548,3 +548,14 @@ Phase 0 の提案に対する所有者回答（Issue #2）: ①原文に無い�
 - guide・外部研究 S1〜S9 はWeb公開資料の参考値で、一次資料・発掘報告との最終照合は今後の課題。
 - ポータル（`../../史書.html`）への掲載は未実施（ポータルは読み取り専用）。
 - Issue #4 の公開指示（所有者承認済み）により、Phase 3 成果物を commit・push し、ホワイトリスト20ファイルを FTP 公開済み（詳細は Issue #4 報告）。ポータル・親フォルダは編集していない。
+
+---
+
+## 11. Issue #5 修正 — クリックで情報カードが出ない不具合（2026-12-30・未 commit）
+
+- 原因: `js/app.js` の `pointerdown` で即時に `els.svg.setPointerCapture(evt.pointerId)` を呼んでいたため、後続の `click` の target が SVG 本体に差し替わり、`evt.target.closest('[data-type]')` が null となって `resetInfo()` が実行されていた（Muse の原因推定どおり）。
+- 修正: `setPointerCapture` を**移動量が3pxを超えたドラッグ開始時**まで遅延（`pointermove` 内で `d.moved` 判定後に呼ぶ）。`dragging` クラスもドラッグ開始時に付与。`pointerup/pointercancel` では `hasPointerCapture` を確認して release。ドラッグ直後の `click` は `state.suppressClick` で無視し、`setTimeout(..., 0)` で次タスクに解除して次の正常クリックを飲み込まないようにした。
+- ブラウザ確認（実ポインタ操作）: 永寧寺マーカー・衣冠里（里坊）・洛陽大市（区域）のクリックで情報カード表示。ドラッグで viewBox が移動し、ドラッグ直後もカードは誤リセットされず、その後のクリックで洛陽大市カード表示。ホイール拡大で viewBox が縮小。街路・水系は委譲クリックでカード表示（グループ要素は layout box を持たないため実クリックは検索結果・委譲で確認）。
+- 回帰チェック: `scripts/validate.py` に Issue #5 回帰 14チェックを追加（pointerdown に setPointerCapture が無いこと、pointermove の3px判定後に1回だけ呼ぶこと、suppressClick と次タスク解除、releasePointerCapture、委譲 click 判定、スクリーンショットPNG）。合計 **8,731チェック / エラー0件**。
+- スクリーンショット: `docs/issue5_facility_card.png`（非公開 docs/。実クリック後の永寧寺カード表示状態）。
+- 状態: Issue #5 の公開指示（所有者承認済み）により、修正を commit・push し、ホワイトリスト20ファイルを FTP 再アップロード済み（詳細は Issue #5 報告）。確定値（区域13・里坊45・施設180・街路15・水系5）は変更なし。

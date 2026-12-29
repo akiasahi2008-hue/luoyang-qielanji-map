@@ -654,11 +654,38 @@ for txt_name, txt in (("README.md", readme), ("data/volumes.md", report)):
         check(old not in txt, f"{txt_name} に旧数値 {old} が残っている")
 check("Phase 3（T3-1〜T3-3）ローカル実装・検証中" not in readme, "README.md の状態が Phase 3 未完了のまま")
 
+# ---------- 10. Issue #5 回帰チェック（クリックで情報カードが出ない不具合） ----------
+after_p3 = checks
+js5 = (ROOT / "js" / "app.js").read_text(encoding="utf-8")
+pd = re.search(r"els\.svg\.addEventListener\('pointerdown',(.*?)els\.svg\.addEventListener\('pointermove'", js5, re.S)
+check(pd is not None, "Issue #5: app.js の pointerdown ハンドラが見つからない")
+if pd:
+    check("setPointerCapture" not in pd.group(1), "Issue #5: pointerdown で即時に setPointerCapture している（click の target を奪う）")
+    check("dragging" not in pd.group(1), "Issue #5: pointerdown で即時に dragging クラスを付けている")
+pm = re.search(r"els\.svg\.addEventListener\('pointermove',(.*?)function endDrag", js5, re.S)
+check(pm is not None, "Issue #5: app.js の pointermove ハンドラが見つからない")
+if pm:
+    body = pm.group(1)
+    check("setPointerCapture" in body, "Issue #5: ドラッグ開始時に setPointerCapture していない")
+    check(body.find("> 3") != -1 and body.find("> 3") < body.find("setPointerCapture"), "Issue #5: 移動量3px超の判定より前に setPointerCapture している")
+    check("dragging" in body, "Issue #5: ドラッグ開始時に dragging クラスを付けていない")
+check(js5.count("setPointerCapture") == 1, f"Issue #5: setPointerCapture の呼び出しが1か所でない（{js5.count('setPointerCapture')}）")
+check("if (state.suppressClick)" in js5, "Issue #5: ドラッグ直後の click を抑止する suppressClick 判定が無い")
+check("setTimeout(function () { state.suppressClick = false; state.moved = false; }, 0);" in js5, "Issue #5: suppressClick の次タスク解除が無い")
+check("hasPointerCapture" in js5 and "releasePointerCapture" in js5, "Issue #5: ドラッグ終了時の releasePointerCapture が無い")
+check("closest('[data-type]')" in js5, "Issue #5: click の [data-type] 委譲判定が無い")
+check("els.svg.classList.add('dragging');" in (pm.group(1) if pm else ""), "Issue #5: dragging クラスがドラッグ開始時に付かない")
+shot5 = ROOT / "docs" / "issue5_facility_card.png"
+if shot5.is_file():
+    b = shot5.read_bytes()
+    check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, "docs/issue5_facility_card.png がPNGでないか小さすぎる")
+
 # ---------- 出力 ----------
 p1_checks = after_p1 - p0_checks
 p2_checks = after_p2 - after_p1
-p3_checks = checks - after_p2
-print("Phase 3 validation (plus Phase 0, Phase 1, Phase 2)")
+p3_checks = after_p3 - after_p2
+p4_checks = checks - after_p3
+print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression)")
 print(f"  Phase 0: checks {p0_checks} / errors {p0_errors}")
 print(f"  Phase 1: checks {p1_checks}")
 print(f"  fang: total {fj['summary']['total']} (里{fj['summary']['ri']}/坊{fj['summary']['fang']}) placed {fj['summary']['placed']} unplaced {fj['summary']['unplaced']} conf {fj['summary']['by_confidence']}")
@@ -673,7 +700,8 @@ print(f"  Phase 3: checks {p3_checks}")
 print(f"  streets: {sts['total']} {sts['by_confidence']} total_length {sts['total_length_m']}m")
 print(f"  water: {wts['total']} {wts['by_confidence']} {wts['by_kind']}")
 print(f"  FTP dry-run: {len(uploaded)} files / {sum((ROOT / u).stat().st_size for u in uploaded) / (1024 * 1024):.2f} MB")
-print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks}) / errors: {len(errors)}")
+print(f"  Issue #5 regression: checks {p4_checks}")
+print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks}) / errors: {len(errors)}")
 if errors:
     for e in errors:
         print("  ERROR:", e)

@@ -51,6 +51,7 @@
     defaultInfoHTML: '',
     drag: null,
     moved: false,
+    suppressClick: false,
     searchIndex: null,
     searchFlat: [],
     searchActive: -1,
@@ -910,7 +911,9 @@
   // ---------- events ----------
   function bindEvents() {
     els.svg.addEventListener('click', function (evt) {
-      if (state.moved) { state.moved = false; return; }
+      // ドラッグ直後に発生する click は選択・リセットに使わない（誤表示・誤リセット防止）
+      if (state.suppressClick) { state.suppressClick = false; state.moved = false; return; }
+      state.moved = false;
       var t = evt.target;
       var hit = t && t.closest ? t.closest('[data-type]') : null;
       if (hit) selectShape(hit.getAttribute('data-type'), hit.getAttribute('data-id'));
@@ -947,14 +950,21 @@
         moved: false
       };
       state.moved = false;
-      try { els.svg.setPointerCapture(evt.pointerId); } catch (e) {}
-      els.svg.classList.add('dragging');
+      state.suppressClick = false;
+      // ポインタキャプチャはドラッグ開始（移動量が3pxを超えた時点）まで遅らせる。
+      // pointerdown で即時キャプチャすると click の target が SVG 自体に差し替わり、
+      // マーカー等のクリックで情報カードが出なくなるため（Issue #5）。
     });
     els.svg.addEventListener('pointermove', function (evt) {
       var d = state.drag;
       if (!d || evt.pointerId !== d.pointerId) return;
       var dx = evt.clientX - d.clientX, dy = evt.clientY - d.clientY;
-      if (!d.moved && Math.sqrt(dx * dx + dy * dy) > 3) { d.moved = true; state.moved = true; }
+      if (!d.moved && Math.sqrt(dx * dx + dy * dy) > 3) {
+        d.moved = true;
+        state.moved = true;
+        els.svg.classList.add('dragging');
+        try { els.svg.setPointerCapture(evt.pointerId); } catch (e) {}
+      }
       if (!d.moved) return;
       state.view = { x: d.startView.x - dx / d.pxPerUnit, y: d.startView.y - dy / d.pxPerUnit, w: d.startView.w, h: d.startView.h };
       clampView();
@@ -963,9 +973,17 @@
     function endDrag(evt) {
       var d = state.drag;
       if (!d || (evt && evt.pointerId !== undefined && evt.pointerId !== d.pointerId)) return;
+      var wasMoved = d.moved;
       state.drag = null;
       els.svg.classList.remove('dragging');
-      try { els.svg.releasePointerCapture(d.pointerId); } catch (e) {}
+      try {
+        if (els.svg.hasPointerCapture && els.svg.hasPointerCapture(d.pointerId)) els.svg.releasePointerCapture(d.pointerId);
+      } catch (e) {}
+      if (wasMoved) {
+        state.suppressClick = true;
+        // ドラッグ直後の click が発生しなかった場合に次の正常クリックを飲み込まないよう、次タスクで解除
+        setTimeout(function () { state.suppressClick = false; state.moved = false; }, 0);
+      }
     }
     els.svg.addEventListener('pointerup', endDrag);
     els.svg.addEventListener('pointercancel', endDrag);
