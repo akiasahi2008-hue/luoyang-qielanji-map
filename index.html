@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>洛陽ミクロGIS — 北魏洛陽 区域・里坊（『洛陽伽藍記』）Phase 1 最小表示</title>
+  <meta name="description" content="北魏・楊衒之『洛陽伽藍記』をもとに、北魏洛陽の外郭・内城・宮城・苑囿・市場・里坊45を、宮前閶闔門を原点とする城内ローカル座標（メートル）で描く模式地図。Phase 1 最小表示。">
+  <meta name="theme-color" content="#2c261f">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="topbar">
+      <div class="brand">
+        <h1>洛陽ミクロGIS</h1>
+        <p class="subtitle">『洛陽伽藍記』による北魏洛陽城 区域・里坊 ／ Phase 1 最小表示（模式図）</p>
+      </div>
+      <div class="header-actions">
+        <div id="stats" class="stats" aria-live="polite">データを読み込み中…</div>
+        <a class="guide-link" href="../和訳/index.html" title="『洛陽伽藍記』和訳 目次を開く">和訳</a>
+        <a class="guide-link" href="../../史書.html" title="史書ポータルを開く">ポータル</a>
+      </div>
+    </header>
+
+    <main id="stage">
+      <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img"
+           aria-label="北魏洛陽の外郭・内城・宮城・苑囿・市場・里坊の模式地図"></svg>
+
+      <div id="loading" class="loading" role="status">データを読み込み中…</div>
+
+      <div id="toolbar" class="toolbar" role="group" aria-label="地図の拡大・縮小">
+        <button id="zoom-in" type="button" title="拡大" aria-label="拡大">＋</button>
+        <button id="zoom-out" type="button" title="縮小" aria-label="縮小">－</button>
+        <button id="zoom-reset" type="button" title="全体表示に戻す" aria-label="全体表示に戻す">⤢</button>
+      </div>
+
+      <aside id="info" class="info" aria-live="polite">
+        <p class="info-default">区域または里坊をクリックすると、『洛陽伽藍記』の原文・位置の根拠・確度・注記を表示します。<br>ドラッグで移動、ホイールで拡大・縮小できます。<br><strong>模式図</strong>です。位置は原文の相対記載と復原研究から推定したもので、実測の境界ではありません。線種で確度を示します（実線＝高／破線＝中／点線＝低）。<br>「外郭」「内城」「宮城」「皇城」「銅駝街」などは<strong>原文に無い用語</strong>であり、その旨を各カードに注記しています。</p>
+      </aside>
+
+      <div id="scalebar" class="scalebar" aria-label="スケールバー">
+        <div id="scale-line" class="scale-line"></div>
+        <span id="scale-label" class="scale-label">—</span>
+      </div>
+
+      <div class="north" aria-label="北は上">
+        <span class="north-arrow">↑</span>
+        <span class="north-label">北</span>
+      </div>
+
+      <div id="legend" class="legend" aria-label="凡例">
+        <div class="legend-cols">
+          <div>
+            <div class="legend-row"><span class="swatch sw-fang"></span>里坊（45）</div>
+            <div class="legend-row"><span class="swatch sw-outer"></span>外郭（原文に無い用語）</div>
+            <div class="legend-row"><span class="swatch sw-inner"></span>内城（原文に無い用語）</div>
+            <div class="legend-row"><span class="swatch sw-palace"></span>宮城（原文に無い用語）</div>
+            <div class="legend-row"><span class="swatch sw-garden"></span>苑囿（華林園・西遊園など）</div>
+            <div class="legend-row"><span class="swatch sw-market"></span>市場（大市・小市・四通市）</div>
+            <div class="legend-row"><span class="swatch sw-grid"></span>1里方眼（方300歩・模式）</div>
+          </div>
+          <div class="legend-notes">
+            <div class="legend-heading">確度（線種）</div>
+            <div class="legend-row"><span class="line-sample line-high"></span>高（実線）</div>
+            <div class="legend-row"><span class="line-sample line-mid"></span>中（破線）</div>
+            <div class="legend-row"><span class="line-sample line-low"></span>低（点線）</div>
+            <div class="legend-note">1里＝502.2m（北魏前尺0.279m・暫定）<br>原点＝宮前閶闔門（宮城正門）<br>x東・y南（メートル）</div>
+          </div>
+        </div>
+        <div class="legend-layers" aria-label="レイヤー表示切替">
+          <span class="legend-heading">レイヤー</span>
+          <label><input type="checkbox" id="toggle-grid" checked> 1里方眼</label>
+          <label><input type="checkbox" id="toggle-areas" checked> 区域</label>
+        </div>
+        <div class="legend-zoom" id="zoom-legend">区域13・里坊45（配置43・未配置2）</div>
+      </div>
+    </main>
+  </div>
+
+  <noscript>
+    <p class="noscript">この地図の表示には JavaScript が必要です。データは data/areas.json（区域13）と data/fang.json（里坊45：里43・坊2）にあります。北魏・楊衒之『洛陽伽藍記』の原文と復原研究をもとにした模式図であり、位置は推定です。原文に無い用語（外郭・内城・宮城など）は注記して使用しています。</p>
+  </noscript>
+  <script src="js/app.js"></script>
+</body>
+</html>

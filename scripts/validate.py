@@ -1,0 +1,355 @@
+# -*- coding: utf-8 -*-
+"""洛陽ミクロGIS 検証スクリプト（Phase 0 + Phase 1）。
+
+- 親フォルダ ../原文, ../和訳, ../解説 は読み取り専用（変更しない）。
+- Phase 0 検証（scripts/validate_phase0.py）を実行し、続けて Phase 1（T1-1〜T1-3）の
+  区域・里坊・方眼・原文照合・比較表・UI配線・README・スクリーンショットを検査する。
+- 実行: python -X utf8 scripts/validate.py
+"""
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT.parent
+IDS = ["序", "巻1", "巻2", "巻3", "巻4", "巻5"]
+
+errors: list[str] = []
+checks = 0
+
+
+def check(cond: bool, msg: str) -> None:
+    global checks
+    checks += 1
+    if not cond:
+        errors.append(msg)
+
+
+def load(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def read_lines(path: Path) -> list[str]:
+    return [l.rstrip("\r\n") for l in path.read_text(encoding="utf-8-sig").splitlines() if l.strip()]
+
+
+orig = {cid: read_lines(SRC / "原文" / f"{cid}.txt") for cid in IDS}
+ja = {cid: read_lines(SRC / "和訳" / f"{cid}.txt") for cid in IDS}
+html = {cid: (SRC / "和訳" / f"{cid}.html").read_text(encoding="utf-8-sig") for cid in IDS}
+
+
+def quote_ok(volume: str, row: int, text: str) -> bool:
+    if volume not in IDS or not (0 <= row < len(orig[volume]) - 2):
+        return False
+    return text in orig[volume][row + 2]
+
+
+# ---------- 1. Phase 0 検証 ----------
+p0 = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "validate_phase0.py")],
+                    capture_output=True, text=True, encoding="utf-8", errors="replace")
+p0_out = (p0.stdout or "") + (p0.stderr or "")
+m = re.search(r"checks:\s*(\d+)\s*/\s*errors:\s*(\d+)", p0_out)
+p0_checks = int(m.group(1)) if m else 0
+p0_errors = int(m.group(2)) if m else -1
+check(p0.returncode == 0 and p0_errors == 0, f"validate_phase0.py が失敗: exit={p0.returncode} errors={p0_errors}\n{p0_out[-800:]}")
+checks += p0_checks  # Phase 0 の検査数を合算
+
+# ---------- 2. 必須ファイル ----------
+required = [
+    "index.html", "css/style.css", "js/app.js", "assets/favicon.svg",
+    "data/areas.json", "data/fang_source.json", "data/fang.json", "data/dimension_comparison.json",
+    "scripts/generate_fang.py", "scripts/validate.py", "README.md",
+    "assets/screenshots/phase1_overview.png",
+]
+for f in required:
+    check((ROOT / f).is_file(), f"必須ファイルが無い: {f}")
+
+# ---------- 3. 里坊（fang_source.json / fang.json） ----------
+fs = load(ROOT / "data" / "fang_source.json")
+fj = load(ROOT / "data" / "fang.json")
+f0 = load(ROOT / "data" / "phase0" / "places.json")
+p0_wards = f0["wards"]
+p0_names = [w["name"].split("（")[0] for w in p0_wards]
+fs_names = [w["name"] for w in fs["fang"]]
+check(len(fs["fang"]) == 45, f"fang_source 件数 {len(fs['fang'])} != 45")
+check(sorted(fs_names) == sorted(p0_names), "fang_source の里坊名が Phase 0 places.json の wards と一致しない")
+check(len(set(fs_names)) == len(fs_names), "fang_source に里坊名の重複")
+check(sum(1 for w in fs["fang"] if w["kind"] == "里") == 43, "里が43でない")
+check(sum(1 for w in fs["fang"] if w["kind"] == "坊") == 2, "坊が2でない")
+check([w["name"] for w in fs["fang"] if w["kind"] == "坊"] == ["白象坊", "獅子坊"], "坊の顔ぶれが白象坊・獅子坊でない")
+
+li = float(fs["grid_spec"]["li_m"])
+check(abs(li - 502.2) < 1e-9, f"li_m {li} != 502.2")
+check("閶闔門" in fs["coordinate_system"]["origin"], "原点が閶闔門でない")
+check(fs["coordinate_system"]["x"].startswith("東") and fs["coordinate_system"]["y"].startswith("南"), "x東・y南でない")
+
+ids = [w["id"] for w in fs["fang"]]
+check(len(ids) == len(set(ids)), "fang_source: id重複")
+placed_src = [w for w in fs["fang"] if w.get("placement")]
+unplaced_src = [w for w in fs["fang"] if not w.get("placement")]
+check(len(placed_src) == 43 and len(unplaced_src) == 2, f"fang_source 配置{len(placed_src)}/未配置{len(unplaced_src)} != 43/2")
+check([w["name"] for w in unplaced_src] == ["永安里", "昭義里"], f"未配置の里坊が永安里・昭義里でない: {[w['name'] for w in unplaced_src]}")
+check(fs["summary"] == {"total": 45, "ri": 43, "fang": 2, "placed": 43, "unplaced": 2, "by_confidence": {"高": 0, "中": 14, "低": 31}}, f"fang_source summary 不一致: {fs['summary']}")
+
+for w in fs["fang"]:
+    cid, row = w["volume"], w["row"]
+    check(cid in IDS, f"fang_source {w['name']}: 巻不正 {cid}")
+    check(quote_ok(cid, row, w["source_text"]), f"fang_source {w['name']}: source_text が {cid} r{row} に無い")
+    check(w["confidence"] in ("高", "中", "低"), f"fang_source {w['name']}: confidence不正")
+    check(w["status"] in ("配置", "未配置"), f"fang_source {w['name']}: status不正")
+    check(bool(w["basis"]), f"fang_source {w['name']}: basis空")
+    check(row in [int(x) for x in re.findall(r'id="row-(\d+)"', html[cid])], f"fang_source {w['name']}: HTMLに row-{row} が無い")
+
+# 大市の十里がすべて配置済み
+ten_li = ["通商里", "達貨里", "調音里", "樂律里", "延酤里", "治觴里", "慈孝里", "奉終里", "阜財里", "金肆里"]
+placed_names = [w["name"] for w in placed_src]
+for n in ten_li:
+    check(n in placed_names, f"大市の十里 {n} が配置されていない")
+check(fs["unplaced"] == [{"id": "fang-027", "name": "永安里", "reason": "原文は「城內」とのみで、門・距離・他の里との相対記載が無い。"}, {"id": "fang-031", "name": "昭義里", "reason": "原文は「城東」とのみで、門・距離・他の里との相対記載が無い。"}], "fang_source unplaced 一覧が一致しない")
+
+# fang.json の生成一致
+g = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "generate_fang.py"), "--check"],
+                   capture_output=True, text=True, encoding="utf-8", errors="replace")
+check(g.returncode == 0, f"generate_fang.py --check 失敗: {(g.stdout or '') + (g.stderr or '')}")
+
+# fang.json の構造・ジオメトリ
+check(fj["generator"] == "scripts/generate_fang.py", "fang.json generator 不正")
+check(fj["summary"]["total"] == 45 and fj["summary"]["ri"] == 43 and fj["summary"]["fang"] == 2, "fang.json summary 件数不一致")
+check(fj["summary"]["placed"] == 43 and fj["summary"]["unplaced"] == 2, "fang.json summary 配置/未配置 不一致")
+check(fj["summary"]["by_confidence"] == {"高": 0, "中": 14, "低": 31}, f"fang.json by_confidence 不一致: {fj['summary']['by_confidence']}")
+check(fj["grid"]["outer_cells"] == 300 and fj["grid"]["south_cells"] == 20 and fj["grid"]["total_cells"] == 320, "方眼セル数が300+20=320でない")
+check(len(fj["unplaced"]) == 2, "fang.json unplaced が2件でない")
+
+og = fs["grid_spec"]["outer"]
+sg = fs["grid_spec"]["south"]
+outer_bounds = (og["x0"], og["y0"], og["x0"] + og["cols"] * li, og["y0"] + og["rows"] * li)
+south_bounds = (sg["x0"], sg["y0"], sg["x0"] + sg["cols"] * li, sg["y0"] + sg["rows"] * li)
+check(abs(outer_bounds[2] - 5022.0) < 1e-6 and abs(outer_bounds[1] - (-3098.0)) < 1e-6 and abs(outer_bounds[3] - 4435.0) < 1e-6, f"外郭方眼境界が想定外: {outer_bounds}")
+check(abs(south_bounds[0] - (-1004.4)) < 1e-6 and abs(south_bounds[3] - 6946.0) < 1e-6, f"南突出部方眼境界が想定外: {south_bounds}")
+
+placed_rects = []
+for f in fj["fang"]:
+    if not f["rect"]:
+        check(fj["unplaced"] and f["id"] in [u["id"] for u in fj["unplaced"]], f"fang.json {f['name']}: 未配置だが unplaced に無い")
+        continue
+    r = f["rect"]
+    b = outer_bounds if f["grid"] == "outer" else south_bounds
+    check(r["x"] >= b[0] - 1e-6 and r["y"] >= b[1] - 1e-6 and r["x"] + r["w"] <= b[2] + 1e-6 and r["y"] + r["h"] <= b[3] + 1e-6, f"fang.json {f['name']}: rect が方眼範囲外 {r}")
+    # 方眼境界に整列
+    for val, base in ((r["x"], b[0]), (r["y"], b[1]), (r["w"], 0.0), (r["h"], 0.0)):
+        k = (val - base) / li
+        check(abs(k - round(k)) < 1e-6, f"fang.json {f['name']}: 方眼に未整列 {val}")
+    check(abs(f["center"][0] - (r["x"] + r["w"] / 2)) < 0.05 and abs(f["center"][1] - (r["y"] + r["h"] / 2)) < 0.05, f"fang.json {f['name']}: center 不一致")
+    check(f["link"] == f"../和訳/{f['volume']}.html#row-{f['row']}", f"fang.json {f['name']}: link 不一致")
+    check(f["line"] == f["row"] + 3, f"fang.json {f['name']}: line != row+3")
+    placed_rects.append((f["name"], r))
+check(len(placed_rects) == 43, f"fang.json 配置済み rect が43でない: {len(placed_rects)}")
+
+# 重なり検査（配置された里坊どうし）
+for i in range(len(placed_rects)):
+    n1, a = placed_rects[i]
+    for j in range(i + 1, len(placed_rects)):
+        n2, b = placed_rects[j]
+        overlap = not (a["x"] + a["w"] <= b["x"] + 1e-6 or b["x"] + b["w"] <= a["x"] + 1e-6 or a["y"] + a["h"] <= b["y"] + 1e-6 or b["y"] + b["h"] <= a["y"] + 1e-6)
+        check(not overlap, f"里坊rectが重なる: {n1} と {n2}")
+
+# 壽丘里は 2里×15里 = 30セル
+shou = [f for f in fj["fang"] if f["name"] == "壽丘里"][0]
+check(abs(shou["rect"]["w"] - 2 * li) < 1e-6 and abs(shou["rect"]["h"] - 15 * li) < 1e-6, f"壽丘里が2里×15里でない: {shou['rect']}")
+check(abs(shou["rect"]["x"] - (-5022.0)) < 1e-6, "壽丘里が外郭西端に接していない")
+# 大市の十里の位置関係（市の東西南北）
+def rect_of(name):
+    return [f for f in fj["fang"] if f["name"] == name][0]["rect"]
+# 大市の十里の方向は areas.json の大市矩形と比較して検査する（後段）
+
+# ---------- 4. 区域（areas.json） ----------
+ar = load(ROOT / "data" / "areas.json")
+areas = ar["areas"]
+amap = {a["id"]: a for a in areas}
+need_ids = ["area-outer", "area-outer-south", "area-inner", "area-palace", "area-huayuan", "area-xiyou", "area-jinyong",
+            "area-xiaocheng", "area-dashi", "area-xiaoshi", "area-sitong", "area-siyiguan", "area-guangfeng"]
+check(list(amap.keys()) == need_ids and len(areas) == 13, f"areas.json の区域が想定13件と一致しない: {list(amap.keys())}")
+check(len(set(a["id"] for a in areas)) == 13, "areas.json: id重複")
+ac = Counter(a["confidence"] for a in areas)
+check(dict(ac) == {"高": 1, "中": 4, "低": 8}, f"areas.json 確度内訳が 高1/中4/低8 でない: {dict(ac)}")
+ak = Counter(a["kind"] for a in areas)
+check(ar["summary"]["by_kind"] == dict(ak), f"areas.json by_kind 不一致: {ar['summary']['by_kind']} != {dict(ak)}")
+at = Counter(a["term_status"] for a in areas)
+check(ar["summary"]["term_status_counts"] == dict(at), f"areas.json term_status_counts 不一致: {ar['summary']['term_status_counts']} != {dict(at)}")
+check(ar["summary"]["areas_total"] == 13 and ar["summary"]["by_confidence"] == {"高": 1, "中": 4, "低": 8}, "areas.json summary 不一致")
+check(ar["summary"]["unplaced_areas"] == 1 and len(ar["unplaced_areas"]) == 1, "areas.json unplaced_areas が1件でない")
+ve = ar["coordinate_system"]["view_extent"]
+check(abs(ve["x1"] - ve["x0"]) > 0 and abs(ve["y1"] - ve["y0"]) > 0, "view_extent 不正")
+
+for a in areas:
+    r = a["rect"]
+    check(r["w"] > 0 and r["h"] > 0, f"areas.json {a['id']}: rect 不正")
+    check(r["x"] >= ve["x0"] and r["y"] >= ve["y0"] and r["x"] + r["w"] <= ve["x1"] and r["y"] + r["h"] <= ve["y1"], f"areas.json {a['id']}: rect が view_extent 外")
+    check(a["confidence"] in ("高", "中", "低"), f"areas.json {a['id']}: confidence不正")
+    check(a["term_status"] in ("原文表記", "原文に無い用語"), f"areas.json {a['id']}: term_status不正")
+    check(bool(a["basis"]) and bool(a["note"]), f"areas.json {a['id']}: basis/note 空")
+    check(a["kind"] in ("外郭", "内城", "宮城", "苑囿", "城郭", "市場", "館"), f"areas.json {a['id']}: kind不正 {a['kind']}")
+    for ref in a.get("source_refs", []):
+        check(quote_ok(ref["volume"], ref["row"], ref["source_text"]), f"areas.json {a['id']}: source_ref が原文に無い {ref}")
+    ml = a.get("map_label")
+    check(bool(ml and ml.get("text") and ml.get("size", 0) > 0), f"areas.json {a['id']}: map_label 不正")
+    if ml:
+        check(r["x"] <= ml["x"] <= r["x"] + r["w"] and r["y"] <= ml["y"] <= r["y"] + r["h"], f"areas.json {a['id']}: map_label が矩形外")
+
+# 区域寸法の算式検査
+def rekt(aid):
+    return amap[aid]["rect"]
+check(abs(rekt("area-outer")["w"] - 20 * li) < 1e-6 and abs(rekt("area-outer")["h"] - 15 * li) < 1e-6, "外郭が20里×15里でない")
+check(abs(rekt("area-outer")["x"] - (-10 * li)) < 1e-6 and abs(rekt("area-outer")["y"] + rekt("area-outer")["h"] - 4435.0) < 1e-6, "外郭矩形の原点関係が想定外")
+check(abs(rekt("area-outer-south")["w"] - 4 * li) < 1e-6 and abs(rekt("area-outer-south")["h"] - 5 * li) < 1e-6, "南突出部が4里×5里でない")
+check(abs(rekt("area-inner")["w"] - 6 * li) < 1e-6 and abs(rekt("area-inner")["h"] - 9 * li) < 1e-6, "内城が6里×9里でない")
+check(abs(rekt("area-palace")["w"] - 660.0) < 1e-6 and abs(rekt("area-palace")["h"] - 1398.0) < 1e-6, "宮城が660×1398でない")
+check(abs(rekt("area-palace")["y"] + rekt("area-palace")["h"]) < 1e-6, "宮城南辺が原点y=0でない")
+check(abs(rekt("area-inner")["x"] + rekt("area-inner")["w"] - 1522.0) < 1e-6, "内城東辺が+1522でない")
+check(abs(rekt("area-outer")["x"] + rekt("area-outer")["w"] - (rekt("area-inner")["x"] + rekt("area-inner")["w"]) - 3500.0) < 1e-6, "外郭東墙〜内城東墙が3500mでない")
+check(abs(rekt("area-inner")["y"] - (rekt("area-outer")["y"] + 850.0)) < 1e-6, "外郭北墙〜内城北墙が850mでない")
+check(abs(rekt("area-outer")["y"] + rekt("area-outer")["h"] - (rekt("area-outer-south")["y"] + rekt("area-outer-south")["h"] - 5 * li)) < 1e-6, "南突出部のy位置が外郭南辺に接していない")
+dr = rekt("area-dashi")
+check(abs(dr["w"] - 2 * li) < 1e-6 and abs(dr["h"] - 2 * li) < 1e-6, "大市が2里四方でない")
+check(abs(4 * dr["w"] - 4017.6) < 1e-6, "大市周回8里（4,017.6m）でない")
+xiyang_x = -1491.2
+dashi_dist = xiyang_x - dr["x"]
+check(abs(dashi_dist - 2024.2) < 0.05, f"大市西縁〜西陽門の距離が2,024.2mでない: {dashi_dist}")
+check(abs(dashi_dist - 4 * li) / (4 * li) < 0.01, "大市西縁が西陽門外4里から1%以上ずれる")
+check(dr["y"] + dr["h"] < 1500.0, "大市南縁が西明門大道(y=1500)より南にある")
+# 大市の十里の方向（市東・市南・市西・市北）
+r_d = dr
+for n in ["通商里", "達貨里"]:
+    r = rect_of(n)
+    check(abs(r["x"] - (r_d["x"] + r_d["w"])) < 1e-6, f"{n} が大市の東隣でない")
+for n in ["調音里", "樂律里"]:
+    r = rect_of(n)
+    check(abs(r["y"] - (r_d["y"] + r_d["h"])) < 1e-6, f"{n} が大市の南隣でない")
+for n in ["延酤里", "治觴里"]:
+    r = rect_of(n)
+    check(abs(r["x"] + r["w"] - r_d["x"]) < 1e-6, f"{n} が大市の西隣でない")
+for n in ["慈孝里", "奉終里"]:
+    r = rect_of(n)
+    check(abs(r["y"] + r["h"] - r_d["y"]) < 1e-6, f"{n} が大市の北隣でない")
+# 壽丘里は延酤里より西（「自退酤以西」）
+check(shou["rect"]["x"] + shou["rect"]["w"] <= rect_of("延酤里")["x"] + 1e-6, "壽丘里が延酤里より西にない")
+# 小市は孝義里の東
+check(abs(rekt("area-xiaoshi")["x"] - (rect_of("孝義里")["x"] + rect_of("孝義里")["w"])) < 1e-6, "小市が孝義里の東隣でない")
+# 白象坊・獅子坊は南突出部の御道東（x>=0）
+for n in ["白象坊", "獅子坊"]:
+    check(rect_of(n)["x"] >= 0 and rect_of(n)["y"] >= 4435.0, f"{n} が洛水南・御道東にない")
+# 四夷里は洛水南・御道西（x<0）
+for n in ["歸正里", "歸德里", "慕化里", "慕義里"]:
+    check(rect_of(n)["x"] + rect_of(n)["w"] <= 1e-6 and rect_of(n)["y"] >= 4435.0, f"{n} が洛水南・御道西にない")
+# 聞義里は北東、永平里は北、寿丘里は西、大市は西、小市は東
+check(rect_of("聞義里")["x"] > 0 and rect_of("聞義里")["y"] < 0, "聞義里が北東にない")
+check(rect_of("永平里")["y"] < rekt("area-inner")["y"], "永平里が内城北墙より北にない")
+check(rect_of("壽丘里")["x"] < 0, "壽丘里が西にない")
+check(dr["x"] < 0, "大市が西にない")
+check(rekt("area-xiaoshi")["x"] > 0, "小市が東にない")
+
+# 外部出典
+srcs = ar["sources"]
+check(len(srcs) >= 8, f"外部出典が8件未満: {len(srcs)}")
+for s in srcs:
+    check(s["id"].startswith("S") and s["url"].startswith("http") and bool(s["citation"]) and bool(s["used_for"]), f"sources {s.get('id')} 不正")
+# 原文に無い用語・未配置区域
+na_terms = " ".join(x["term"] for x in ar["not_applicable_terms"])
+check("皇城" in na_terms and "東市" in na_terms and "西市" in na_terms, "not_applicable_terms に皇城・東市・西市が無い")
+check([u["name"] for u in ar["unplaced_areas"]] == ["濯龍園"], "unplaced_areas が濯龍園でない")
+all_orig = "\n".join("\n".join(orig[c][2:]) for c in IDS)
+for term in ["皇城", "東市", "西市", "宮城", "内城", "外郭"]:
+    cnt = all_orig.count(term)
+    if term == "東市":
+        check(cnt == 2, f"原文の東市出現数が2でない: {cnt}")
+    else:
+        check(cnt == 0, f"原文に「{term}」が出現する（{cnt}回）。not_applicable_terms の前提が崩れる")
+
+# ---------- 5. 原文寸法比較表（dimension_comparison.json） ----------
+dc = load(ROOT / "data" / "dimension_comparison.json")
+rows = dc["rows"]
+check(len(rows) == 22, f"dimension_comparison rows {len(rows)} != 22")
+check(len(set(r["id"] for r in rows)) == 22, "dimension_comparison: id重複")
+st = Counter(r["status"] for r in rows)
+check(dc["summary"]["rows_total"] == 22 and dc["summary"]["status_counts"] == dict(st), f"dimension_comparison summary 不一致: {dict(st)}")
+rmap = {r["id"]: r for r in rows}
+for r in rows:
+    check(bool(r["item"]) and bool(r["adopted"]["value"]) and bool(r["status"]) and bool(r["basis"]), f"dimension_comparison {r['id']}: 必須項目空")
+    if r.get("original"):
+        o = r["original"]
+        check(quote_ok(o["volume"], o["row"], o["source_text"]), f"dimension_comparison {r['id']}: original source_text が原文に無い")
+        if o.get("converted_m") is not None:
+            # 原文値の換算検査（里）
+            mm = re.match(r"^(\d+)里$", o["value"])
+            if mm:
+                check(abs(o["converted_m"] - int(mm.group(1)) * li) < 0.05, f"dimension_comparison {r['id']}: 里換算が502.2m/里と不一致")
+    if r["adopted"].get("value_m") is not None:
+        check(r["adopted"]["value_m"] > 0, f"dimension_comparison {r['id']}: value_m 不正")
+check(abs(rmap["cmp-01"]["adopted"]["value_m"] - rekt("area-outer")["w"]) < 0.05, "cmp-01 adopted が外郭東西と不一致")
+check(abs(rmap["cmp-02"]["adopted"]["value_m"] - rekt("area-outer")["h"]) < 0.05, "cmp-02 adopted が外郭南北と不一致")
+check(abs(rmap["cmp-03"]["adopted"]["value_m"] - rekt("area-outer-south")["w"]) < 0.05, "cmp-03 adopted が南突出部東西と不一致")
+check(abs(rmap["cmp-04"]["adopted"]["value_m"] - rekt("area-outer-south")["h"]) < 0.05, "cmp-04 adopted が南突出部南北と不一致")
+check(abs(rmap["cmp-05"]["adopted"]["value_m"] - rekt("area-inner")["w"]) < 0.05, "cmp-05 adopted が内城東西と不一致")
+check(abs(rmap["cmp-06"]["adopted"]["value_m"] - rekt("area-inner")["h"]) < 0.05, "cmp-06 adopted が内城南北と不一致")
+check(abs(rmap["cmp-07"]["adopted"]["value_m"] - rekt("area-palace")["w"]) < 0.05, "cmp-07 adopted が宮城東西と不一致")
+check(abs(rmap["cmp-08"]["adopted"]["value_m"] - rekt("area-palace")["h"]) < 0.05, "cmp-08 adopted が宮城南北と不一致")
+check(abs(rmap["cmp-11"]["adopted"]["value_m"] - li) < 0.05, "cmp-11 adopted が1里502.2mと不一致")
+check(abs(rmap["cmp-13"]["adopted"]["value_m"] - 8 * li) < 0.05, "cmp-13 adopted が周回8里と不一致")
+check(abs(rmap["cmp-14"]["adopted"]["value_m"] - dashi_dist) < 0.1, "cmp-14 adopted が大市西縁距離と不一致")
+check(abs(rmap["cmp-15"]["adopted"]["value_m"] - shou["rect"]["w"]) < 0.05, "cmp-15 adopted が壽丘里東西と不一致")
+check(abs(rmap["cmp-16"]["adopted"]["value_m"] - shou["rect"]["h"]) < 0.05, "cmp-16 adopted が壽丘里南北と不一致")
+check(dc["summary"]["status_counts"]["差あり（原典の里数）"] == 1 and "220" in rmap["cmp-12"]["original"]["value"] and "320" in rmap["cmp-12"]["adopted"]["value"], "cmp-12 の220里/320セルが未記録")
+check(abs(fj["grid"]["total_cells"] - 320) == 0, "grid total_cells != 320")
+
+# ---------- 6. UI 配線（index.html / css / js） ----------
+ih = (ROOT / "index.html").read_text(encoding="utf-8")
+css = (ROOT / "css" / "style.css").read_text(encoding="utf-8")
+js = (ROOT / "js" / "app.js").read_text(encoding="utf-8")
+for token in ['<svg id="map"', 'href="css/style.css"', 'src="js/app.js"', 'href="assets/favicon.svg"', 'id="loading"', 'id="toolbar"', 'id="zoom-in"', 'id="zoom-out"', 'id="zoom-reset"',
+              'id="info"', 'id="scalebar"', 'id="scale-line"', 'id="scale-label"', 'id="legend"', 'id="stats"', 'id="toggle-grid"', 'id="toggle-areas"',
+              '../和訳/index.html', '../../史書.html', '模式図', '確度', '原文に無い用語', '未配置', '区域13', '里坊45', '配置43', '未配置2']:
+    check(token in ih, f"index.html に {token} が無い")
+for token in [".fang", ".fang-label", ".area", ".area-label", ".conf-mid", ".conf-low", ".info-badge", ".legend", ".scalebar", ".north", ".toolbar", ".grid-line", ".origin-mark", ".outer-wall"]:
+    check(token in css, f"style.css に {token} が無い")
+for token in ["data/areas.json", "data/fang.json", "viewBox", "wheel", "pointerdown", "pointermove", "toggle-grid", "toggle-areas", "row-", "../和訳/", "setPointerCapture"]:
+    check(token in js, f"app.js に {token} が無い")
+check("fetch('data/areas.json'" in js and "fetch('data/fang.json'" in js, "app.js の fetch パスが想定外")
+# 禁止: 施設マーカー・Phase 2 機能を先取りしていないか（最小表示の確認）
+for token in ["place", "facility", "寺院マーカー", "search-input"]:
+    check(token not in ih, f"index.html に Phase 1 最小表示以外の要素 {token} が含まれる")
+# JS 構文チェック（node があれば）
+try:
+    ng = subprocess.run(["node", "--check", str(ROOT / "js" / "app.js")], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    check(ng.returncode == 0, f"js/app.js の構文エラー: {(ng.stdout or '') + (ng.stderr or '')}")
+except FileNotFoundError:
+    pass
+
+# ---------- 7. README・報告書・スクリーンショット ----------
+readme = (ROOT / "README.md").read_text(encoding="utf-8")
+report = (ROOT / "data" / "volumes.md").read_text(encoding="utf-8")
+for s in ["Phase 1", "区域13", "里坊45", "配置43", "未配置2", "502.2m", "閶闔門", "模式", "T1-1", "T1-2", "T1-3", "scripts/validate.py", "assets/screenshots/phase1_overview.png"]:
+    check(s in readme, f"README.md に Phase 1 の記載が無い: {s}")
+for s in ["Phase 1", "T1-1", "T1-2", "T1-3"]:
+    check(s in report, f"data/volumes.md に Phase 1 の記載が無い: {s}")
+shot = ROOT / "assets" / "screenshots" / "phase1_overview.png"
+if shot.is_file():
+    b = shot.read_bytes()
+    check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"スクリーンショットがPNGでないか小さすぎる: {len(b)} bytes")
+
+# ---------- 出力 ----------
+print("Phase 1 validation (plus Phase 0)")
+print(f"  Phase 0: checks {p0_checks} / errors {p0_errors}")
+print(f"  fang: total {fj['summary']['total']} (里{fj['summary']['ri']}/坊{fj['summary']['fang']}) placed {fj['summary']['placed']} unplaced {fj['summary']['unplaced']} conf {fj['summary']['by_confidence']}")
+print(f"  areas: {len(areas)} conf {dict(ac)} kinds {dict(ak)}")
+print(f"  comparison: {len(rows)} rows {dict(st)}")
+print(f"  Phase 1 checks: {checks - p0_checks} / total checks: {checks} / errors: {len(errors)}")
+if errors:
+    for e in errors:
+        print("  ERROR:", e)
+    sys.exit(1)
+print("  OK")
