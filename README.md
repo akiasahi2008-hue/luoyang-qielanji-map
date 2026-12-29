@@ -7,8 +7,8 @@
 - 設計方針: [DESIGN.md](DESIGN.md)
 - 段階タスク: [TASKS.md](TASKS.md)
 - 作業ルール: [AGENTS.md](AGENTS.md)
-- **現在の状態: Phase 2（T2-1〜T2-3）完了・Issue #4 の指示により commit/push 済み。Phase 3（T3-1〜T3-3）はローカル実装・検証中（Phase 3 成果物は未 commit・未 push、所有者指示待ち）。**
-- Git: 初回 commit `fc12559`（指示ファイル3件）。Phase 0 成果物は Issue #2 の指示により commit・push 済み（`80f3f08`）。Phase 1 成果物は Issue #3 の指示により commit・push 済み（`cae5aae`）。Phase 2 成果物は Issue #4 の指示により commit・push 済み（ハッシュは Issue #4 報告参照）。Phase 3 成果物は所有者指示待ち。
+- **現在の状態: Phase 3（T3-1〜T3-3）完了。Issue #4 の公開指示（所有者承認済み）により commit・push・FTP公開を実施（ハッシュ・リモートサイズ照合・公開URL確認は Issue #4 報告参照）。**
+- Git: 初回 commit `fc12559`（指示ファイル3件）。Phase 0 成果物は Issue #2 の指示により commit・push 済み（`80f3f08`）。Phase 1 成果物は Issue #3 の指示により commit・push 済み（`cae5aae`）。Phase 2 成果物は Issue #4 の指示により commit・push 済み（`7200398`）。Phase 3 成果物は Issue #4 の公開指示により commit・push 済み。公開先: `https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/index.html`（FTP: `/public_html/hobby/史書/洛陽伽藍記/map`、ホワイトリスト20ファイル）。
 - 正本: 親フォルダ `../原文/`・`../和訳/`・`../解説/` は読み取り専用。原文の文字・名前は書き換えない。
 
 ## Phase 0 の確認値（2026-12-30 時点）
@@ -62,6 +62,17 @@
 | `js/search_norm.js` | 検索用の字形正規化（太平寰宇記・長安志方式を移植、洛陽伽藍記用の異体字を追加。`LuoyangSearchNorm`） |
 | `assets/screenshots/phase2_overview.png` | T2-2 検証スクリーンショット（全体表示・施設マーカー86/163表示） |
 | `assets/screenshots/phase2_facility_card.png` | T2-2 検証スクリーンショット（永寧寺の施設カード・人物逸話） |
+| `data/streets_spec.json` / `data/streets.json` | Phase 3（T3-1）主要街路の編集元スペック／生成物（15件：高1・中13・低1、合計40,439.2m） |
+| `data/water_spec.json` / `data/water.json` | Phase 3（T3-1）水系の編集元スペック／生成物（5件：洛水・穀水・陽渠・張方溝・翟泉〈蒼龍海〉、中2・低3） |
+| `scripts/generate_linear.py` | 街路・水系スペックを原文と照合し `data/streets.json`・`data/water.json` を生成（`--check`） |
+| `js/public_data/` | 公開用ランタイム JSON 6ファイル（areas・fang・places・episodes・streets・water）。`scripts/build_public.py` が `data/` からバイト単位で複製（手編集禁止、FTP公開対象） |
+| `scripts/build_public.py` | `data/` → `js/public_data/` の複製と `--check` によるバイト一致検査 |
+| `scripts/ftp_upload.py` | FTPアップロード（ホワイトリスト方式）。宛先 `/public_html/hobby/史書/洛陽伽藍記/map`、`--dry-run` は接続せず20ファイル・4.07MBを一覧表示。実行は所有者指示後（環境変数 FTP_HOST/FTP_USER/FTP_PASS のみ） |
+| `guide.html` / `css/guide.css` | T3-2 はじめに・使い方ガイド（唐長安ミクロGISのguideと同形式）。確定値・操作・画面・確度・原文に無い用語・見どころ・出典。OGP/Twitter/canonical/noscript、ポータル・和訳・LICENSEリンク |
+| `LICENSE` | MITライセンス＋出典表記（『洛陽伽藍記』原文・和訳、外部研究S1〜S9、検索正規化、公開ホワイトリスト） |
+| `assets/ogp.png` | OGP/Twitter画像（1200×630、全体スクリーンショットから作成） |
+| `assets/screenshots/phase3_overview.png` | T3-1 検証スクリーンショット（全体表示・街路15・水系5） |
+| `assets/screenshots/phase3_guide.png` | T3-2 検証スクリーンショット（guide.html） |
 
 > `data/` と `scripts/` は長安志プロジェクトと同様、将来の公開（FTP）対象から除外する想定です。公開対象・FTPスクリプトは Phase 3（T3-3）で作ります。**今回は FTP を行いません。**
 
@@ -121,7 +132,7 @@ Issue #2 の所有者回答を反映: ①原文に無い用語（外郭・内城
 ### T1-3 原文寸法との比較表・検証
 
 - `data/dimension_comparison.json` 全22行（一致7・ほぼ一致1・研究値採用9・推定1・差あり1・参考3）。主な結果: 外郭東西20里=10,044m（実測約10,050mと整合）／1里=502.2m／大市周回8里=2里四方（4平方里）／大市西縁は西陽門の西2,024.2m（原文4里=2,008.8m、+0.77%）／壽丘里2里×15里／京師の里数は原文220里に対し方眼320セル（+100、差ありとして記録）。景明寺500歩=837m・永寧寺塔1,000尺=279mは Phase 2 参考。
-- 検証: `python -X utf8 scripts/validate.py` → 現時点（Phase 2 追加後）で **Phase 0 1,757 ＋ Phase 1 1,894 ＋ Phase 2 4,582 ＝ 合計 8,233チェック / エラー0件**。区域13・里坊45（配置43・未配置2）・方眼整合・里坊rectの非重複・大市十里の方向・四夷里/白象坊/獅子坊の洛水南御道東西・原文句照合・`fang.json` 生成一致・比較表の数値一致・UI配線・README記載・スクリーンショットPNGを確認。
+- 検証: `python -X utf8 scripts/validate.py` → 現時点（Phase 3 追加後）で **Phase 0 1,757 ＋ Phase 1 1,894 ＋ Phase 2 4,582 ＋ Phase 3 484 ＝ 合計 8,717チェック / エラー0件**。区域13・里坊45（配置43・未配置2）・方眼整合・里坊rectの非重複・大市十里の方向・四夷里/白象坊/獅子坊の洛水南御道東西・原文句照合・`fang.json` 生成一致・比較表の数値一致・UI配線・README記載・スクリーンショットPNGを確認。
 - ブラウザ確認（ローカルHTTPサーバー、Edge/Chromium）: コンソールエラーなし、SVG区域13・里坊43・ラベル43・方眼線40、クリックで情報カード表示（和訳リンク `../和訳/巻4.html#row-20`）、ズーム・リセット・レイヤー切替・未配置一覧表示を確認。
 
 ### Phase 1 の未解決・確認事項
@@ -177,7 +188,45 @@ Issue #2 の所有者回答を反映: ①原文に無い用語（外郭・内城
 3. 郭外14寺は地図外（マーカーなし）。地図外一覧の専用パネルは置かず、検索とカードで表示する方式とした。
 4. 人物・逸話24件は主要なもののみ。全寺条の人物・逸話の網羅は今後の拡充課題。
 5. 検索の異体字吸収は JIS 標準の新字体＋追加異体字の範囲。簡体字（例: 宁・华）は一部のみ対応。
-6. **Phase 2 成果物の commit/push 指示待ち**（Phase 3 には着手していない。FTP未実行）。
+6. Phase 2 成果物は Issue #4 の指示により commit/push 済み（`7200398`）。Phase 3 成果物は所有者指示待ち。
+
+## Phase 3（T3-1〜T3-3）— ローカル完了・検証済み
+
+### T3-1 主要街路・水系の追加
+
+- **主要街路 15**（`data/streets_spec.json` → `scripts/generate_linear.py` → `data/streets.json`）: 確度 高1・中13・低1、合計長 40,439.2m（座標からの参考値）。原文の「御道」「大道」「東西大道」「御路」を根拠に、宮前御道（南北中軸）・宣陽門外御道（南郊）・西陽門—東陽門大街・建春門—閶闔門大街・青陽門—西明門大街・金墉城前東西大道・東陽/建春/青陽/開陽/津陽/西陽/西明/廣莫/大夏の各城門外御道を収録。**「銅駝街」は原文に無い通称として別名にのみ注記**（街路の正式名には使わない）。幅は採用幅の帯（宮前御道42m、西陽門—東陽門41m、建春門—閶闔門45m、青陽門—西明門33mほか）で、幅根拠をカードに表示。
+- **水系 5**（`data/water_spec.json` → `data/water.json`）: 洛水・穀水・陽渠・張方溝・翟泉（蒼龍海）。確度 中2（洛水・張方溝）・低3（穀水・陽渠・翟泉）。原典に数値座標・川幅の記載がないため**全線が推定経路の破線**（洛水は川幅模式110m、水路は25〜35m、翟泉は楕円模式）。
+- 描画: 街路は採用幅の帯（`.street-band`）、水系は破線（`.water-line`／`.water-pond`）。レイヤー切替に「街路」「水系」を追加。街路・水系もクリックで情報カード（幅・延長・端点・原文・根拠・注記・和訳リンク）を表示し、検索（街路・水系グループ）にも対応。
+- 全 source_refs の原文句を親フォルダ原文と照合し、不一致時は生成中止。スクリーンショット: `assets/screenshots/phase3_overview.png`。
+
+### T3-2 guide・OGP・LICENSE・出典表記
+
+- `guide.html`（`css/guide.css` は唐長安ミクロGISのguideと同形式）: 概要・確定値（区域13・里坊45〈配置43・未配置2〉・施設180〈配置163・未配置3・郭外14〉・寺院83・人物逸話24・主要街路15・水系5・寸法比較22・校注候補21）・まず使う（4操作）・画面の見方・確度の読み方・**原文に無い用語**の注記（外郭・内城・宮城・皇城・東西市・銅駝街・伊水、郭外14の「不在數限」、官署名の「寺」）・見どころ・出典と注意。
+- **OGP/Twitter/canonical/noscript** を `index.html` と `guide.html` の両方に設定。canonical は `https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/index.html` ／ `.../guide.html`、`og:image`・`twitter:image` は `assets/ogp.png`（1200×630、全体スクリーンショットから作成）、favicon は `assets/favicon.svg`。`theme-color` あり。
+- リンク: ヘッダーに「和訳」（`../和訳/index.html`）・「ポータル」（`../../史書.html`）・「データ・出典」（`guide.html#sources`）・「はじめに」（`guide.html`）を設置。guide 内にも地図・和訳目次・史書ポータル・LICENSEへのリンクあり。guide から地図へは `index.html`。
+- `LICENSE`: MITライセンス＋出典表記（『洛陽伽藍記』原文は Wikisource 経由 CC BY-SA・親フォルダ読み取り専用、和訳ページへのリンクのみ、外部研究 S1〜S9、検索正規化の由来、スクリーンショット、公開ホワイトリスト）。**模式図である旨・原文に無い用語の注記**を guide・LICENSE・index の noscript に明記。
+- スクリーンショット: `assets/screenshots/phase3_guide.png`。
+
+### T3-3 検証拡張・公開データ・FTPスクリプト（dry-runまで）
+
+- **公開データ**: `scripts/build_public.py` が `data/` のランタイム JSON 6ファイル（areas・fang・places・episodes・streets・water）を `js/public_data/` へバイト単位で複製。`js/app.js` は `js/public_data/*.json` を fetch する（`data/` は非公開）。`--check` で6ファイルのバイト一致を確認（224,447 bytes）。
+- **FTPスクリプト**: `scripts/ftp_upload.py`（ホワイトリスト方式、宛先 `/public_html/hobby/史書/洛陽伽藍記/map`、`--dry-run` 対応）。認証情報は環境変数 `FTP_HOST`/`FTP_USER`/`FTP_PASS`（`FTP_PORT` 任意）のみ。**実アップロードは未実行**。
+- **--dry-run 結果（2026-12-30、接続なし）**: **20ファイル・4.07MB**。内訳は ルート3（index.html・guide.html・LICENSE）、`css/` 2（style.css・guide.css）、`js/` 8（app.js・search_norm.js・public_data/ 6）、`assets/` 7（favicon.svg・ogp.png・screenshots 5）。`data/`・`scripts/`・Markdown（README/TASKS/AGENTS/DESIGN）・`.gitkeep` は一覧に含まれない。
+- **validate.py 拡張**: 街路15・水系5の件数/確度/原文照合/幅/座標、銅駝街が正式名に無いこと、canonical/OGP/Twitter/theme-color/favicon/noscript（index・guide）、guide の確定値・用語注記・ポータル/和訳/Licenseリンク、LICENSE の出典表記、`js/public_data` バイト一致、FTPホワイトリスト20ファイルと宛先、`--dry-run` 出力、旧数値（過去の検証総数）の不在、FTP認証情報の直書きが無いことを検査。
+
+### 検証結果とエラー数（Phase 3 追加後）
+
+- `python -X utf8 scripts/validate.py` → **Phase 0 1,757 ＋ Phase 1 1,894 ＋ Phase 2 4,582 ＋ Phase 3 484 ＝ 合計 8,717チェック / エラー0件（OK）**。
+- ブラウザ確認（ローカルHTTP・新規タブ）: index コンソールエラー0、区域13・里坊43・施設マーカー163（初期表示86）・街路15・水系5・街路/水系カード・検索（銅駝街→御道2件、洛水→水系、竜華寺→龍華寺）・レイヤー切替を確認。guide は画像・目次・確定値・リンクを確認（初回の画像404はコピー前の取得によるもので、再読込後は解消）。
+
+### Phase 3 の未解決・確認事項
+
+1. 街路の幅は考古研究の採用幅・模式値、水系の流路・川幅はすべて模式（推定経路の破線）。実測の河道・道路幅ではない。
+2. 街路の延長・線形は模式で、内城・外郭の境界や門位置の推定に依存する。原文に無い街路名（銅駝街）は別名にのみ注記した。
+3. 漢魏洛陽城の外郭南墙・洛水の当時の流路は発掘でも未確定であり、洛水・南側突出部の位置は模式。
+4. guide の記述・外部研究 S1〜S9 は Web公開資料の参考値であり、一次資料・発掘報告との最終照合は今後の課題。
+5. ポータル（`../../史書.html`）への掲載は未実施（ポータルは読み取り専用。所有者/Muse側の作業）。
+6. Issue #4 の公開指示（所有者承認済み）により、Phase 3 成果物を commit・push し、ホワイトリスト20ファイルを FTP 公開済み（リモートサイズ照合・公開URL確認の結果は Issue #4 報告参照）。ポータル掲載は所有者/Muse側の作業で、ポータル・親フォルダは編集していない。
 
 ## 未解決・確認してほしい点（Phase 0 時点・履歴）
 

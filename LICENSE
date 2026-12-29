@@ -1,0 +1,63 @@
+MIT License
+
+Copyright (c) 2026 akiasahi2008-hue
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+Data & Source Attributions:
+
+- Source text (originals, read-only outside this folder): 北魏・楊衒之『洛陽伽藍記』（全5巻＋序）
+  via Wikisource (https://zh.wikisource.org/wiki/洛陽伽藍記), licensed under Creative Commons
+  Attribution-ShareAlike (CC BY-SA). The originals live in `../原文/` and are not edited by this map.
+  The original wording, place names and figures are not rewritten; differences, variant readings and
+  contradictions are kept as editorial notes (`data/phase0/collations.json`, `note` fields, etc.).
+- Japanese translations: `../和訳/序.html` and `../和訳/巻1.html`〜`../和訳/巻5.html` are read-only
+  reference pages outside this folder and are linked only from information cards
+  (`../和訳/{巻}.html#row-N`). Commentary pages `../解説/` are embedded in those translation pages.
+  They are not included in the public files of this map.
+- Map data (`data/areas.json`, `data/fang.json`, `data/places.json`, `data/episodes.json`,
+  `data/streets.json`, `data/water.json`, `data/dimension_comparison.json`, their editable specs
+  under `data/*_spec.json` and `data/places_specs/`, and `data/phase0/*.json`) and the generator /
+  validation scripts (`scripts/generate_fang.py`, `scripts/generate_places.py`,
+  `scripts/generate_episodes.py`, `scripts/generate_linear.py`, `scripts/validate.py`,
+  `scripts/validate_phase0.py`, `scripts/ftp_upload.py`) are covered by the MIT License above.
+  They record text and structural information extracted from the CC BY-SA source text; the source
+  attribution above applies to that material.
+- External research for dimensions and schematic layout: see `data/areas.json` sources S1〜S9
+  (Nara National Research Institute for Cultural Properties; Osaka Kyoiku University; Institute of
+  Archaeology, Chinese Academy of Social Sciences / Qian Guoxiang; Luoyang Municipal Bureau of
+  Cultural Relics; Yang Kuan, *Zhongguo gudai ducheng zhidu shi yanjiu*). These are cited as
+  references for the schematic reconstruction; the map is a schematic diagram, not an archaeological
+  survey. The original texts and figures of those works remain under their respective terms.
+- Terms not found in the original: "外郭", "内城", "宮城", "皇城", "東市", "西市", "銅駝街", "伊水" etc.
+  are annotated as "原文に無い用語" where used. "皇城" and "東西市" do not apply to Northern Wei Luoyang
+  and are recorded in `data/areas.json` `not_applicable_terms` without polygons.
+- Search normalization: `js/search_norm.js` (`LuoyangSearchNorm`) is based on the `CHAR_MAP` + NFKC
+  approach of the 太平寰宇記 historical GIS project and the 唐長安ミクロGIS (長安志) project
+  (https://github.com/akiasahi2008-hue), with additional variant-character mappings for the
+  洛陽伽藍記 data.
+- Screenshots in `assets/screenshots/phase1_overview.png`, `phase2_overview.png`,
+  `phase2_facility_card.png`, `phase3_overview.png`, `phase3_guide.png` and the OGP image
+  `assets/ogp.png` are produced from this map's own rendering. Icons and layout CSS are original to
+  this project except for the shared guide stylesheet adapted from the 唐長安ミクロGIS project, and
+  where noted in the source files.
+- Public upload whitelist: `index.html`, `guide.html`, `LICENSE`, `css/`, `js/` and `assets/`.
+  Edit sources and non-public material (`data/`, `scripts/`, `../原文`, `../和訳`, `../解説`) are
+  excluded from FTP upload.

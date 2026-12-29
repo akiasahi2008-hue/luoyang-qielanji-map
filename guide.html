@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>はじめに・使い方ガイド｜洛陽ミクロGIS（『洛陽伽藍記』）</title>
+  <meta name="description" content="北魏・楊衒之『洛陽伽藍記』をもとに北魏洛陽を描く「洛陽ミクロGIS」の使い方ガイド。確定値（区域13・里坊45〈配置43・未配置2〉・施設180〈寺83：立条44・傍及25・郭外14／配置163・未配置3・郭外14〉・人物逸話24・主要街路15・水系5・寸法比較22・校注候補21）、座標系（原点＝宮前閶闔門、1里＝502.2m）、基本操作、画面の見方、確度の読み方、原文に無い用語の注記、見どころ、出典と注意をまとめています。">
+  <link rel="canonical" href="https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="洛陽ミクロGIS">
+  <meta property="og:title" content="はじめに・使い方ガイド｜洛陽ミクロGIS（『洛陽伽藍記』）">
+  <meta property="og:description" content="区域13・里坊45・施設180（寺83）・人物逸話24・主要街路15・水系5を『洛陽伽藍記』の原文と確度付きで読む北魏洛陽ミクロGISの使い方ガイド。">
+  <meta property="og:url" content="https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/guide.html">
+  <meta property="og:image" content="https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/assets/ogp.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="洛陽ミクロGISの地図画面。北魏洛陽の外郭・内城・宮城・里坊・主要街路・水系・施設マーカーを描いた全体図">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="はじめに・使い方ガイド｜洛陽ミクロGIS（『洛陽伽藍記』）">
+  <meta name="twitter:description" content="区域13・里坊45・施設180（寺83）・人物逸話24・主要街路15・水系5を『洛陽伽藍記』の原文と確度付きで読む北魏洛陽ミクロGISの使い方ガイド。">
+  <meta name="twitter:image" content="https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/assets/ogp.png">
+  <meta name="theme-color" content="#2c261f">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/guide.css">
+</head>
+<body>
+  <noscript>
+    <p class="noscript-banner">このガイドは JavaScript なしでも読めますが、地図画面（index.html）の表示・検索・レイヤー切替には JavaScript が必要です。</p>
+  </noscript>
+
+  <header class="guide-header">
+    <div class="guide-header-inner">
+      <a class="guide-brand" href="index.html" aria-label="洛陽ミクロGISの地図を開く">
+        <span class="seal-mark">伽藍記</span>
+        <span class="brand-text">
+          <span class="brand-title">洛陽ミクロGIS</span>
+          <span class="brand-sub">使い方ガイド</span>
+        </span>
+      </a>
+      <nav class="guide-nav" aria-label="ページ内目次">
+        <a href="#about">概要</a>
+        <a href="#values">確定値</a>
+        <a href="#quickstart">まず使う</a>
+        <a href="#screen">画面の見方</a>
+        <a href="#reading">確度の読み方</a>
+        <a href="#terms">原文に無い用語</a>
+        <a href="#highlights">見どころ</a>
+        <a href="#sources">出典・注意</a>
+      </nav>
+      <a class="open-map-btn" href="index.html">地図を開く <span aria-hidden="true">→</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="hero-badge">はじめての方へ</span>
+        <h1>北魏の都・洛陽の内部を、<br class="sp-br" />一里の方格から読み解く。</h1>
+        <p class="hero-lead">
+          『洛陽伽藍記』は、北魏の楊衒之（よう げんし）が武定五年（547年）に荒廃した洛陽を訪れ、往時の伽藍・街路・里坊を書き留めた<strong>全5巻の記録</strong>です。本サイトはその記述を、宮前閶闔門（宮城正門）を原点とする<strong>城内ローカル座標（メートル）</strong>に構造化し、<strong>区域13・里坊45・施設180・主要街路15・水系5</strong>を確度付きでたどれる<strong>北魏洛陽のミクロGIS</strong>です。立条44寺を核に傍及25寺・郭外14寺を含む寺院83を収録し、施設カードには原文句・和訳ページへの行リンク・<strong>人物逸話24件</strong>を表示します。検索は新字体・異体字を吸収し、ズームに応じて施設マーカーを間引きます。
+        </p>
+        <p class="hero-lead hero-note">
+          ※ 表示する地図は<strong>模式図</strong>です。位置・線形・幅は原文の相対記載と復原研究から推定したもので、実測の境界ではありません。原文の文字・数値・地名は書き換えず、推定・異伝・矛盾は校注候補（<code>data/phase0/collations.json</code>）に残しています。
+        </p>
+        <div class="hero-actions">
+          <a class="open-map-btn large" href="index.html">地図を開いてみる <span aria-hidden="true">→</span></a>
+          <a class="ghost-btn" href="#quickstart">まずは使い方を見る</a>
+        </div>
+        <div class="hero-stats" aria-label="収録データ確定数値">
+          <div class="hero-stat"><strong>13</strong><span>区域（外郭・内城・宮城ほか）</span></div>
+          <div class="hero-stat"><strong>45</strong><span>里坊（里43・坊2／配置43・未配置2）</span></div>
+          <div class="hero-stat"><strong>180</strong><span>施設（配置163・未配置3・郭外14）</span></div>
+          <div class="hero-stat"><strong>83</strong><span>寺院（立条44・傍及25・郭外14）</span></div>
+          <div class="hero-stat"><strong>24</strong><span>人物・逸話（人物8・逸話9・祥異4・事件3）</span></div>
+          <div class="hero-stat"><strong>15</strong><span>主要街路（高1・中13・低1）</span></div>
+          <div class="hero-stat"><strong>5</strong><span>水系（すべて推定経路の破線）</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <img src="assets/screenshots/phase3_overview.png" alt="洛陽ミクロGISの全体表示。外郭・内城・宮城・里坊・主要街路の帯・水系の破線・施設マーカーが描かれ、右に情報カード、右下に凡例が表示されている。">
+        <div class="hero-float-card" aria-hidden="true">
+          <div class="float-kicker">施設カード（例）</div>
+          <div class="float-title">永寧寺（巻1 城内）</div>
+          <div class="float-text">「永寧寺，熙平元年靈太后胡氏所立也，在宮前閶闔門南一里御道西。」確度「高」。配置（x -420m, y 520m）。人物・逸話4件（菩提達摩の賛嘆、明帝と太后の登塔、永熙三年の大火、尒朱榮の駐屯）と和訳リンク #row-0 を表示します。</div>
+          <div class="float-tags"><span>寺・立条</span><span>確度 高</span><span>配置</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="band">
+      <section id="about" class="section">
+        <div class="section-head">
+          <span class="eyebrow">概要</span>
+          <h2>『洛陽伽藍記』の記述を、都城の内側の座標に置き直す</h2>
+          <p>マクロな歴代地理書の地図とは逆に、本サイトは北魏洛陽の内部——どの寺がどの門から何里の位置に建ち、どの里に誰の宅があり、どの市場がどの十里から成るか——を一枚の平面図で読むための「ミクロGIS」です。</p>
+        </div>
+        <div class="about-grid">
+          <article class="about-card">
+            <span class="about-kicker">対象範囲</span>
+            <h3>北魏洛陽（『洛陽伽藍記』547年）</h3>
+            <p>外郭・内城・宮城・華林園・西遊園・金墉城・洛陽大市・洛陽小市・四通市・四夷館など<strong>区域13</strong>、里坊<strong>45</strong>（里43・坊2／配置43・未配置2）、施設<strong>180</strong>（寺83・宮殿9・台閣11・官署23・礼制5・邸宅11・門20・池園10・橋4・水利1・その他3）、主要街路<strong>15</strong>、水系<strong>5</strong>、人物逸話<strong>24</strong>を収録しています。将来『唐兩京城坊考』の唐洛陽レイヤーを重ねられる設計です。</p>
+          </article>
+          <article class="about-card">
+            <span class="about-kicker">座標系</span>
+            <h3>原点は宮前閶闔門、単位はメートル</h3>
+            <p>緯度経度は使わず、<strong>宮前閶闔門（宮城正門）の中心を原点 <code>(0, 0)</code></strong> とする城内ローカル座標です。<code>x</code> は東、<code>y</code> は南向き（SVGと同じ）。北魏前尺 <strong>1尺＝0.279m</strong>、1歩＝6尺＝1.674m、<strong>1里＝300歩＝502.2m</strong>。外郭20里×15里＋南側突出部4里×5里＝<strong>320セル</strong>の1里方眼（模式）を重ねています。</p>
+          </article>
+          <article class="about-card">
+            <span class="about-kicker">採用値の考え方</span>
+            <h3>原文を残し、採用値と差は別に記録</h3>
+            <p>原文の数値は書き換えず、採用寸法・配置・線形は別フィールドに持ちます。外郭20里×15里＝10,044×7,533m（外部研究の実測 約10,050mと+0.06%）、宮城660×1,398m（考古実測）、内城6里×9里。原文220里と方眼320セルの差などは <code>data/dimension_comparison.json</code>（22行）に記録しています。</p>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <section id="values" class="section">
+      <div class="section-head">
+        <span class="eyebrow">確定値</span>
+        <h2>この地図に収録した件数</h2>
+        <p>件数は <code>scripts/validate.py</code> がデータ実数・原文照合・表示件数と照合しています（2026-12-30 時点）。</p>
+      </div>
+      <div class="value-grid">
+        <article class="value-card"><strong>13</strong><h3>区域</h3><p>外郭（京師）・外郭南側突出部・内城（漢晋洛陽城）・宮城（宮）・華林園・西遊園・金墉城・洛陽小城・洛陽大市・洛陽小市・四通市（永橋市）・四夷館・光風園。確度は 高1・中4・低8。原文に無い用語は4区域に注記。</p></article>
+        <article class="value-card"><strong>45</strong><h3>里坊（里43・坊2）</h3><p>配置43（確度 中14・低29）、未配置2（永安里＝「城內」とのみ、昭義里＝「城東」とのみ）。洛陽大市の十里（通商・達貨・調音・樂律・延酤・治觴・慈孝・奉終・阜財・金肆）はすべて配置。壽丘里は外郭西端の2里×15里。</p></article>
+        <article class="value-card"><strong>180</strong><h3>施設</h3><p>寺83・宮殿9・台閣11・官署23・礼制5・邸宅11・門20・池園10・橋4・水利1・その他3。確度は 高4・中82・低94。状態は 配置163・未配置3・郭外14。全件の原文句を親フォルダの原文と照合済みです。</p></article>
+        <article class="value-card"><strong>83</strong><h3>寺院（立条44・傍及25・郭外14）</h3><p>立条44寺を核に、傍及25寺（22配置・3未配置）、郭外14寺（巻5 r58「既郭外，不在數限」の注記付き・地図外マーカーなし）を収録。旧迹3（三級寺・太康寺・石塔寺）と西域5（巻5行紀）は洛陽の現存施設でないため除外。秦太上公二寺は2寺・1条。</p></article>
+        <article class="value-card"><strong>24</strong><h3>人物・逸話</h3><p>人物8・逸話9・祥異4・事件3。対象施設21、人物23名。独立マーカー・別レイヤーは置かず、対応する施設カード内の「人物・逸話」節に表示し、検索（人物名・表題・要約・原文句）から到達できます。</p></article>
+        <article class="value-card"><strong>15</strong><h3>主要街路</h3><p>御道（宮前南北軸・宣陽門外）・西陽門—東陽門大街・建春門—閶闔門大街・青陽門—西明門大街・金墉城前東西大道・各城門外の御道／御路。確度は 高1・中13・低1。幅は採用幅の帯（宮前御道42m・西陽門—東陽門41m ほか）。『銅駝街』は原文に無い通称として注記。</p></article>
+        <article class="value-card"><strong>5</strong><h3>水系</h3><p>洛水・穀水・陽渠・張方溝・翟泉（蒼龍海）。確度は 中2・低3。原典に数値座標・川幅の記載がないため、全線が推定経路の破線です。</p></article>
+        <article class="value-card"><strong>22</strong><h3>原文寸法との比較表</h3><p>一致7・ほぼ一致1・研究値採用9・推定1・差あり1・参考3。京師20里×15里、大市周回8里、壽丘里2里×15里、原文220里と方眼320セル（+100、差あり）などを記録。</p></article>
+        <article class="value-card"><strong>21</strong><h3>校注候補</h3><p>矛盾2・異伝4・同名異寺2・異表記1ほか。景寧寺条「後舍宅為建中寺」と巻1建中寺の矛盾、廣平王懷の舍宅が平等寺と大覺寺の二寺、延酤/退酤、崇虛寺の巻次と所在地など。原文は書き換えません。</p></article>
+      </div>
+      <div class="callout">
+        <span class="callout-mark">※</span>
+        <p><strong>「確度」は原文の真偽ではなく、配置・線形の確からしさです。</strong>原文に位置・距離が明示されているものは「高」、方位や門からの里数などから推定したものは「中」、位置表現が乏しい・模式配置のものは「低」としています。詳しくは<a href="#reading">確度の読み方</a>をご覧ください。</p>
+      </div>
+    </section>
+
+    <div class="band">
+      <section id="quickstart" class="section">
+        <div class="section-head">
+          <span class="eyebrow">まず使う</span>
+          <h2>基本操作は、この4つだけです</h2>
+          <p>漢文の知識がなくても大丈夫です。地図を動かして、探して、クリックするだけで原文と校注を読み始められます。</p>
+        </div>
+        <div class="step-grid">
+          <article class="step-card"><span class="step-num">1</span><h3>動かす・拡大する</h3><p>地図をドラッグすると移動、ホイールで拡大・縮小します。左上の ＋／－／⤢ でも操作できます。全体表示では確度「高＋中」の86施設を表示し、拡大すると全163施設（高・中・低）を表示します。</p><span class="step-hint">拡大すると施設名ラベルと街路名が表示されます。</span></article>
+          <article class="step-card"><span class="step-num">2</span><h3>クリックして読む</h3><p>施設マーカー・里坊・区域・街路・水系をクリックすると、右の情報カードに原文句（巻・行・row）・和訳リンク・確度・配置根拠・注記・人物逸話が表示されます。和訳リンクは <code>../和訳/{巻}.html#row-N</code> で該当行を開きます。</p><span class="step-hint">区域・里坊カードには、その中の施設一覧も表示されます。</span></article>
+          <article class="step-card"><span class="step-num">3</span><h3>検索する</h3><p>上部の検索欄に施設名・人物名・里坊名・街路名・水系名を入力します。新字体・異体字を吸収するので、「竜華寺」で「龍華寺」、「德」で「徳」系字、「仏」で「佛」系字がヒットします。↑↓・Enter・Esc でも操作できます。</p><span class="step-hint">例: 永寧寺／徐月華／銅駝街／洛水／竜華寺／馮王寺（郭外）／般若寺（未配置）</span></article>
+          <article class="step-card"><span class="step-num">4</span><h3>レイヤーを切り替える</h3><p>右下の凡例で「1里方眼」「区域」「街路」「水系」「施設」の表示を切り替えられます。水系は推定経路の破線、街路は採用幅の帯で描画しています。</p><span class="step-hint">情報カードは右上、凡例は右下、スケールバーは左下にあります。</span></article>
+        </div>
+        <div class="try-box">
+          <h3>まず試してみるなら</h3>
+          <p>検索欄に次の語を入れてみてください。カードが開き、原文と和訳の該当行へ進めます。</p>
+          <div class="try-chips">
+            <span>永寧寺（九層塔・人物逸話4件）</span>
+            <span>銅駝街（原文に無い通称→御道2件）</span>
+            <span>洛水（水系・永橋）</span>
+            <span>徐月華（人物逸話→高陽王寺）</span>
+            <span>竜華寺（異体字→龍華寺2件）</span>
+            <span>馮王寺（郭外・不在數限）</span>
+            <span>般若寺（未配置）</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="screen" class="section">
+      <div class="section-head">
+        <span class="eyebrow">画面の見方</span>
+        <h2>地図画面は、5つの場所で構成されています</h2>
+      </div>
+      <div class="screen-notes">
+        <div><span class="num">1</span><p><strong>ヘッダー</strong>: タイトル、検索欄、確定値の統計、和訳目次・史書ポータル・データ・出典・はじめにへのリンク。</p></div>
+        <div><span class="num">2</span><p><strong>地図キャンバス</strong>: 外郭・内城・宮城・苑囿・市場・里坊・街路の帯・水系の破線・施設マーカー。原点（宮前閶闔門）は赤い十字で示します。北は上です。</p></div>
+        <div><span class="num">3</span><p><strong>情報カード（右上）</strong>: 選択した施設・里坊・区域・街路・水系の原文句（和訳リンク付き）、確度、状態、所属、根拠、注記、人物逸話。</p></div>
+        <div><span class="num">4</span><p><strong>凡例（右下）</strong>: 里坊・区域・市場・街路・水系・1里方眼の色、確度の線種、施設マーカーの種別色と件数、レイヤー切替、表示中の施設数。</p></div>
+        <div><span class="num">5</span><p><strong>ツールバー（左上）・スケールバー（左下）・北矢印</strong>: 拡大・縮小・全体表示のリセット、距離の目安（メートル／km）、北方向。</p></div>
+      </div>
+    </section>
+
+    <div class="band">
+      <section id="reading" class="section">
+        <div class="section-head">
+          <span class="eyebrow">確度の読み方</span>
+          <h2>「高・中・低」は、原文の真偽ではなく配置の確からしさ</h2>
+          <p>本サイトの確度は、原文に書かれている内容そのものの信用度ではなく、その施設・街路・水系を<strong>どの程度の根拠でその位置に置いたか</strong>を示します。</p>
+        </div>
+        <div class="conf-grid">
+          <article class="conf-card conf-high"><span class="conf-tag">高</span><div class="conf-meter"><span></span></div><h3>原文に距離・位置が明示</h3><p>「在宮前閶闔門南一里御道西」（永寧寺）のように、門・御道からの距離と方位が原文に明記されているもの。区域では外郭（京師）が該当します。</p></article>
+          <article class="conf-card conf-mid"><span class="conf-tag">中</span><div class="conf-meter"><span></span></div><h3>門からの里数・相対関係から推定</h3><p>「西陽門外一里御道南」（宣忠寺）、「青陽門外二里御道北」（平等寺）など、門・里坊・他施設との相対記載から配置したもの。里坊セル内の位置は模式です。</p></article>
+          <article class="conf-card conf-low"><span class="conf-tag">低</span><div class="conf-meter"><span></span></div><h3>位置表現が乏しい・模式配置</h3><p>「城西」「城東」とのみ記されるもの、区域内の位置を模式配置したもの、流路・川幅を推定した水系など。低確度マーカーは半透明＋点線で表示します。</p></article>
+        </div>
+        <div class="note-grid">
+          <div class="note-card warn"><h3>模式図であること</h3><p>区域の矩形・里坊の方眼セル・街路の帯・水系の破線はすべて<strong>模式</strong>です。実測の境界・河道ではありません。内城北辺は「宮城北边＋華林園850m」の仮定、南辺は外郭南边からの逆算によります。</p></div>
+          <div class="note-card"><h3>原文に無い用語の注記</h3><p>「外郭」「内城」「宮城」「皇城」「銅駝街」「伊水」「西市」などは原文に無い用語です。カードや凡例で「原文に無い用語」と注記し、皇城・東西市は北魏洛陽に該当しないためポリゴンを置いていません。</p></div>
+        </div>
+      </section>
+    </div>
+
+    <section id="terms" class="section">
+      <div class="section-head">
+        <span class="eyebrow">原文に無い用語</span>
+        <h2>使うときは、必ず「原文に無い用語」と注記する</h2>
+        <p>所有者回答（Issue #2）に基づき、原文に無い用語は注記して使用しています。原文の語との対応は次のとおりです。</p>
+      </div>
+      <div class="note-grid">
+        <div class="note-card"><h3>言い換えている用語</h3><p><strong>外郭</strong>→原文は「京師」「城」。<strong>内城</strong>→研究用の呼称（原文は「城」「京城」）。<strong>宮城</strong>→原文は「宮」「宮前」「宮內」「宮中」「宮闕」。<strong>銅駝街</strong>→原文は「御道」（後世の通称として別名にのみ注記）。<strong>伊水</strong>→単独表記は無く「伊洛」。</p></div>
+        <div class="note-card warn"><h3>北魏洛陽に該当しない用語</h3><p><strong>皇城</strong>・<strong>東市</strong>・<strong>西市</strong>は原文に無い用語です。北魏洛陽は宮城・内城・外郭の三重城圏で独立した皇城は置かれず、市場は洛陽大市（西郭）・洛陽小市（東郭）・四通市（洛水南）です。ポリゴンは置かず <code>data/areas.json</code> の <code>not_applicable_terms</code> に理由を記録しています。</p></div>
+        <div class="note-card"><h3>郭外14寺は「不在數限」</h3><p>巻5 r58 は郭外の14寺を列挙し「如此之寺，既郭外，不在數限」と明記します。地図外（マーカーなし）とし、カードに「郭外（不在數限）」バッジを付けて検索から開けるようにしています。</p></div>
+        <div class="note-card"><h3>官署名の「寺」</h3><p>宗正寺・太僕寺・司農寺は仏寺ではなく官署です。寺院データから除外し、官署（種別「官署」）として収録しています。また、旧迹3（三級寺・太康寺・石塔寺）と西域5寺は洛陽の現存施設でないため施設データに含めていません。</p></div>
+      </div>
+    </section>
+
+    <div class="band">
+      <section id="highlights" class="section">
+        <div class="section-head">
+          <span class="eyebrow">見どころ</span>
+          <h2>地図の上で読むと面白い場所</h2>
+        </div>
+        <div class="highlight-grid">
+          <article class="highlight-card"><span class="hl-kicker">城内・宮前</span><h3>永寧寺の九層塔</h3><p>「在宮前閶闔門南一里御道西」。九層浮圖・金刹・南門楼三重、そして永熙三年の大火。菩提達摩の賛嘆など人物逸話4件をカードで読めます。</p><span class="hl-foot">巻1 r0・row-0 ／ 確度 高</span></article>
+          <article class="highlight-card"><span class="hl-kicker">城西・洛陽大市</span><h3>大市と十里</h3><p>「周回八里」。2里四方の市場の東西南北に通商・達貨・調音・樂律・延酤・治觴・慈孝・奉終、別に阜財・金肆の十里。劉白墮の酒や田僧超の笳の逸話も。</p><span class="hl-foot">巻4 r20・r21〜r29 ／ 確度 中</span></article>
+          <article class="highlight-card"><span class="hl-kicker">城東・建陽里</span><h3>瓔珞寺と建陽里十寺</h3><p>建春門外御道北の建陽里に瓔珞・慈善・暉和・通覺・暉玄・宗聖・魏昌・熙平・崇真・因果の十寺。独立条は4寺、残り6寺は列挙のみ（傍及）。崇真寺の惠嶷蘇生譚も。</p><span class="hl-foot">巻2 r6〜r10 ／ 確度 中</span></article>
+          <article class="highlight-card"><span class="hl-kicker">城南・洛水南</span><h3>永橋・四夷館・四夷里</h3><p>宣陽門外四里の永橋を渡ると、御道東に四夷館（金陵・燕然・扶桑・崦嵫）、道西に四夷里（歸正・歸德・慕化・慕義）、さらに四通市・白象坊・獅子坊。</p><span class="hl-foot">巻3 r20〜r28 ／ 確度 低〜中</span></article>
+          <article class="highlight-card"><span class="hl-kicker">城西・壽丘里</span><h3>王子坊と河間王琛</h3><p>「自退酤以西，張方溝以東，南臨洛水，北達芒山，其間東西二里，南北十五里，並名為壽丘里」。皇宗の居住地で、河間王琛の豪奢や追光寺の東平王略の話が残ります。</p><span class="hl-foot">巻4 r32〜r36 ／ 確度 中</span></article>
+          <article class="highlight-card"><span class="hl-kicker">宮北・園林</span><h3>華林園と西遊園</h3><p>天淵池・蓬萊山・九華臺・清涼殿・景陽山・百果園、西遊園の凌雲臺・靈芝釣臺。施設カードで原文と高さ（去地二十丈など）を確認できます。</p><span class="hl-foot">巻1 r35・r64〜r66 ／ 確度 低</span></article>
+        </div>
+      </section>
+    </div>
+
+    <section id="sources" class="section sources">
+      <div class="section-head">
+        <span class="eyebrow">出典・注意</span>
+        <h2>データの出典と、読むときの注意</h2>
+      </div>
+      <h3>正本（読み取り専用）</h3>
+      <p>原文・和訳・解説の正本は、この地図フォルダの親フォルダにある <code>../原文/</code>・<code>../和訳/</code>・<code>../解説/</code> です。本サイトはこれらを読み取り専用で参照し、原文の文字・名前・数値は書き換えていません。和訳ページは <a href="../和訳/index.html">和訳目次（../和訳/index.html）</a> から開けます。ポータルは <a href="../../史書.html">史書ポータル（../../史書.html）</a> です。</p>
+      <h3>地図データと検証</h3>
+      <p>地図データ（<code>data/areas.json</code>・<code>data/fang.json</code>・<code>data/places.json</code>・<code>data/episodes.json</code>・<code>data/streets.json</code>・<code>data/water.json</code> 等）は本プロジェクトの編集元スペックから生成し、<code>scripts/validate.py</code> が原文句の照合・件数・表示件数・旧数値の不在・公開範囲を検査します。原文句は親フォルダの原文に部分文字列として実在することを確認済みです。</p>
+      <h3>外部研究（配置・寸法の参考）</h3>
+      <p>区域の寸法・配置には、Web公開されている復原研究・発掘報告の要旨を参考にしました（詳細は <code>data/areas.json</code> の <code>sources</code> S1〜S9）。主なものは次のとおりです。</p>
+      <ul class="reading-list">
+        <li>奈良文化財研究所「漢魏洛陽城・北魏宮城2号門の発掘調査」— 外郭 東西20里・南北15里、南側突出部4里×5里、宮城1398m×660m。</li>
+        <li>大阪教育大学『中国古代都城の外郭城と里坊の制』— 外郭東西幅約10,050m、閶闔門が二等分点、北魏前尺27.9cm、6尺1歩・300歩1里。</li>
+        <li>中国社会科学院考古研究所（銭国祥）の諸資料 — 内城・宮城・銅駝街・三市・大市遺址（内城西墙以西1,700〜2,600m）。</li>
+        <li>楊寬『中国古代都城制度史研究』（宿白「北魏洛陽郭城設計復原図」）— 内城6里×9里、郭区20里×15里＋南突出部4里×5里＝320里。</li>
+      </ul>
+      <h3>注意事項</h3>
+      <ul class="reading-list">
+        <li><strong>模式図です。</strong>位置・線形・幅は推定であり、考古学的な確定位置ではありません。推定配置を確定のように表示しません。</li>
+        <li><strong>原文に無い用語</strong>（外郭・内城・宮城・皇城・東西市・銅駝街・伊水）は注記して使用しています。皇城・東西市は北魏洛陽に該当しません。</li>
+        <li><strong>原文の異同・矛盾</strong>は書き換えず校注候補として保持しています（景寧寺条の建中寺、廣平王懷の舍宅2寺、延酤/退酤、崇虛寺の巻次と所在地など21件）。</li>
+        <li><strong>和訳</strong>はAIによる自動翻訳を含みます。正確な内容は原文をご参照ください。</li>
+        <li>本サイトの地図・スクリプトは <a href="LICENSE">LICENSE</a>（MITライセンス・出典表記）に従います。データは非公開（<code>data/</code>・<code>scripts/</code>）で、公開対象は <code>index.html</code>・<code>guide.html</code>・<code>LICENSE</code>・<code>css/</code>・<code>js/</code>・<code>assets/</code> です。</li>
+      </ul>
+    </section>
+
+    <div class="final-cta-wrap">
+      <section class="final-cta">
+        <h2>地図を開いて、北魏洛陽の内部を歩く。</h2>
+        <p>永寧寺の九層塔、洛陽大市の十里、建陽里の十寺、洛水の永橋。原文の一行から、往時の都の姿をたどってみてください。</p>
+        <div class="hero-actions">
+          <a class="open-map-btn large" href="index.html">地図を開く <span aria-hidden="true">→</span></a>
+          <a class="ghost-btn" href="../../史書.html">史書ポータルへ</a>
+          <a class="ghost-btn" href="../和訳/index.html">和訳目次へ</a>
+        </div>
+        <p class="final-note">『洛陽伽藍記』は北魏・楊衒之撰。正本は親フォルダの原文・和訳・解説（読み取り専用）です。</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="guide-footer">
+    <div class="guide-footer-inner">
+      <div class="footer-brand">
+        <span class="seal-mark small">伽藍記</span>
+        <div>
+          <strong>洛陽ミクロGIS</strong>
+          <p>『洛陽伽藍記』による北魏洛陽の区域・里坊・施設・街路・水系 ／ 模式図</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">地図</a>
+        <a href="guide.html">はじめに</a>
+        <a href="../和訳/index.html">和訳目次</a>
+        <a href="../../史書.html">史書ポータル</a>
+        <a href="LICENSE">LICENSE</a>
+      </div>
+    </div>
+    <p class="footer-note">※ 本サイトの地図は原文の相対記載と復原研究から作成した模式図であり、位置・線形は推定です。原文に無い用語は注記して使用しています。</p>
+  </footer>
+</body>
+</html>

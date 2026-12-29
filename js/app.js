@@ -24,11 +24,23 @@
     'その他': { icon: '他', color: '#6f675c' }
   };
 
+  // 水系ラベルの模式位置（x,y,rotate）。線形は data/water.json の geometry。
+  var WATER_LABEL_POS = {
+    'water-luoshu': { x: -1600.0, y: 4180.0, rotate: 0 },
+    'water-gushui': { x: -3700.0, y: -2280.0, rotate: 0 },
+    'water-yangqu': { x: 3550.0, y: -630.0, rotate: 0 },
+    'water-zhangfanggou': { x: -5135.0, y: -1000.0, rotate: -90 },
+    'water-zhaiqiang': { x: 1000.0, y: -1700.0, rotate: 0 }
+  };
+
   var state = {
     areas: null,
     fang: null,
     places: null,
     episodes: null,
+    streets: null,
+    water: null,
+    linearLabels: { streets: [], water: [] },
     sources: [],
     episodesByFacility: {},
     markers: {},
@@ -219,6 +231,21 @@
       txt += ' ／ 郭外14・未配置3は地図外';
       els.zoomLegend.textContent = txt;
     }
+    updateLinearLabels(vw);
+  }
+
+  function updateLinearLabels(vw) {
+    var streetFont = clamp(vw * 0.0072, 26, 78);
+    var waterFont = clamp(vw * 0.0105, 32, 108);
+    var showStreetLabels = vw <= 6500;
+    (state.linearLabels.streets || []).forEach(function (it) {
+      it.el.style.display = showStreetLabels ? '' : 'none';
+      it.el.setAttribute('font-size', streetFont.toFixed(1));
+    });
+    (state.linearLabels.water || []).forEach(function (it) {
+      it.el.style.display = '';
+      it.el.setAttribute('font-size', waterFont.toFixed(1));
+    });
   }
 
   // ---------- render ----------
@@ -231,9 +258,13 @@
     var gGrid = svgEl('g', { id: 'layer-grid', class: 'layer-grid' }, svg);
     var gAreas = svgEl('g', { id: 'layer-areas' }, svg);
     var gWards = svgEl('g', { id: 'layer-wards' }, svg);
+    var gStreets = svgEl('g', { id: 'layer-streets', class: 'layer-streets' }, svg);
+    var gWater = svgEl('g', { id: 'layer-water', class: 'layer-water' }, svg);
     var gPlaces = svgEl('g', { id: 'layer-places', class: 'layer-places' }, svg);
     var gAreaLabels = svgEl('g', { id: 'layer-area-labels' }, svg);
     var gWardLabels = svgEl('g', { id: 'layer-ward-labels' }, svg);
+    var gStreetLabels = svgEl('g', { id: 'layer-street-labels' }, svg);
+    var gWaterLabels = svgEl('g', { id: 'layer-water-labels' }, svg);
     var gPlaceLabels = svgEl('g', { id: 'layer-place-labels' }, svg);
     var gOrigin = svgEl('g', { id: 'layer-origin' }, svg);
 
@@ -279,6 +310,10 @@
       }, gWards);
       svgEl('title', null, r).textContent = f.name + '（' + f.kind + '・確度' + f.confidence + '）';
     });
+
+    // streets & water (T3-1)
+    renderStreets(gStreets, gStreetLabels);
+    renderWater(gWater, gWaterLabels);
 
     // facility markers (placed only)
     state.markers = {};
@@ -338,8 +373,67 @@
     els.gGrid = gGrid;
     els.gAreas = gAreas;
     els.gAreaLabels = gAreaLabels;
+    els.gStreets = gStreets;
+    els.gWater = gWater;
+    els.gStreetLabels = gStreetLabels;
+    els.gWaterLabels = gWaterLabels;
     els.gPlaces = gPlaces;
     els.gPlaceLabels = gPlaceLabels;
+  }
+
+  function renderStreets(gLayer, gLabels) {
+    state.linearLabels.streets = [];
+    state.streets.streets.forEach(function (s) {
+      var g = s.geometry;
+      if (g.type !== 'line') return;
+      var grp = svgEl('g', {
+        class: 'street conf-' + confClass(s.confidence),
+        'data-type': 'street', 'data-id': s.id, tabindex: '0', role: 'button',
+        'aria-label': s.name + '（街路・幅' + s.width_m + 'm・確度' + s.confidence + '）'
+      }, gLayer);
+      var hitW = Math.max((s.width_m || 30) + 110, 150);
+      svgEl('line', { x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, 'stroke-width': hitW, class: 'street-hit' }, grp);
+      svgEl('line', { x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, 'stroke-width': s.width_m || 30, class: 'street-band' }, grp);
+      svgEl('title', null, grp).textContent = s.name + '（幅' + s.width_m + 'm・確度' + s.confidence + '）';
+      var mx = (g.x1 + g.x2) / 2, my = (g.y1 + g.y2) / 2;
+      var vertical = Math.abs(g.x1 - g.x2) < 1e-6;
+      var lb = svgEl('text', {
+        x: vertical ? mx + 80 : mx, y: vertical ? my : my - 55,
+        'font-size': 60, class: 'street-label', 'data-label-id': s.id
+      }, gLabels);
+      if (vertical) lb.setAttribute('transform', 'rotate(-90 ' + (mx + 80) + ' ' + my + ')');
+      lb.textContent = s.short_name || s.name;
+      lb.style.display = 'none';
+      state.linearLabels.streets.push({ el: lb, id: s.id });
+    });
+  }
+
+  function renderWater(gLayer, gLabels) {
+    state.linearLabels.water = [];
+    state.water.water.forEach(function (w) {
+      var g = w.geometry;
+      var grp = svgEl('g', {
+        class: 'water conf-' + confClass(w.confidence),
+        'data-type': 'water', 'data-id': w.id, tabindex: '0', role: 'button',
+        'aria-label': w.name + '（水系・' + w.kind + '・確度' + w.confidence + '）'
+      }, gLayer);
+      if (g.type === 'polyline') {
+        var pts = g.points.map(function (p) { return p[0] + ',' + p[1]; }).join(' ');
+        var hitW = Math.max((w.width_m || 30) + 110, 140);
+        svgEl('polyline', { points: pts, fill: 'none', 'stroke-width': hitW, class: 'water-hit' }, grp);
+        svgEl('polyline', { points: pts, 'stroke-width': w.width_m || 30, class: 'water-line' }, grp);
+      } else if (g.type === 'ellipse') {
+        svgEl('ellipse', { cx: g.cx, cy: g.cy, rx: g.rx, ry: g.ry, class: 'water-hit pond' }, grp);
+        svgEl('ellipse', { cx: g.cx, cy: g.cy, rx: g.rx, ry: g.ry, class: 'water-pond' }, grp);
+      }
+      svgEl('title', null, grp).textContent = w.name + '（' + w.kind + '・確度' + w.confidence + '）';
+      var pos = WATER_LABEL_POS[w.id] || (g.type === 'ellipse' ? { x: g.cx, y: g.cy, rotate: 0 } : { x: g.points[0][0], y: g.points[0][1], rotate: 0 });
+      var attrs = { x: pos.x, y: pos.y, 'font-size': 60, class: 'water-label', 'data-label-id': w.id };
+      if (pos.rotate) attrs.transform = 'rotate(' + pos.rotate + ' ' + pos.x + ' ' + pos.y + ')';
+      var lb = svgEl('text', attrs, gLabels);
+      lb.textContent = w.name;
+      state.linearLabels.water.push({ el: lb, id: w.id });
+    });
   }
 
   function drawGrid(parent, spec, li) {
@@ -369,6 +463,8 @@
     if (type === 'area') showArea(id);
     else if (type === 'fang') showWard(id);
     else if (type === 'facility') showFacility(id);
+    else if (type === 'street') showStreet(id);
+    else if (type === 'water') showWater(id);
     els.info.scrollTop = 0;
   }
 
@@ -512,10 +608,69 @@
     els.info.innerHTML = html;
   }
 
+  function linearRefsHTML(refs) {
+    var html = '';
+    refs.forEach(function (r) { html += refHTML(r.volume, r.row, r.source_text); });
+    return html;
+  }
+
+  function geomBBox(g) {
+    var pts = [];
+    if (g.type === 'line') pts = [[g.x1, g.y1], [g.x2, g.y2]];
+    else if (g.type === 'polyline') pts = g.points;
+    else if (g.type === 'ellipse') pts = [[g.cx - g.rx, g.cy - g.ry], [g.cx + g.rx, g.cy + g.ry]];
+    var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  }
+
+  function showStreet(id) {
+    var s = state.streets.streets.filter(function (x) { return x.id === id; })[0];
+    if (!s) return;
+    var html = '';
+    html += '<h2 class="info-title">' + esc(s.name) + '</h2>';
+    html += '<p class="info-subtitle">街路 ／ 幅 ' + esc(s.width_m) + 'm ／ ' + esc(s.id) + '</p>';
+    html += '<div class="info-badges">' + badge('確度: ' + s.confidence, 'conf-' + confClass(s.confidence));
+    html += badge(s.term_status === '原文表記' ? '原文表記' : '原文表記＋通称注記', s.term_status === '原文表記' ? 'term-original' : 'term-absent');
+    html += '</div>';
+    html += '<dl>';
+    html += '<dt>幅（採用）</dt><dd>' + esc(s.width_m) + 'm<br><span class="muted">' + esc(s.width_basis) + '</span></dd>';
+    html += '<dt>長さ（模式）</dt><dd>' + fmtNum(s.length_m) + 'm</dd>';
+    var g = s.geometry;
+    if (g.type === 'line') html += '<dt>端点</dt><dd>(' + fmtNum(g.x1) + ', ' + fmtNum(g.y1) + ') → (' + fmtNum(g.x2) + ', ' + fmtNum(g.y2) + ')</dd>';
+    if (s.original_terms) html += '<dt>原文の語</dt><dd>' + esc(s.original_terms) + '</dd>';
+    if (s.aliases && s.aliases.length) html += '<dt>別名・注記</dt><dd>' + esc(s.aliases.join('、')) + '</dd>';
+    html += '<dt>原文</dt><dd>' + linearRefsHTML(s.source_refs) + '</dd>';
+    html += '<dt>根拠</dt><dd>' + esc(s.basis) + '</dd>';
+    html += '<dt>注記</dt><dd>' + esc(s.note || '—') + '</dd>';
+    html += '</dl>';
+    els.info.innerHTML = html;
+  }
+
+  function showWater(id) {
+    var w = state.water.water.filter(function (x) { return x.id === id; })[0];
+    if (!w) return;
+    var html = '';
+    html += '<h2 class="info-title">' + esc(w.name) + '</h2>';
+    html += '<p class="info-subtitle">水系・' + esc(w.kind) + ' ／ ' + esc(w.id) + '</p>';
+    html += '<div class="info-badges">' + badge('確度: ' + w.confidence, 'conf-' + confClass(w.confidence)) + badge('推定経路（破線）', 'term-absent') + '</div>';
+    html += '<dl>';
+    if (w.width_m !== null && w.width_m !== undefined) html += '<dt>幅（模式）</dt><dd>' + esc(w.width_m) + 'm<br><span class="muted">' + esc(w.width_basis) + '</span></dd>';
+    if (w.length_m !== null && w.length_m !== undefined) html += '<dt>延長（模式）</dt><dd>' + fmtNum(w.length_m) + 'm</dd>';
+    else html += '<dt>形状</dt><dd>楕円（模式） ' + esc(w.geometry.rx) + '×' + esc(w.geometry.ry) + 'm</dd>';
+    if (w.original_terms) html += '<dt>原文の語</dt><dd>' + esc(w.original_terms) + '</dd>';
+    if (w.aliases && w.aliases.length) html += '<dt>別名</dt><dd>' + esc(w.aliases.join('、')) + '</dd>';
+    html += '<dt>原文</dt><dd>' + linearRefsHTML(w.source_refs) + '</dd>';
+    html += '<dt>根拠</dt><dd>' + esc(w.basis) + '</dd>';
+    html += '<dt>注記</dt><dd>' + esc(w.note || '—') + '</dd>';
+    html += '</dl>';
+    els.info.innerHTML = html;
+  }
+
   function makeDefaultInfo() {
     var unplacedWards = state.fang.unplaced.map(function (u) { return u.name + '（' + u.reason + '）'; }).join('、');
     var unplacedFac = state.places.summary.unplaced.map(function (u) { return u.name; }).join('、');
-    return '<p class="info-default">区域・里坊・施設マーカーをクリックすると、原文・確度・根拠・注記・人物逸話を表示します。ドラッグ移動／ホイール拡大、上部の検索（異体字吸収）で施設・人物を探せます。<br><strong>模式図</strong>です（位置は推定、線種: 実線=高／破線=中／点線=低。マーカーは拡大で間引き: 高＋中→全施設）。「外郭」「内城」「宮城」などは<strong>原文に無い用語</strong>として注記しています。</p>' +
+    return '<p class="info-default">区域・里坊・施設マーカー・街路・水系をクリックすると、原文・確度・根拠・注記・人物逸話を表示します。ドラッグ移動／ホイール拡大、上部の検索（異体字吸収）で施設・人物・街路・水系を探せます。<br><strong>模式図</strong>です（位置・線形は推定、線種: 実線=高／破線=中／点線=低。マーカーは拡大で間引き: 高＋中→全施設。街路は採用幅の帯、水系は推定経路の破線）。「外郭」「内城」「宮城」「銅駝街」などは<strong>原文に無い用語</strong>として注記しています。</p>' +
       '<p class="info-default" style="margin-top:5px"><strong>未配置の里坊（' + state.fang.unplaced.length + '）</strong>: ' + esc(unplacedWards) + '</p>' +
       '<p class="info-default" style="margin-top:4px"><strong>未配置の施設（' + state.places.summary.unplaced.length + '）</strong>: ' + esc(unplacedFac) + '（原文に「城內」「城西」とのみ）</p>' +
       '<p class="info-default" style="margin-top:4px"><strong>郭外14寺</strong>は「不在數限」として地図外（検索でカード表示）。</p>';
@@ -529,7 +684,7 @@
   // ---------- search ----------
   function buildSearchIndex() {
     var norm = window.LuoyangSearchNorm.normalize;
-    var idx = { facilities: [], episodes: [], areas: [], wards: [] };
+    var idx = { facilities: [], episodes: [], areas: [], wards: [], streets: [], water: [] };
     state.places.places.forEach(function (p) {
       idx.facilities.push({
         type: 'facility', id: p.id, name: p.name, nameN: norm(p.name),
@@ -559,6 +714,22 @@
         text: norm([f.kind, (f.aliases || []).join(' '), f.note, f.basis, f.source_text].join(' ')),
         sub: f.kind + '・' + f.volume + ' 行' + f.line + '・' + f.status + (f.aliases && f.aliases.length ? '・別名 ' + f.aliases.join('、') : ''),
         obj: f
+      });
+    });
+    state.streets.streets.forEach(function (s) {
+      idx.streets.push({
+        type: 'street', id: s.id, name: s.name, nameN: norm(s.name + ' ' + (s.aliases || []).join(' ')),
+        text: norm([s.original_terms, (s.aliases || []).join(' '), s.note, s.basis, (s.source_refs || []).map(function (r) { return r.source_text; }).join(' ')].join(' ')),
+        sub: '街路・幅' + s.width_m + 'm・確度' + s.confidence + ((s.aliases || []).length ? '・別名 ' + s.aliases.join('、') : ''),
+        obj: s
+      });
+    });
+    state.water.water.forEach(function (w) {
+      idx.water.push({
+        type: 'water', id: w.id, name: w.name, nameN: norm(w.name + ' ' + (w.aliases || []).join(' ')),
+        text: norm([w.kind, w.original_terms, (w.aliases || []).join(' '), w.note, w.basis, (w.source_refs || []).map(function (r) { return r.source_text; }).join(' ')].join(' ')),
+        sub: '水系・' + w.kind + '・確度' + w.confidence + ((w.aliases || []).length ? '・別名 ' + w.aliases.join('、') : ''),
+        obj: w
       });
     });
     state.searchIndex = idx;
@@ -601,7 +772,9 @@
       facilities: group(idx.facilities, 10),
       episodes: group(idx.episodes, 8),
       areas: group(idx.areas, 5),
-      wards: group(idx.wards, 8)
+      wards: group(idx.wards, 8),
+      streets: group(idx.streets, 6),
+      water: group(idx.water, 5)
     };
   }
 
@@ -640,6 +813,8 @@
     addGroup('人物・逸話', res.episodes, '#7a3e5c', '話', 'episode');
     addGroup('区域', res.areas, '#7c6449', '区', 'area');
     addGroup('里坊', res.wards, '#8b6d3f', '坊', 'ward');
+    addGroup('街路', res.streets, '#8b6d3f', '街', 'street');
+    addGroup('水系', res.water, '#2f6f8f', '水', 'water');
     if (!state.searchFlat.length) {
       html = '<p class="search-empty">該当なし。新字体・異体字（例: 竜/龍、徳/德、恵/惠、仏/佛、巻/卷）は吸収して検索します。施設名・人物名・里坊名・原文語の一部でお試しください。</p>';
     }
@@ -682,7 +857,26 @@
         if (f.rect) focusRect(f.rect, 1800, 1.8);
         selectShape('fang', id);
       }
+    } else if (type === 'street') {
+      focusLinear('street', id);
+    } else if (type === 'water') {
+      focusLinear('water', id);
     }
+  }
+
+  function focusLinear(type, id) {
+    var obj = type === 'street'
+      ? state.streets.streets.filter(function (x) { return x.id === id; })[0]
+      : state.water.water.filter(function (x) { return x.id === id; })[0];
+    if (!obj) return;
+    var b = geomBBox(obj.geometry);
+    var init = state.initialView;
+    var targetW = clamp(Math.max(b.w, b.h) * 1.6 + 500, 1800, init.w);
+    var targetH = targetW * (init.h / init.w);
+    state.view = { x: b.x + b.w / 2 - targetW / 2, y: b.y + b.h / 2 - targetH / 2, w: targetW, h: targetH };
+    clampView();
+    applyView();
+    selectShape(type, id);
   }
 
   function focusFacility(id) {
@@ -810,6 +1004,16 @@
       if (els.gPlaces) els.gPlaces.style.display = disp;
       if (els.gPlaceLabels) els.gPlaceLabels.style.display = disp;
     });
+    $('toggle-streets').addEventListener('change', function (evt) {
+      var disp = evt.target.checked ? '' : 'none';
+      if (els.gStreets) els.gStreets.style.display = disp;
+      if (els.gStreetLabels) els.gStreetLabels.style.display = disp;
+    });
+    $('toggle-water').addEventListener('change', function (evt) {
+      var disp = evt.target.checked ? '' : 'none';
+      if (els.gWater) els.gWater.style.display = disp;
+      if (els.gWaterLabels) els.gWaterLabels.style.display = disp;
+    });
 
     window.addEventListener('resize', updateScale);
 
@@ -848,13 +1052,13 @@
   }
 
   function updateStats() {
-    var a = state.areas, f = state.fang, p = state.places, e = state.episodes;
-    var ac = a.summary.by_confidence;
+    var a = state.areas, f = state.fang, p = state.places, e = state.episodes, st = state.streets, w = state.water;
     var s = f.summary;
     var ps = p.summary;
-    els.stats.textContent = '区域' + a.summary.areas_total + '（高' + ac['高'] + '・中' + ac['中'] + '・低' + ac['低'] + '）・里坊' + s.total +
+    els.stats.textContent = '区域' + a.summary.areas_total + '・里坊' + s.total +
       '（里' + s.ri + '・坊' + s.fang + ' ／ 配置' + s.placed + '・未配置' + s.unplaced + '）・施設' + ps.total +
-      '（配置' + ps.by_status['配置'] + '・未配置' + ps.by_status['未配置'] + '・郭外' + ps.by_status['郭外'] + '）・人物逸話' + e.summary.total;
+      '（配置' + ps.by_status['配置'] + '・未配置' + ps.by_status['未配置'] + '・郭外' + ps.by_status['郭外'] + '）・人物逸話' + e.summary.total +
+      '・街路' + st.summary.total + '・水系' + w.summary.total;
   }
 
   function showError(msg) {
@@ -878,12 +1082,14 @@
 
     try {
       var results = await Promise.all([
-        fetch('data/areas.json', { cache: 'no-cache' }),
-        fetch('data/fang.json', { cache: 'no-cache' }),
-        fetch('data/places.json', { cache: 'no-cache' }),
-        fetch('data/episodes.json', { cache: 'no-cache' })
+        fetch('js/public_data/areas.json', { cache: 'no-cache' }),
+        fetch('js/public_data/fang.json', { cache: 'no-cache' }),
+        fetch('js/public_data/places.json', { cache: 'no-cache' }),
+        fetch('js/public_data/episodes.json', { cache: 'no-cache' }),
+        fetch('js/public_data/streets.json', { cache: 'no-cache' }),
+        fetch('js/public_data/water.json', { cache: 'no-cache' })
       ]);
-      var urls = ['data/areas.json', 'data/fang.json', 'data/places.json', 'data/episodes.json'];
+      var urls = ['js/public_data/areas.json', 'js/public_data/fang.json', 'js/public_data/places.json', 'js/public_data/episodes.json', 'js/public_data/streets.json', 'js/public_data/water.json'];
       for (var i = 0; i < results.length; i++) {
         if (!results[i].ok) throw new Error(urls[i] + ' の読み込みに失敗（HTTP ' + results[i].status + '）');
       }
@@ -891,6 +1097,8 @@
       state.fang = await results[1].json();
       state.places = await results[2].json();
       state.episodes = await results[3].json();
+      state.streets = await results[4].json();
+      state.water = await results[5].json();
     } catch (e) {
       showError('データを読み込めませんでした: ' + e.message);
       return;

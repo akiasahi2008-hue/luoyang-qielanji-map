@@ -318,7 +318,7 @@ for token in [".fang", ".fang-label", ".area", ".area-label", ".conf-mid", ".con
     check(token in css, f"style.css に {token} が無い")
 for token in ["data/areas.json", "data/fang.json", "viewBox", "wheel", "pointerdown", "pointermove", "toggle-grid", "toggle-areas", "row-", "../和訳/", "setPointerCapture"]:
     check(token in js, f"app.js に {token} が無い")
-check("fetch('data/areas.json'" in js and "fetch('data/fang.json'" in js, "app.js の fetch パスが想定外")
+check("js/public_data/areas.json" in js and "js/public_data/fang.json" in js, "app.js の fetch パスが想定外")
 # JS 構文チェック（node があれば）
 try:
     ng = subprocess.run(["node", "--check", str(ROOT / "js" / "app.js")], capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -462,7 +462,7 @@ except FileNotFoundError:
 
 # UI 配線（Phase 2）
 for token in ['id="search-input"', 'id="search-results"', 'id="kind-legend"', 'id="toggle-places"', 'src="js/search_norm.js"',
-              '施設180', '配置163', '未配置3', '郭外14', '人物逸話24', '異体字吸収', '不在數限', 'data/episodes.json', 'data/places.json']:
+              '施設180', '配置163', '未配置3', '郭外14', '人物逸話24', '異体字吸収', '不在數限', 'episodes.json', 'places.json']:
     check(token in ih, f"index.html に Phase 2 要素 {token} が無い")
 for token in [".search-wrap", ".search-result", ".kind-chip", ".place-marker", ".place-dot", ".place-glyph", ".place-label", ".episode", ".rel-btn", ".kind-legend"]:
     check(token in css, f"style.css に Phase 2 クラス {token} が無い")
@@ -487,10 +487,178 @@ for name in ["phase2_overview.png", "phase2_facility_card.png"]:
         b = sp.read_bytes()
         check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"{name} がPNGでないか小さすぎる: {len(b)} bytes")
 
+after_p2 = checks
+
+# ---------- 9. Phase 3（T3-1〜T3-3: 街路・水系・guide・公開準備） ----------
+p3_required = [
+    "guide.html", "css/guide.css", "LICENSE", "assets/ogp.png",
+    "assets/screenshots/phase3_overview.png", "assets/screenshots/phase3_guide.png",
+    "data/streets_spec.json", "data/water_spec.json", "data/streets.json", "data/water.json",
+    "scripts/generate_linear.py", "scripts/build_public.py", "scripts/ftp_upload.py",
+] + [f"js/public_data/{n}" for n in ["areas.json", "fang.json", "places.json", "episodes.json", "streets.json", "water.json"]]
+for f in p3_required:
+    check((ROOT / f).is_file(), f"Phase 3 必須ファイルが無い: {f}")
+
+# 生成物の一致
+gl = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "generate_linear.py"), "--check"],
+                    capture_output=True, text=True, encoding="utf-8", errors="replace")
+check(gl.returncode == 0, f"generate_linear.py --check 失敗: {(gl.stdout or '') + (gl.stderr or '')}")
+bp = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "build_public.py"), "--check"],
+                    capture_output=True, text=True, encoding="utf-8", errors="replace")
+check(bp.returncode == 0, f"build_public.py --check 失敗: {(bp.stdout or '') + (bp.stderr or '')}")
+for n in ["areas.json", "fang.json", "places.json", "episodes.json", "streets.json", "water.json"]:
+    a, b = (ROOT / "data" / n).read_bytes(), (ROOT / "js" / "public_data" / n).read_bytes()
+    check(a == b, f"js/public_data/{n} が data/{n} とバイト一致しない")
+
+# 街路（streets.json）
+stj = load(ROOT / "data" / "streets.json")
+streets_list = stj["streets"]
+sts = stj["summary"]
+check(stj["generator"] == "scripts/generate_linear.py", "streets.json generator 不正")
+check(sts["total"] == 15 and len(streets_list) == 15, f"streets 件数が15でない: {len(streets_list)}")
+check(sts["by_confidence"] == {"高": 1, "中": 13, "低": 1}, f"streets by_confidence 不一致: {sts['by_confidence']}")
+check(sts["by_term_status"] == {"原文表記＋通称注記": 2, "原文表記": 13}, f"streets by_term_status 不一致: {sts['by_term_status']}")
+check(abs(sts["total_length_m"] - 40439.2) < 0.1, f"streets total_length_m 不一致: {sts['total_length_m']}")
+check(len(set(x["id"] for x in streets_list)) == 15, "streets: id重複")
+for s in streets_list:
+    lab = f"streets {s['id']}({s['name']})"
+    check(s["confidence"] in ("高", "中", "低"), f"{lab}: confidence不正")
+    check(s["width_m"] is not None and 10 <= s["width_m"] <= 100, f"{lab}: width_m 不正 {s.get('width_m')}")
+    check(bool(s["width_basis"]) and bool(s["basis"]) and bool(s["note"]), f"{lab}: 幅根拠/根拠/注記が空")
+    g = s["geometry"]
+    check(g["type"] == "line", f"{lab}: geometry.type が line でない")
+    for pf in (("x1", "y1"), ("x2", "y2")):
+        check(ve["x0"] <= g[pf[0]] <= ve["x1"] and ve["y0"] <= g[pf[1]] <= ve["y1"], f"{lab}: 端点が view_extent 外")
+    check("銅駝街" not in s["name"], f"{lab}: 街路の正式名に原文に無い通称「銅駝街」が使われている")
+    if s["id"].startswith("street-imperial"):
+        check(any("銅駝街" in a and "原文に無い通称" in a for a in s["aliases"]), f"{lab}: 銅駝街の通称注記が無い")
+    check(len(s["source_refs"]) >= 1, f"{lab}: source_refs が空")
+    for r in s["source_refs"]:
+        check(quote_ok(r["volume"], r["row"], r["source_text"]), f"{lab}: source_text が原文に無い")
+        check(r["link"] == f"../和訳/{r['volume']}.html#row-{r['row']}", f"{lab}: source_ref link 不一致")
+
+# 水系（water.json）
+wtj = load(ROOT / "data" / "water.json")
+water_list = wtj["water"]
+wts = wtj["summary"]
+check(wtj["generator"] == "scripts/generate_linear.py", "water.json generator 不正")
+check(wts["total"] == 5 and len(water_list) == 5, f"water 件数が5でない: {len(water_list)}")
+check(wts["by_confidence"] == {"高": 0, "中": 2, "低": 3}, f"water by_confidence 不一致: {wts['by_confidence']}")
+check(wts["by_kind"] == {"川": 2, "水路": 2, "泉池": 1}, f"water by_kind 不一致: {wts['by_kind']}")
+check([w["name"] for w in water_list] == ["洛水", "穀水", "陽渠", "張方溝", "翟泉（蒼龍海）"], f"water 顔ぶれが一致しない: {[w['name'] for w in water_list]}")
+check(len(set(w["id"] for w in water_list)) == 5, "water: id重複")
+for w in water_list:
+    lab = f"water {w['id']}({w['name']})"
+    check(w["confidence"] in ("高", "中", "低"), f"{lab}: confidence不正")
+    check(bool(w["basis"]) and bool(w["note"]), f"{lab}: basis/note 空")
+    g = w["geometry"]
+    check(g["type"] in ("polyline", "ellipse"), f"{lab}: geometry.type 不正")
+    if g["type"] == "polyline":
+        check(len(g["points"]) >= 2, f"{lab}: points不足")
+        for p in g["points"]:
+            check(ve["x0"] <= p[0] <= ve["x1"] and ve["y0"] <= p[1] <= ve["y1"], f"{lab}: 点が view_extent 外")
+        check(w["length_m"] is not None and w["length_m"] > 0, f"{lab}: length_m 不正")
+    else:
+        check(g["rx"] > 0 and g["ry"] > 0, f"{lab}: ellipse 半径不正")
+        check(abs(g["cx"] - 1000.0) < 1e-6 and abs(g["cy"] + 1700.0) < 1e-6, f"{lab}: 翟泉の模式中心が想定外")
+    check(len(w["source_refs"]) >= 1, f"{lab}: source_refs が空")
+    for r in w["source_refs"]:
+        check(quote_ok(r["volume"], r["row"], r["source_text"]), f"{lab}: source_text が原文に無い")
+        check(r["link"] == f"../和訳/{r['volume']}.html#row-{r['row']}", f"{lab}: source_ref link 不一致")
+check([w for w in water_list if w["id"] == "water-zhaiqiang"][0]["aliases"] == ["蒼龍海"], "翟泉の別名が蒼龍海でない")
+# 原文に無い街路名（銅駝街）は施設・里坊・区域の名称には使われていないこと
+all_names = [x["name"] for x in streets_list] + [x["name"] for x in places] + [x["name"] for x in areas] + [x["name"] for x in fj["fang"]]
+check(not any("銅駝街" in n for n in all_names), "名称に原文に無い通称「銅駝街」が使われている")
+
+# UI/SEO（index.html・guide.html）
+og_image = (ROOT / "assets" / "ogp.png").read_bytes()
+check(og_image[:8] == b"\x89PNG\r\n\x1a\n", "assets/ogp.png がPNGでない")
+if og_image[:8] == b"\x89PNG\r\n\x1a\n":
+    wpx = int.from_bytes(og_image[16:20], "big"); hpx = int.from_bytes(og_image[20:24], "big")
+    check((wpx, hpx) == (1200, 630), f"assets/ogp.png が1200×630でない: {wpx}×{hpx}")
+    check(len(og_image) > 20000, "assets/ogp.png が小さすぎる")
+
+BASE_INDEX = "https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/index.html"
+BASE_GUIDE = "https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/guide.html"
+BASE_OGP = "https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/assets/ogp.png"
+gh = (ROOT / "guide.html").read_text(encoding="utf-8") if (ROOT / "guide.html").is_file() else ""
+lic = (ROOT / "LICENSE").read_text(encoding="utf-8") if (ROOT / "LICENSE").is_file() else ""
+
+def check_seo(doc: str, label: str, canonical: str, page_title: str):
+    for tok in ['rel="canonical"', f'href="{canonical}"', 'property="og:type"', 'property="og:title"', 'property="og:description"',
+                'property="og:url"', f'property="og:url" content="{canonical}"', 'property="og:image"', f'content="{BASE_OGP}"',
+                'property="og:image:width" content="1200"', 'property="og:image:height" content="630"', 'name="twitter:card" content="summary_large_image"',
+                'name="twitter:title"', 'name="twitter:image"', 'name="theme-color"', 'rel="icon"', 'assets/favicon.svg', '<noscript>']:
+        check(tok in doc, f"{label} に SEO/OGP 要素が無い: {tok}")
+    check(f'<link rel="canonical" href="{canonical}">' in doc, f"{label} の canonical が想定外")
+    check(page_title in doc, f"{label} の title に「{page_title}」が無い")
+
+check_seo(ih, "index.html", BASE_INDEX, "洛陽ミクロGIS")
+check_seo(gh, "guide.html", BASE_GUIDE, "はじめに・使い方ガイド")
+for tok in ['href="guide.html"', 'href="guide.html#sources"', 'href="../和訳/index.html"', 'href="../../史書.html"', 'js/public_data/']:
+    check(tok in ih, f"index.html に必要なリンク/パスが無い: {tok}")
+for tok in ['href="index.html"', 'href="../和訳/index.html"', 'href="../../史書.html"', 'href="LICENSE"', 'href="css/guide.css"',
+            'assets/screenshots/phase3_overview.png', '原文に無い用語', '銅駝街', '皇城', '模式図', '不在數限',
+            '区域13', '里坊45', '施設180', '配置163', '未配置3', '郭外14', '人物逸話24', '主要街路15', '水系5']:
+    check(tok in gh, f"guide.html に必要な記載/リンクが無い: {tok}")
+for tok in ["MIT License", "洛陽伽藍記", "Wikisource", "CC BY-SA", "../和訳/", "search_norm.js", "assets/ogp.png", "FTP", "data/", "scripts/"]:
+    check(tok in lic, f"LICENSE に {tok} が無い")
+# 認証情報の直書きが無いこと（環境変数方式のみ）
+for f in ["scripts/ftp_upload.py", ".gitignore"]:
+    txt = (ROOT / f).read_text(encoding="utf-8")
+    check("FTP_PASS" not in txt or "environ" in txt, f"{f}: FTP_PASS の扱いが環境変数方式でない")
+for f in ["scripts/ftp_upload.py", "README.md", ".gitignore", "guide.html", "index.html"]:
+    txt = (ROOT / f).read_text(encoding="utf-8")
+    check(not re.search(r"FTP_PASS\s*=\s*['\"][^'\"]+['\"]", txt), f"{f}: FTP_PASS が直書きされている")
+    check(not re.search(r"FTP_(USER|HOST)\s*=\s*['\"][^'\"]+['\"]", txt), f"{f}: FTP認証情報が直書きされている")
+
+# 公開データ・FTP ホワイトリスト（dry-run）
+js_txt = (ROOT / "js" / "app.js").read_text(encoding="utf-8")
+check("fetch('js/public_data/areas.json'" in js_txt and "fetch('js/public_data/water.json'" in js_txt, "app.js の fetch が js/public_data を参照していない")
+check("fetch('data/" not in js_txt, "app.js に公開されない data/ への fetch が残っている")
+ftp = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "ftp_upload.py"), "--dry-run"],
+                     capture_output=True, text=True, encoding="utf-8", errors="replace")
+ftp_out = (ftp.stdout or "")
+check(ftp.returncode == 0, f"ftp_upload.py --dry-run 失敗: {ftp_out + (ftp.stderr or '')}")
+check("[DRY-RUN] Target: /public_html/hobby/史書/洛陽伽藍記/map" in ftp_out, "FTP dry-run の宛先が想定外")
+uploaded = re.findall(r"\[UPLOAD\] (\S+) \(", ftp_out)
+expected_ftp = set([
+    "index.html", "guide.html", "LICENSE", "css/style.css", "css/guide.css", "js/app.js", "js/search_norm.js",
+    "assets/favicon.svg", "assets/ogp.png",
+    "assets/screenshots/phase1_overview.png", "assets/screenshots/phase2_overview.png", "assets/screenshots/phase2_facility_card.png",
+    "assets/screenshots/phase3_overview.png", "assets/screenshots/phase3_guide.png",
+] + [f"js/public_data/{n}" for n in ["areas.json", "fang.json", "places.json", "episodes.json", "streets.json", "water.json"]])
+check(set(uploaded) == expected_ftp, f"FTPホワイトリストの一覧が想定と一致しない: 差分={sorted(set(uploaded) ^ expected_ftp)}")
+check(len(uploaded) == len(expected_ftp) == 20, f"FTP対象ファイル数が20でない: {len(uploaded)}")
+for u in uploaded:
+    check(not (u.startswith("data/") or u.startswith("scripts/") or u.startswith("../") or u in ("README.md", "TASKS.md", "AGENTS.md", "DESIGN.md") or "/." in u), f"FTP対象に公開してはいけないファイルが含まれる: {u}")
+    check((ROOT / u).is_file(), f"FTP対象ファイルが実在しない: {u}")
+check(not any(u.startswith("data/") or u.startswith("scripts/") for u in uploaded), "FTP対象に data/ scripts/ が含まれる")
+check(len(re.findall(r"\[UPLOAD\]", ftp_out)) == len(expected_ftp), "dry-run の [UPLOAD] 行数が想定と異なる")
+
+# README・報告書・スクリーンショット（Phase 3）
+for s in ["Phase 3", "T3-1", "T3-2", "T3-3", "guide.html", "LICENSE", "OGP", "canonical", "FTP", "dry-run", "js/public_data",
+          "街路15", "水系5", "phase3_overview.png", "phase3_guide.png", "assets/ogp.png", "scripts/build_public.py",
+          "scripts/ftp_upload.py", "scripts/generate_linear.py", "20ファイル"]:
+    check(s in readme, f"README.md に Phase 3 の記載が無い: {s}")
+for s in ["Phase 3", "T3-1", "T3-2", "T3-3", "街路15", "水系5", "銅駝街", "guide.html", "FTP"]:
+    check(s in report, f"data/volumes.md に Phase 3 の記載が無い: {s}")
+for name in ["phase3_overview.png", "phase3_guide.png"]:
+    sp = ROOT / "assets" / "screenshots" / name
+    if sp.is_file():
+        b = sp.read_bytes()
+        check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"{name} がPNGでないか小さすぎる: {len(b)} bytes")
+# 旧数値・旧状態の残存チェック
+for txt_name, txt in (("README.md", readme), ("data/volumes.md", report)):
+    for old in ["3,655", "1,898チェック", "1,722チェック"]:
+        check(old not in txt, f"{txt_name} に旧数値 {old} が残っている")
+check("Phase 3（T3-1〜T3-3）ローカル実装・検証中" not in readme, "README.md の状態が Phase 3 未完了のまま")
+
 # ---------- 出力 ----------
 p1_checks = after_p1 - p0_checks
-p2_checks = checks - after_p1
-print("Phase 2 validation (plus Phase 0, Phase 1)")
+p2_checks = after_p2 - after_p1
+p3_checks = checks - after_p2
+print("Phase 3 validation (plus Phase 0, Phase 1, Phase 2)")
 print(f"  Phase 0: checks {p0_checks} / errors {p0_errors}")
 print(f"  Phase 1: checks {p1_checks}")
 print(f"  fang: total {fj['summary']['total']} (里{fj['summary']['ri']}/坊{fj['summary']['fang']}) placed {fj['summary']['placed']} unplaced {fj['summary']['unplaced']} conf {fj['summary']['by_confidence']}")
@@ -501,7 +669,11 @@ print(f"  places: total {pls['total']} by_kind {pls['by_kind']}")
 print(f"          conf {pls['by_confidence']} status {pls['by_status']} temples {pls['temples']['by_subtype']}")
 print(f"          by_volume " + " ".join(f"{v}:{pls['by_volume'][v]['total']}" for v in IDS))
 print(f"  episodes: total {es['total']} {es['by_category']} facilities {es['facilities_with_episodes']} persons {es['unique_persons']}")
-print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks}) / errors: {len(errors)}")
+print(f"  Phase 3: checks {p3_checks}")
+print(f"  streets: {sts['total']} {sts['by_confidence']} total_length {sts['total_length_m']}m")
+print(f"  water: {wts['total']} {wts['by_confidence']} {wts['by_kind']}")
+print(f"  FTP dry-run: {len(uploaded)} files / {sum((ROOT / u).stat().st_size for u in uploaded) / (1024 * 1024):.2f} MB")
+print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks}) / errors: {len(errors)}")
 if errors:
     for e in errors:
         print("  ERROR:", e)

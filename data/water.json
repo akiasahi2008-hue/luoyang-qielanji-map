@@ -1,0 +1,335 @@
+{
+  "_note": "Phase 3 (T3-1) 水系データ。scripts/generate_linear.py による自動生成物（手編集禁止）。編集は data/water_spec.json へ。全 source_text を原文と照合済み。線形は模式。",
+  "schema_version": "1.0",
+  "generated_at": "2026-12-30",
+  "generator": "scripts/generate_linear.py",
+  "summary": {
+    "total": 5,
+    "by_confidence": {
+      "高": 0,
+      "中": 2,
+      "低": 3
+    },
+    "by_kind": {
+      "川": 2,
+      "水路": 2,
+      "泉池": 1
+    }
+  },
+  "water": [
+    {
+      "id": "water-luoshu",
+      "name": "洛水",
+      "short_name": "洛水",
+      "kind": "川",
+      "aliases": [],
+      "term_status": "原文表記",
+      "width_m": 110.0,
+      "width_basis": "川幅は模式（原文に幅の記載なし）。",
+      "original_terms": "洛水",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            -5300.0,
+            4250.0
+          ],
+          [
+            -4000.0,
+            4290.0
+          ],
+          [
+            -2000.0,
+            4300.0
+          ],
+          [
+            -1004.4,
+            4305.0
+          ],
+          [
+            0.0,
+            4305.0
+          ],
+          [
+            1004.4,
+            4305.0
+          ],
+          [
+            2500.0,
+            4300.0
+          ],
+          [
+            4000.0,
+            4290.0
+          ],
+          [
+            5300.0,
+            4250.0
+          ]
+        ]
+      },
+      "length_m": 10601.3,
+      "confidence": "中",
+      "basis": "宣陽門外四里で洛水に至り永橋を架ける（r20）。洛水南に四通市（r28）、壽丘里は南に洛水を臨む（r32）。秦太上公二寺も洛水に隣る（r10）。",
+      "note": "流路・川幅は模式。永橋（y=4,280.6）が北岸付近に架かる。洛水以南の四夷館・四夷里は南側突出部にある。",
+      "source_refs": [
+        {
+          "volume": "巻3",
+          "row": 20,
+          "line": 23,
+          "source_text": "宣陽門外四里，至洛水上，作浮橋",
+          "link": "../和訳/巻3.html#row-20"
+        },
+        {
+          "volume": "巻3",
+          "row": 28,
+          "line": 31,
+          "source_text": "別立市於洛水南",
+          "link": "../和訳/巻3.html#row-28"
+        },
+        {
+          "volume": "巻4",
+          "row": 32,
+          "line": 35,
+          "source_text": "南臨洛水",
+          "link": "../和訳/巻4.html#row-32"
+        },
+        {
+          "volume": "巻3",
+          "row": 10,
+          "line": 13,
+          "source_text": "並門鄰洛水",
+          "link": "../和訳/巻3.html#row-10"
+        }
+      ]
+    },
+    {
+      "id": "water-gushui",
+      "name": "穀水",
+      "short_name": "穀水",
+      "kind": "川",
+      "aliases": [],
+      "term_status": "原文表記",
+      "width_m": 35.0,
+      "width_basis": "川幅は模式。",
+      "original_terms": "穀水",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            -5300.0,
+            -1450.0
+          ],
+          [
+            -5022.0,
+            -1450.0
+          ],
+          [
+            -5022.0,
+            -2380.0
+          ],
+          [
+            -3900.0,
+            -2450.0
+          ],
+          [
+            -2500.0,
+            -2400.0
+          ],
+          [
+            -800.0,
+            -2290.0
+          ],
+          [
+            600.0,
+            -2290.0
+          ],
+          [
+            1300.0,
+            -2000.0
+          ],
+          [
+            1600.0,
+            -1500.0
+          ],
+          [
+            1750.0,
+            -1000.0
+          ],
+          [
+            1800.0,
+            -699.0
+          ]
+        ]
+      },
+      "length_m": 9004.6,
+      "confidence": "低",
+      "basis": "穀水は城をめぐり、建春門外で東へ陽渠の石橋に入る（巻2 r0）。華林園の諸海は石竇で西に穀水へ通じ（巻1 r66）、穀水は城下に注ぐ（巻4 r48）。",
+      "note": "流路は模式（西→北→東の概略）。原文の「周圍繞城」を単純化した推定経路で、実測の河道ではない。",
+      "source_refs": [
+        {
+          "volume": "巻2",
+          "row": 0,
+          "line": 3,
+          "source_text": "穀水周圍繞城，至建春門外，東入陽渠石橋。",
+          "link": "../和訳/巻2.html#row-0"
+        },
+        {
+          "volume": "巻1",
+          "row": 66,
+          "line": 69,
+          "source_text": "西通穀水",
+          "link": "../和訳/巻1.html#row-66"
+        },
+        {
+          "volume": "巻4",
+          "row": 48,
+          "line": 51,
+          "source_text": "中朝時以穀水浚急，注於城下",
+          "link": "../和訳/巻4.html#row-48"
+        }
+      ]
+    },
+    {
+      "id": "water-yangqu",
+      "name": "陽渠",
+      "short_name": "陽渠",
+      "kind": "水路",
+      "aliases": [],
+      "term_status": "原文表記",
+      "width_m": 30.0,
+      "width_basis": "幅は模式。",
+      "original_terms": "陽渠",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            1750.0,
+            -699.0
+          ],
+          [
+            1750.0,
+            -560.0
+          ],
+          [
+            5022.0,
+            -560.0
+          ]
+        ]
+      },
+      "length_m": 3411.0,
+      "confidence": "低",
+      "basis": "穀水は建春門外で東へ陽渠の石橋に入る（巻2 r0）。陽渠の北に建陽里（r2）、華林園の諸海は東に陽渠へ連なる（巻1 r66）。",
+      "note": "流路は模式。建陽里（y=-1,089〜-587）の南を流れるよう y=-560 に配置。龍華寺は「陽渠南」（r1）。",
+      "source_refs": [
+        {
+          "volume": "巻2",
+          "row": 0,
+          "line": 3,
+          "source_text": "東入陽渠石橋",
+          "link": "../和訳/巻2.html#row-0"
+        },
+        {
+          "volume": "巻2",
+          "row": 2,
+          "line": 5,
+          "source_text": "陽渠北有建陽里",
+          "link": "../和訳/巻2.html#row-2"
+        },
+        {
+          "volume": "巻1",
+          "row": 66,
+          "line": 69,
+          "source_text": "東連陽渠",
+          "link": "../和訳/巻1.html#row-66"
+        }
+      ]
+    },
+    {
+      "id": "water-zhangfanggou",
+      "name": "張方溝",
+      "short_name": "張方溝",
+      "kind": "水路",
+      "aliases": [
+        "張方溝（外郭西墙の外壕）"
+      ],
+      "term_status": "原文表記",
+      "width_m": 25.0,
+      "width_basis": "幅は模式。",
+      "original_terms": "張方溝",
+      "geometry": {
+        "type": "polyline",
+        "points": [
+          [
+            -5045.0,
+            -3098.0
+          ],
+          [
+            -5045.0,
+            4435.0
+          ]
+        ]
+      },
+      "length_m": 7533.0,
+      "confidence": "中",
+      "basis": "壽丘里は「自退酤以西，張方溝以東」（r32）。外郭西墙の外壕（発掘研究）に対応する。",
+      "note": "流路は模式。壽丘里（外郭西端2里）のすぐ西を南北に流れる。",
+      "source_refs": [
+        {
+          "volume": "巻4",
+          "row": 32,
+          "line": 35,
+          "source_text": "自退酤以西，張方溝以東",
+          "link": "../和訳/巻4.html#row-32"
+        }
+      ]
+    },
+    {
+      "id": "water-zhaiqiang",
+      "name": "翟泉（蒼龍海）",
+      "short_name": "翟泉（蒼龍海）",
+      "kind": "泉池",
+      "aliases": [
+        "蒼龍海"
+      ],
+      "term_status": "原文表記",
+      "width_m": null,
+      "width_basis": "周回三里（原文）は模式縮小。",
+      "original_terms": "翟泉・蒼龍海",
+      "geometry": {
+        "type": "ellipse",
+        "cx": 1000.0,
+        "cy": -1700.0,
+        "rx": 180.0,
+        "ry": 110.0
+      },
+      "length_m": null,
+      "confidence": "低",
+      "basis": "翟泉は太倉の西南にあり周回三里（r64）。高祖は泉が華林園の東に在るため蒼龍海と名づけた（r64）。r50の昭儀寺の池を翟泉とする学徒説は衒之が否定している。",
+      "note": "位置・大きさは模式（華林園東部に低確度で配置）。原典の「周回三里」はそのまま保持。",
+      "source_refs": [
+        {
+          "volume": "巻1",
+          "row": 64,
+          "line": 67,
+          "source_text": "太倉西南有翟泉，周回三里",
+          "link": "../和訳/巻1.html#row-64"
+        },
+        {
+          "volume": "巻1",
+          "row": 64,
+          "line": 67,
+          "source_text": "高祖以泉在園東，因名蒼龍海。",
+          "link": "../和訳/巻1.html#row-64"
+        },
+        {
+          "volume": "巻1",
+          "row": 50,
+          "line": 53,
+          "source_text": "昭儀寺有池，京師學徒謂之翟泉也。",
+          "link": "../和訳/巻1.html#row-50"
+        }
+      ]
+    }
+  ]
+}

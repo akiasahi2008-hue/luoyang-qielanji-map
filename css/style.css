@@ -673,8 +673,91 @@ html, body {
 .info { max-height: calc(100% - 320px); }
 .north { bottom: 260px; }
 
+/* ---- Phase 3: streets & water ---- */
+.guide-link.sources-link {
+  background: transparent;
+  color: #ecdfc8;
+  border-color: #7a6a55;
+  font-weight: 600;
+}
+.guide-link.sources-link:hover { background: rgba(255, 255, 255, 0.1); border-color: #d9b877; }
+
+.sw-street { background: #c2a878; border-color: #7a6a52; border-radius: 0; }
+.sw-water {
+  background: transparent;
+  border: 0;
+  border-top: 3px dashed #2f6f8f;
+  height: 0;
+  border-radius: 0;
+}
+
+.layer-streets, .layer-water { pointer-events: none; }
+.street { pointer-events: visiblePainted; cursor: pointer; }
+.street-hit { fill: none; stroke: transparent; stroke-linecap: butt; pointer-events: stroke; }
+.street-band {
+  fill: none;
+  stroke: #bf9f6a;
+  stroke-opacity: 0.68;
+  stroke-linecap: butt;
+  pointer-events: none;
+  transition: stroke 0.12s ease, stroke-opacity 0.12s ease;
+}
+.street:hover .street-band { stroke: #9a7a45; stroke-opacity: 0.8; }
+.street.selected .street-band { stroke: #8e451b; stroke-opacity: 0.9; }
+.street.conf-low .street-band { stroke-opacity: 0.36; stroke-dasharray: 16 8; }
+.street.conf-low.selected .street-band { stroke-opacity: 0.85; }
+.street-label {
+  fill: #5a4526;
+  font-family: var(--cjk-serif);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgba(255, 250, 240, 0.86);
+  stroke-width: 6px;
+  letter-spacing: 0.03em;
+}
+.water { pointer-events: visiblePainted; cursor: pointer; }
+.water-hit { fill: none; stroke: transparent; stroke-linecap: round; pointer-events: stroke; }
+.water-hit.pond { fill: transparent; stroke: none; pointer-events: all; }
+.water-line {
+  fill: none;
+  stroke: #2f6f8f;
+  stroke-opacity: 0.55;
+  stroke-dasharray: 18 8;
+  pointer-events: none;
+  transition: stroke 0.12s ease, stroke-opacity 0.12s ease;
+}
+.water:hover .water-line { stroke: #174f6b; stroke-opacity: 0.8; }
+.water.selected .water-line { stroke: #b04a1c; stroke-opacity: 0.9; stroke-dasharray: 12 5; }
+.water.conf-low .water-line { stroke-opacity: 0.4; }
+.water-pond {
+  fill: rgba(47, 111, 143, 0.16);
+  stroke: #2f6f8f;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 9 5;
+}
+.water.selected .water-pond { stroke: #b04a1c; stroke-width: 2.6px; }
+.water-label {
+  fill: #1f5873;
+  font-family: var(--cjk-serif);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgba(255, 250, 240, 0.88);
+  stroke-width: 7px;
+  letter-spacing: 0.05em;
+}
+
+.info { max-height: calc(100% - 390px); }
+.north { bottom: 330px; }
+
 @media (max-width: 1100px) {
-  .search-wrap { max-width: 260px; }
+  .search-wrap { max-width: 240px; }
   .stats { display: none; }
 }
 @media (max-width: 900px) {

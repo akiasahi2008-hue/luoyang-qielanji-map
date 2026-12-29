@@ -15,9 +15,9 @@
 - [x] T2-3. 人物・エピソードの扱い（判断のうえ実施）
 
 ## Phase 3（街路・水系・guide・公開準備）
-- [ ] T3-1. 主要街路・水系の追加
-- [ ] T3-2. guide.html、OGP/canonical/noscript/LICENSE
-- [ ] T3-3. validate.py 拡張、FTPスクリプト（dry-runまで）
+- [x] T3-1. 主要街路・水系の追加
+- [x] T3-2. guide.html、OGP/canonical/noscript/LICENSE
+- [x] T3-3. validate.py 拡張、FTPスクリプト（dry-runまで）
 
 ## Phase 4（公開・連携）
 - [ ] T4-1. Muse監査→修正→FTP公開・commit/push（所有者指示後）
