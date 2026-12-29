@@ -1,0 +1,44 @@
+{
+  "phase": "Phase 0 (T0-2)",
+  "generated_at": "2026-12-30",
+  "checked_against": "親フォルダ ../和訳, ../解説 の実ファイル（読み取り専用・変更なし）",
+  "public_state": {
+    "translation_index": "../和訳/index.html が存在し、序・巻1〜巻5の6ページへリンクする（公開済みの想定）",
+    "translation_pages": ["../和訳/序.html", "../和訳/巻1.html", "../和訳/巻2.html", "../和訳/巻3.html", "../和訳/巻4.html", "../和訳/巻5.html"],
+    "commentary": "../解説/序.html〜巻5.html は <!DOCTYPE>/<html> を持たないHTML断片で、単独ページとしては公開されていない。各和訳ページの右ペイン（section#pane-right）に埋め込まれて表示される。",
+    "index_back_link": "和訳/index.html の「ポータルに戻る」は href=\"../史書.html\"、JSでパスに /和訳/ を含む場合に ../../史書.html へ切替。",
+    "portal_link_from_map": "../../史書.html",
+    "sibling_translation_from_map": "../和訳/index.html",
+    "no_canonical_ogp_in_generated_pages": "和訳・解説の生成HTMLには canonical / OGP / Twitter メタは無い（Phase 3 の map 側で設定する）。"
+  },
+  "link_format": {
+    "volume_page_from_map": "../和訳/{id}.html",
+    "index_from_map": "../和訳/index.html",
+    "portal_from_map": "../../史書.html",
+    "line_anchor": "../和訳/{id}.html#row-{N}",
+    "row_anchor_definition": "N = 0始まりの本文行番号 = 空行を除く原文/和訳txtの1始まり行番号 − 3。1行目=書名、2行目=巻題、3行目以降が本文。",
+    "example": "永寧寺（巻1 r0） -> ../和訳/巻1.html#row-0",
+    "anchor_element": "各本文行は <div class=\"t-row ...\" id=\"row-N\" data-row-idx=\"N\">。6ページすべてに存在（解説付きのため）。",
+    "anchor_note": "生成HTMLのJSは location.hash / hashchange を扱っていない。ブラウザ標準のフラグメントスクロールのみ。固定ヘッダー・分割ペインがあるため表示位置は要確認（Phase 2でCSS/リンク方式を検討）。",
+    "temple_anchor": "寺ごとの専用アンカーは無い。施設カードは代表行の #row-N（原則として寺条の第1文）へリンクする。",
+    "jump_select": "見出し・箇所へ移動の select#year-jump-select は build_html.py の is-heading 判定（原文30文字以内・句読点終わり以外・数字始まり以外）で生成。存在するのは巻1の3件（row 21,31,34）のみで、寺一覧ではない。",
+    "line_drift_risk": "row-N は行分割に依存する。Phase 2 の施設データには (volume, row, original_line) を併記し、validate で原文行との一致を検査する。",
+    "index_links": ["序.html", "巻1.html", "巻2.html", "巻3.html", "巻4.html", "巻5.html"],
+    "page_nav_links": {
+      "序": ["index.html", "巻1.html"],
+      "巻1": ["index.html", "序.html", "巻2.html"],
+      "巻2": ["index.html", "巻1.html", "巻3.html"],
+      "巻3": ["index.html", "巻2.html", "巻4.html"],
+      "巻4": ["index.html", "巻3.html", "巻5.html"],
+      "巻5": ["index.html", "巻4.html"]
+    }
+  },
+  "pages": [
+    {"id": "序", "html": "../和訳/序.html", "header_title": "序", "period_badge": "武定五年（547年）", "body_rows": 35, "row_ids": 35, "note_rows": 13, "heading_rows": 0, "heading_row_indices": [], "jump_options": 0, "commentary_cards": 10, "embedded_original_lines": true, "commentary_embedded": true},
+    {"id": "巻1", "html": "../和訳/巻1.html", "header_title": "巻一 城内", "period_badge": "熙平元年（516年）〜永熙三年（534年）頃", "body_rows": 67, "row_ids": 67, "note_rows": 13, "heading_rows": 3, "heading_row_indices": [21, 31, 34], "jump_options": 3, "commentary_cards": 11, "embedded_original_lines": true, "commentary_embedded": true},
+    {"id": "巻2", "html": "../和訳/巻2.html", "header_title": "巻二 城東", "period_badge": "正光年間（520年〜525年）頃〜永熙二年（533年）", "body_rows": 45, "row_ids": 45, "note_rows": 1, "heading_rows": 0, "heading_row_indices": [], "jump_options": 0, "commentary_cards": 12, "embedded_original_lines": true, "commentary_embedded": true},
+    {"id": "巻3", "html": "../和訳/巻3.html", "header_title": "巻三 城南", "period_badge": "景明〜永熙年間（500年〜534年）", "body_rows": 42, "row_ids": 42, "note_rows": 0, "heading_rows": 0, "heading_row_indices": [], "jump_options": 0, "commentary_cards": 11, "embedded_original_lines": true, "commentary_embedded": true},
+    {"id": "巻4", "html": "../和訳/巻4.html", "header_title": "巻四 城西", "period_badge": "正光〜武定年間（520年〜551年）頃", "body_rows": 51, "row_ids": 51, "note_rows": 0, "heading_rows": 0, "heading_row_indices": [], "jump_options": 0, "commentary_cards": 11, "embedded_original_lines": true, "commentary_embedded": true},
+    {"id": "巻5", "html": "../和訳/巻5.html", "header_title": "巻五 城北", "period_badge": "神亀元年〜天平元年（518年〜534年）", "body_rows": 59, "row_ids": 59, "note_rows": 0, "heading_rows": 0, "heading_row_indices": [], "jump_options": 0, "commentary_cards": 10, "embedded_original_lines": true, "commentary_embedded": true}
+  ]
+}
