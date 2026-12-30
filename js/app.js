@@ -22,6 +22,8 @@
     '池園': { icon: '池', color: '#3f8f7a' },
     '橋': { icon: '橋', color: '#6b7f8c' },
     '市場': { icon: '市', color: '#b8892b' },
+    '里': { icon: '里', color: '#7a6a52' },
+    '坊': { icon: '坊', color: '#8a6a45' },
     '水利': { icon: '水', color: '#2f6f8f' },
     'その他': { icon: '他', color: '#6f675c' }
   };
@@ -1180,12 +1182,14 @@
     }
     if (els.hanweiLegendSummary) {
       var kindTxt = Object.keys(s.by_kind).map(function (k) { return k + s.by_kind[k]; }).join('・');
-      els.hanweiLegendSummary.textContent = '確度 高' + s.by_confidence['高'] + '・中' + s.by_confidence['中'] + '・低' + s.by_confidence['低'] +
+      var sumTxt = '確度 高' + s.by_confidence['高'] + '・中' + s.by_confidence['中'] + '・低' + s.by_confidence['低'] +
         '（全体表示は高＋中、拡大で低も表示）／種別: ' + kindTxt + '／除外' + s.excluded_count +
         '件・補遺' + s.extra_count + '件・北魏同名対応' + s.wei_crosswalk_count + '件（要確認）';
+      if (s.yiwen_new_count) sumTxt += '／佚文輯佚 新規' + s.yiwen_new_count + '・既存出典' + s.yiwen_existing_count + '・引書' + s.yiwen_citation_count + '件（里' + (s.by_kind['里'] || 0) + '・坊' + (s.by_kind['坊'] || 0) + 'は未配置一覧）';
+      els.hanweiLegendSummary.textContent = sumTxt;
     }
     if (els.hanweiKindLegend) {
-      var order = ['宮殿', '門', '官署', '礼制', '観', '寺', '池園', '邸宅', '橋', '水利', '市場', 'その他'];
+      var order = ['宮殿', '門', '官署', '礼制', '観', '寺', '池園', '邸宅', '橋', '水利', '市場', '里', '坊', 'その他'];
       var html = '';
       order.forEach(function (k) {
         var n = s.by_kind[k] || 0;
@@ -1199,10 +1203,38 @@
       var note = '『河南志』は宋敏求の都城志の元代重編本系統（二次編纂）。『洛陽伽藍記』北魏レイヤーと同じ漢魏洛陽故城の模式座標系（原点＝宮前閶闔門）・外郭/内城矩形を共有します。位置・範囲・同定は模式・要確認。';
       if (eraKey === 'houhan') note += ' 後漢は南宮・北宮・12門・三市・明堂/靈臺/辟雍/太學等。周城古跡の周施設' + state.hanweiLayers.reference_zhou.length + '件は独立レイヤーにせず参考情報として分離。';
       if (eraKey === 'wei') note += ' 魏は太極殿・華林園・諸殿観・池苑等。『魏城闕古跡』の抽出項目と本文補遺を配置。';
-      if (eraKey === 'jin') note += ' 晉は『晉宮閣名』『洛陽宮殿簿』由来の宮殿・門・観・園池・太子宮・12門・三市等。';
+      if (eraKey === 'jin') note += ' 晉は『晉宮閣名』『洛陽宮殿簿』由来の宮殿・門・観・園池・太子宮・12門・三市等に、Issue #11 の佚文輯佚（『晉宮閣名』『洛陽宮殿簿』『洛陽宮室名』『陸機洛陽記』『楊龍驤洛陽記』『華延俊洛陽記』：引書' + (data.summary.yiwen_citation_count || 0) + '件）を追加。諸里45・諸坊10は位置情報なしの未配置一覧・検索で提供し、異字同名は校注で重複マーカーを抑制。底本は公開電子テキストを暫定とし要確認。';
       note += ' 金・元記述' + state.hanweiLayers.reference_gold_yuan.length + '件の分離は維持。';
       els.hanweiLegendNote.textContent = note;
     }
+    if (els.hanweiUnplacedBtn) {
+      els.hanweiUnplacedBtn.textContent = eraKey === 'jin'
+        ? '未配置・里坊一覧（' + s.unplaced + '件）を表示'
+        : '未配置（' + s.unplaced + '件）を一覧表示';
+    }
+  }
+
+  function showHanWeiUnplaced() {
+    if (!state.hanweiLayers || !state.hanweiLayers.eras[state.layer]) return;
+    var data = state.hanweiLayers.eras[state.layer];
+    var fs = data.facilities.filter(function (f) { return f.status === '未配置'; });
+    var html = '<h2 class="info-title">' + esc(data.label) + 'レイヤー 未配置一覧（' + fs.length + '件）</h2>';
+    html += '<p class="info-subtitle">位置情報が無い、または配置先を特定できない施設（すべて要確認・模式）</p>';
+    html += '<div class="info-default">位置情報が無い里・坊（金・元・唐の坊制とは別に、『晉宮閣名』の里坊名を一覧・検索用に保持）を含みます。地図上にはマーカーを置かず、正確な位置を主張しません。</div>';
+    var groups = {};
+    fs.forEach(function (f) {
+      var g = f.kind === '里' ? '里（『晉宮閣名』）' : (f.kind === '坊' ? '坊（『晉宮閣名』）' : 'その他の未配置');
+      (groups[g] = groups[g] || []).push(f);
+    });
+    Object.keys(groups).forEach(function (g) {
+      html += '<div class="henanzhi-source"><h3>' + esc(g) + '（' + groups[g].length + '件）</h3><ul class="tang-gap-list">';
+      groups[g].forEach(function (f) {
+        html += '<li><span class="tang-gap-title">' + esc(f.name) + '</span> <span class="muted">' + esc(f.kind) + '・確度' + esc(f.confidence) + '</span><br><span class="tang-gap-note">' + esc(f.unplaced_reason || f.note) + '</span></li>';
+      });
+      html += '</ul></div>';
+    });
+    els.info.innerHTML = html;
+    els.info.scrollTop = 0;
   }
 
   function buildHanWeiSearchIndexes() {
@@ -1256,13 +1288,16 @@
     var data = state.hanweiLayers.eras[f.era];
     var html = '';
     html += '<h2 class="info-title">' + kindChipHTML(f.kind, 'chip-card') + esc(f.name) + '</h2>';
-    html += '<p class="info-subtitle">' + esc(data.label) + 'レイヤー ／ ' + esc(f.source_section) + '（河南志・元代重編本系統・二次編纂） ／ ' + esc(f.id) + '</p>';
+    var subSrc = f.source_kind === '輯佚' ? '底本暫定・要確認' : '河南志・元代重編本系統・二次編纂';
+    html += '<p class="info-subtitle">' + esc(data.label) + 'レイヤー ／ ' + esc(f.source_section) + '（' + esc(subSrc) + '） ／ ' + esc(f.id) + '</p>';
     html += '<div class="info-badges">' +
       badge('確度: ' + f.confidence, 'conf-' + confClass(f.confidence)) +
       badge('河南志（元代重編本系統）', 'henanzhi-layer') + badge('二次編纂', 'term-absent') +
       badge(f.status, f.status === '配置' ? 'term-original' : 'status-unplaced') +
       badge('漢魏洛陽故城・北魏と同座標系（模式）', 'term-absent') + badge('要確認', 'tang-uncertain');
     if (f.source_kind === '補遺') html += badge('本文補遺', 'tang-uncertain');
+    if (f.source_kind === '輯佚') html += badge('佚文輯佚（底本未確定）', 'tang-uncertain');
+    if ((f.era_tags || []).indexOf('東晉回顧') !== -1) html += badge('東晉回顧', 'tang-uncertain');
     html += '</div><dl>';
     html += '<dt>時代</dt><dd>' + esc(f.era_label) + '（時代タグ: ' + esc((f.era_tags || []).join('・')) + '）</dd>';
     html += '<dt>時代タグ根拠</dt><dd>' + esc(f.era_basis || '—') + ' <strong>要確認</strong></dd>';
@@ -1276,10 +1311,32 @@
     html += '</dd>';
     if (f.raw_name && f.raw_name !== f.name) html += '<dt>材料の表記</dt><dd>' + esc(f.raw_name) + '</dd>';
     html += '<dt>出典層</dt><dd>' + tangSourceLayerHTML(f) + '</dd>';
-    html += '<dt>原文（河南志・' + esc(f.source_section) + '）</dt><dd>' + tangRefsHTML(f.source_refs) + '</dd>';
-    if (f.description && f.description !== f.source_text) html += '<dt>材料の記述</dt><dd class="source-text">' + esc(f.description) + '</dd>';
+    if (f.source_refs && f.source_refs.length) {
+      html += '<dt>原文（河南志・' + esc(f.source_section) + '）</dt><dd>' + tangRefsHTML(f.source_refs) + '</dd>';
+    } else if (f.source_kind === '輯佚') {
+      html += '<dt>原文（河南志）</dt><dd class="muted">河南志に対応する行IDなし（佚文のみ・要確認）</dd>';
+    }
+    if (f.connection_note) html += '<dt>閣道接続情報（模式）</dt><dd>' + esc(f.connection_note) + ' <strong>要確認</strong></dd>';
+    if (f.description && f.description !== f.source_text && f.source_kind !== '輯佚') html += '<dt>材料の記述</dt><dd class="source-text">' + esc(f.description) + '</dd>';
     html += '<dt>配置根拠</dt><dd>' + esc(f.basis) + ' <strong>要確認</strong></dd>';
     html += '<dt>注記</dt><dd>' + esc(f.note || '—') + '</dd></dl>';
+    if (f.variant_notes && f.variant_notes.length) {
+      html += '<div class="henanzhi-source yiwen-variant"><h3>異字同名の校注（重複マーカーなし・要確認）</h3>';
+      f.variant_notes.forEach(function (v) {
+        html += '<p><strong>' + esc(v.variant) + '</strong>：' + esc(v.note) + '</p>';
+      });
+      html += '</div>';
+    }
+    if (f.yiwen_refs && f.yiwen_refs.length) {
+      html += '<div class="henanzhi-source yiwen-source"><h3>佚文出典（輯佚・底本未確定・要確認）</h3>' +
+        '<p class="henanzhi-note">散逸した晉洛陽関係書の佚文を公開電子テキスト（Wikisource等）から収集した暫定データです。底本は未確定で、校注本・輯佚本の本文を直接転載せず、引書の公開テキストおよび河南志行対応表の引文を用いています。</p>';
+      f.yiwen_refs.forEach(function (r) {
+        html += '<div class="yiwen-ref"><p class="yiwen-meta"><strong>' + esc(r.book) + '</strong> ／ ' + esc(r.chapter) + '（' + esc(r.volume) + '） ／ 底本: ' + esc(r.base_text) + '</p>' +
+          '<blockquote class="yiwen-quote">' + esc(r.quote) + '</blockquote>' +
+          '<p class="yiwen-note">' + esc(r.note) + ' <a href="' + esc(r.url) + '" target="_blank" rel="noopener">引文テキストを開く</a></p></div>';
+      });
+      html += '</div>';
+    }
     if (f.wei_crosswalk) {
       var xw = f.wei_crosswalk;
       html += '<div class="henanzhi-source"><h3>北魏レイヤーとの同名対応（校注・要確認）</h3>' +
@@ -1321,6 +1378,14 @@
     if (eraKey === 'houhan') {
       html += '<p class="info-default" style="margin-top:4px"><strong>周城古跡</strong>: 周施設' + state.hanweiLayers.reference_zhou.length +
         '件は件数が少ないため独立レイヤーにせず、参考情報（reference_zhou）として分離しています（要確認）。</p>';
+    }
+    if (eraKey === 'jin' && data.yiwen_summary) {
+      var yw = data.yiwen_summary;
+      html += '<p class="info-default" style="margin-top:4px"><strong>佚文輯佚（Issue #11）</strong>: 引書' + yw.citations_total +
+        '件・既存施設への出典追加' + s.yiwen_existing_count + '件・新規' + s.yiwen_new_count + '件（うち里' + yw.li_total +
+        '・坊' + yw.fang_total + 'は位置情報なしの未配置一覧・検索用）・閣道接続情報' + s.yiwen_connection_count +
+        '件・異字同名校注' + s.yiwen_variant_count + '件。底本は公開電子テキスト（Wikisource等）を暫定とし、底本未確定・要確認です。</p>' +
+        '<p class="info-default" style="margin-top:4px"><strong>未配置・里坊一覧</strong>: 凡例の「未配置・里坊一覧」ボタン、または検索欄から里・坊名を検索できます。位置情報が無いものは地図上にマーカーを置かず、正確な位置を主張しません（要確認）。</p>';
     }
     html += '<p class="info-default" style="margin-top:4px"><strong>金・元参考</strong>: ' + state.hanweiLayers.reference_gold_yuan.length +
       '件は時代別レイヤーに混入させず分離を維持しています。</p>';
@@ -2802,6 +2867,12 @@
         showTangUnplaced();
       });
     }
+    if (els.hanweiUnplacedBtn) {
+      els.hanweiUnplacedBtn.addEventListener('click', function (evt) {
+        evt.preventDefault();
+        showHanWeiUnplaced();
+      });
+    }
 
     window.addEventListener('resize', function () {
       updateScale();
@@ -3037,6 +3108,7 @@
     els.hanweiLegendSummary = $('hanwei-legend-summary');
     els.hanweiKindLegend = $('hanwei-kind-legend');
     els.hanweiLegendNote = $('hanwei-legend-note-full');
+    els.hanweiUnplacedBtn = $('hanwei-unplaced-btn');
     els.tangGapsBtn = $('tang-gaps-btn');
     els.tangUnplacedBtn = $('tang-unplaced-btn');
     els.tangKindLegend = $('tang-kind-legend');

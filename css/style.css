@@ -1139,3 +1139,20 @@ html, body {
   pointer-events: none;
   text-anchor: middle;
 }
+
+/* ---- Issue #11: 晉レイヤー佚文輯佚・出典表示 ---- */
+.yiwen-source { border-color: #b7a06b; border-left-color: #8a6a2b; background: rgba(250, 246, 230, 0.88); }
+.yiwen-variant { border-color: #c2aa7a; border-left-color: #9a7a3a; background: rgba(250, 246, 233, 0.86); }
+.yiwen-meta { margin: 0 0 3px; font-size: 10.5px; color: #5c4a2c; }
+.yiwen-quote {
+  margin: 3px 0 4px;
+  padding: 6px 8px;
+  border-left: 2px solid #b7a06b;
+  background: rgba(255, 253, 244, 0.9);
+  font-family: var(--cjk-serif);
+  font-size: 11px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.yiwen-note { margin: 0 0 6px; font-size: 10px; color: #5a4b37; line-height: 1.5; }
+.yiwen-ref + .yiwen-ref { margin-top: 6px; padding-top: 5px; border-top: 1px dashed #d0bd92; }

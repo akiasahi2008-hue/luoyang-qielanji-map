@@ -27,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HZ = ROOT.parent.parent / "河南志"
 SPEC = ROOT / "data" / "era_hanwei_spec.json"
+JIN_SPEC = ROOT / "data" / "jin_yiwen_spec.json"
 OUT = ROOT / "data" / "era_hanwei.json"
 FAC_CATS = {"門", "寺観", "池園", "邸宅官署", "宮殿", "橋渠", "市場"}
 
@@ -383,6 +384,192 @@ def build():
             ("notes", ecfg["notes"]), ("summary", summary),
         ])
 
+    # ---------------- Issue #11: 晉レイヤーの佚文輯佚・出典追加 ----------------
+    jspec = load(JIN_SPEC)
+    jin = eras["jin"]
+    cit_by_id = {c["id"]: c for c in jspec["citations"]}
+
+    def yiwen_ref(cid):
+        c = cit_by_id[cid]
+        return OrderedDict([(k, c[k]) for k in ("id", "book", "chapter", "volume", "quote", "url", "base_text", "note")])
+
+    # 既存施設への佚文出典・接続情報・異同注記の付与
+    for c in jspec["citations"]:
+        ref = yiwen_ref(c["id"])
+        for t in c.get("targets", []):
+            for f in jin["facilities"]:
+                if f["name"] == t:
+                    f.setdefault("yiwen_refs", [])
+                    if all(x["id"] != ref["id"] for x in f["yiwen_refs"]):
+                        f["yiwen_refs"].append(dict(ref))
+    for target, text in jspec.get("connections", {}).items():
+        for f in jin["facilities"]:
+            if f["name"] == target:
+                f["connection_note"] = (f.get("connection_note", "") + (" " if f.get("connection_note") else "") + text)
+    for v in jspec.get("variant_notes", []):
+        for f in jin["facilities"]:
+            if f["name"] == v["canonical"]:
+                f.setdefault("variant_notes", []).append(OrderedDict([("variant", v["variant"]), ("note", v["note"])]))
+
+    def attach_wei_crosswalk(rec):
+        wp = wei_place_by_name.get(rec["name"])
+        if wp:
+            rec["wei_crosswalk"] = OrderedDict([
+                ("wei_place_id", wp["id"]), ("wei_name", wp["name"]), ("wei_kind", wp["kind"]),
+                ("relation", "同名（要確認）"),
+                ("note", "北魏レイヤー（『洛陽伽藍記』）に同名施設があります。時代・位置・沿革の同一性は要確認です。"),
+            ])
+
+    jin_areas = {a["id"]: a for a in jin["areas"]}
+    new_records = []
+    placed_new = {}
+    for item in jspec["new_items"]:
+        refs = []
+        for lid in item.get("line_ids", []):
+            rr = hz_ref(lid)
+            if rr:
+                refs.append(rr)
+        yrefs = [yiwen_ref(cid) for cid in item.get("citation_ids", [])]
+        status = item.get("status", "配置")
+        rec = OrderedDict([
+            ("id", f"hw-jin-{item['id']}"), ("source_id", item["id"]), ("source_work", "河南志"),
+            ("era", "jin"), ("era_label", "晉"),
+            ("era_tags", item.get("era_tags", ["晉"])), ("extraction_era_tags", []),
+            ("era_basis", item.get("era_basis", "佚文（輯佚・要確認）")),
+            ("source_section", item.get("source_section", "晉城闕古跡（佚文輯佚）")),
+            ("source_kind", "輯佚"), ("source_category", item["category"]),
+            ("raw_name", item["name"]), ("name", item["name"]), ("kind", item["kind"]),
+            ("status", status), ("confidence", item.get("confidence", "低")), ("excavated", False),
+            ("ward_id", ""), ("ward_name", ""), ("area_id", ""), ("area_name", ""), ("location_name", ""),
+            ("rx", None), ("ry", None), ("x", None), ("y", None), ("position_text", ""),
+            ("source_layer", src_label), ("original_layer", item.get("source_section", "晉城闕古跡（佚文輯佚）")),
+            ("source_layers", [src_label]), ("source_refs", refs),
+            ("source_text", refs[0]["source_text"] if refs else ""), ("link", refs[0]["link"] if refs else ""),
+            ("description", yrefs[0]["quote"] if yrefs else ""),
+            ("yiwen_refs", yrefs), ("basis", ""), ("note", item.get("note", "")),
+            ("requires_review", True), ("unplaced_reason", ""), ("yiwen_only", not refs),
+        ])
+        attach_wei_crosswalk(rec)
+        new_records.append(rec)
+        if status == "配置":
+            aid = item.get("area")
+            if aid not in jin_areas:
+                errs.append(f"jin {item['id']}: 区域ID {aid} が無い")
+                rec["status"] = "未配置"; rec["unplaced_reason"] = "区域IDが不正（要確認）"
+            else:
+                rec["place_type"] = "area"; rec["area_id"] = aid
+                rec["area_name"] = jin_areas[aid]["name"]; rec["location_name"] = rec["area_name"]
+                placed_new.setdefault(aid, []).append(rec)
+        else:
+            rec["place_type"] = ""
+            rec["unplaced_reason"] = "位置情報なし（要確認）"
+    for aid, grp in placed_new.items():
+        a = jin_areas[aid]
+        n = len(grp)
+        cols = max(1, math.ceil(math.sqrt(n * 1.25)))
+        rows = math.ceil(n / cols)
+        for i, rec in enumerate(grp):
+            col, row = i % cols, i // cols
+            rx = 0.08 + (col + 0.5) * (0.84 / cols)
+            ry = 0.08 + (row + 0.5) * (0.84 / rows)
+            rec["rx"], rec["ry"] = round(rx, 4), round(ry, 4)
+            rec["x"] = round(a["rect"]["x"] + rx * a["rect"]["w"], 1)
+            rec["y"] = round(a["rect"]["y"] + ry * a["rect"]["h"], 1)
+            rec["position_text"] = f"{a['name']}内・佚文輯佚の模式配置（要確認）"
+    for rec in new_records:
+        if rec["status"] == "配置":
+            a = jin_areas[rec["area_id"]]
+            rec["basis"] = f"『{rec['source_section']}』の佚文（{'・'.join(r['id'] for r in rec.get('yiwen_refs', []))}）を基に、{a['name']}内へ模式配置。位置・範囲は要確認。"
+        else:
+            rec["basis"] = "未配置: " + rec.get("unplaced_reason", "位置情報なし（要確認）")
+        if rec.get("yiwen_only"):
+            rec["note"] = (rec["note"] + " " if rec["note"] else "") + "河南志に行IDを持たない佚文のみの項目（要確認）。"
+
+    # 諸里45・諸坊10（位置情報なし・未配置一覧／検索用）
+    def make_name_record(prefix, idx, name, category, kind, line_id, citation, group_note, var_note, source_section):
+        refs = []
+        rr = hz_ref(line_id)
+        if rr:
+            refs.append(rr)
+        yref = yiwen_ref(citation)
+        note = group_note + ((" " + var_note) if var_note else "")
+        rec = OrderedDict([
+            ("id", f"hw-jin-YW-{prefix}-{idx:02d}"), ("source_id", f"YW-{prefix}-{idx:02d}"), ("source_work", "河南志"),
+            ("era", "jin"), ("era_label", "晉"),
+            ("era_tags", ["晉"]), ("extraction_era_tags", []),
+            ("era_basis", "『晉宮閣名』里坊名（輯佚・位置情報なし・要確認）"),
+            ("source_section", source_section), ("source_kind", "輯佚"), ("source_category", category),
+            ("raw_name", name), ("name", name), ("kind", kind),
+            ("status", "未配置"), ("confidence", "低"), ("excavated", False),
+            ("ward_id", ""), ("ward_name", ""), ("area_id", ""), ("area_name", ""), ("location_name", ""),
+            ("rx", None), ("ry", None), ("x", None), ("y", None),
+            ("position_text", "未配置（位置情報なし・要確認）"),
+            ("source_layer", src_label), ("original_layer", source_section), ("source_layers", [src_label]),
+            ("source_refs", refs),
+            ("source_text", refs[0]["source_text"] if refs else ""), ("link", refs[0]["link"] if refs else ""),
+            ("description", yref["quote"]),
+            ("yiwen_refs", [yref]), ("basis", "未配置: 位置情報なし（『晉宮閣名』里坊名のみ・要確認）"),
+            ("note", note), ("requires_review", True),
+            ("unplaced_reason", "位置情報なし（『晉宮閣名』里坊名のみ・要確認）"),
+            ("yiwen_only", not refs),
+        ])
+        attach_wei_crosswalk(rec)
+        return rec
+
+    li_cfg = jspec["name_lists"]["li"]
+    for i, name in enumerate(li_cfg["names"], 1):
+        lid = li_cfg.get("individual_lines", {}).get(name, li_cfg["line_id"])
+        new_records.append(make_name_record("LI", i, name, "里", "里", lid, li_cfg["citation_id"],
+                                            li_cfg["note"], li_cfg.get("variants", {}).get(name, ""),
+                                            "晉城闕古跡（佚文輯佚・諸里）"))
+    fang_cfg = jspec["name_lists"]["fang"]
+    for i, (name, lid) in enumerate(fang_cfg["names"], 1):
+        new_records.append(make_name_record("FANG", i, name, "坊", "坊", lid, fang_cfg["citation_id"],
+                                            fang_cfg["note"], "", "晉城闕古跡（佚文輯佚・諸坊）"))
+
+    for rec in new_records:
+        for v in jspec.get("variant_notes", []):
+            if rec["name"] == v["canonical"]:
+                rec.setdefault("variant_notes", []).append(OrderedDict([("variant", v["variant"]), ("note", v["note"])]))
+        suffix = "『河南志』（元代重編本系統・二次編纂）の引文・行対応表と佚文出典を併記（要確認）。"
+        rec["note"] = (rec["note"] + " " if rec.get("note") else "") + suffix
+    jin["facilities"] = jin["facilities"] + new_records
+    jin["unplaced"] = [r for r in jin["facilities"] if r["status"] == "未配置"]
+    # summary 再計算
+    fs = jin["facilities"]
+    by_status = Counter(r["status"] for r in fs)
+    by_conf = Counter(r["confidence"] for r in fs)
+    by_kind = Counter(r["kind"] for r in fs)
+    placed_conf = Counter(r["confidence"] for r in fs if r["status"] == "配置")
+    js = jin["summary"]
+    js["facilities_total"] = len(fs)
+    js["placed"] = by_status.get("配置", 0)
+    js["unplaced"] = by_status.get("未配置", 0)
+    js["by_status"] = {k: by_status.get(k, 0) for k in ("配置", "未配置")}
+    js["by_confidence"] = {k: by_conf.get(k, 0) for k in ("高", "中", "低")}
+    js["placed_by_confidence"] = {k: placed_conf.get(k, 0) for k in ("高", "中", "低")}
+    js["by_kind"] = dict(by_kind)
+    js["wei_crosswalk_count"] = sum(1 for r in fs if "wei_crosswalk" in r)
+    js["yiwen_new_count"] = sum(1 for r in fs if r["source_kind"] == "輯佚")
+    js["yiwen_existing_count"] = sum(1 for r in fs if r.get("yiwen_refs") and r["source_kind"] != "輯佚")
+    js["yiwen_citation_count"] = len(jspec["citations"])
+    js["yiwen_connection_count"] = sum(1 for r in fs if r.get("connection_note"))
+    js["yiwen_variant_count"] = len(jspec.get("variant_notes", []))
+    js["yiwen_unplaced_count"] = sum(1 for r in fs if r["source_kind"] == "輯佚" and r["status"] == "未配置")
+    js["notes"] = jin["notes"]
+    jin["yiwen_summary"] = OrderedDict([
+        ("sources", list(jspec["sources"].keys())),
+        ("citations_total", len(jspec["citations"])),
+        ("new_items_total", js["yiwen_new_count"]),
+        ("existing_cited_total", js["yiwen_existing_count"]),
+        ("connections_total", js["yiwen_connection_count"]),
+        ("variants_total", js["yiwen_variant_count"]),
+        ("li_total", len(li_cfg["names"])), ("fang_total", len(fang_cfg["names"])),
+        ("unplaced_new_total", js["yiwen_unplaced_count"]),
+        ("unresolved_candidates", jspec.get("unresolved_candidates", [])),
+        ("base_text_note", "佚文の底本はWikisource等の公開電子テキストを暫定とし、底本未確定。校注本・輯佚本の本文は直接転載せず、引書の公開テキストと河南志行対応表の引文を用いた。"),
+    ])
+
     # 周の参考情報（独立レイヤーにしない）
     zhou = []
     z_cfg = spec["reference"]
@@ -429,6 +616,11 @@ def build():
     obj["reference_gold_yuan"] = gold_yuan
     obj["references_note"] = OrderedDict([
         ("zhou", z_cfg["zhou_note"]), ("gold_yuan", z_cfg["gold_yuan_note"]),
+    ])
+    obj["jin_yiwen"] = OrderedDict([
+        ("sources", jspec["sources"]),
+        ("summary", jin["yiwen_summary"]),
+        ("note", "Issue #11: 晉レイヤーの佚文輯佚・出典追加。底本は公開電子テキストを暫定とし底本未確定。既存8レイヤーのうち晉以外は変更しない。"),
     ])
     obj["crosswalk_summary"] = OrderedDict([
         ("counts", {k: eras[k]["summary"]["wei_crosswalk_count"] for k in ("houhan", "wei", "jin")}),

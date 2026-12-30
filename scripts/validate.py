@@ -1609,8 +1609,8 @@ exp10 = {
     "wei": {"total": 51, "placed": 51, "unplaced": 0, "conf": {"高": 0, "中": 18, "低": 33},
             "kinds": {"宮殿": 25, "門": 5, "観": 5, "官署": 3, "池園": 10, "橋": 1, "礼制": 2},
             "excluded": 8, "extra": 5, "crosswalk": 9, "gates": 0},
-    "jin": {"total": 159, "placed": 158, "unplaced": 1, "conf": {"高": 0, "中": 34, "低": 125},
-            "kinds": {"水利": 2, "門": 25, "宮殿": 83, "観": 19, "池園": 15, "礼制": 3, "官署": 5, "橋": 2, "邸宅": 2, "市場": 3},
+    "jin": {"total": 248, "placed": 192, "unplaced": 56, "conf": {"高": 0, "中": 34, "低": 214},
+            "kinds": {"水利": 2, "門": 35, "宮殿": 105, "観": 19, "池園": 15, "礼制": 3, "官署": 6, "橋": 2, "邸宅": 2, "市場": 3, "その他": 1, "里": 45, "坊": 10},
             "excluded": 12, "extra": 9, "crosswalk": 19, "gates": 12},
 }
 ex10 = {}
@@ -1656,13 +1656,15 @@ for ek, cfg in exp10.items():
         check("元代重編本系統" in f["note"] and "二次編纂" in f["note"], f"{flab}: 元代重編本系統・二次編纂の注記が無い")
         check(f["status"] in ("配置", "未配置") and f["confidence"] in ("高", "中", "低"), f"{flab}: status/confidence が不正")
         check(bool(f["era_tags"]) and bool(f["era_basis"]), f"{flab}: 時代タグ/根拠が空")
-        check(len(f["source_refs"]) >= 1, f"{flab}: source_refs が空")
+        if f["source_kind"] != "輯佚":
+            check(len(f["source_refs"]) >= 1, f"{flab}: source_refs が空")
         for r in f["source_refs"]:
             hz_ref_ok8(r, flab)
         if f["source_refs"]:
             check(f["source_text"] == f["source_refs"][0]["source_text"] and f["link"] == f["source_refs"][0]["link"], f"{flab}: source_text/link が先頭 ref と不一致")
         check("口" not in f["name"] and "□" not in f["name"], f"{flab}: 欠字・断片が施設名に残る")
-        check(not f["name"].startswith(("右", "次", "又", "其")), f"{flab}: 区分終端/文脈句が施設名に残る")
+        if f["kind"] not in ("里", "坊"):
+            check(not f["name"].startswith(("右", "次", "又", "其")), f"{flab}: 区分終端/文脈句が施設名に残る")
         if f["source_kind"] == "抽出":
             check(f["source_id"] in ex10, f"{flab}: source_id が抽出に無い")
             if f["source_id"] in ex10:
@@ -1673,6 +1675,9 @@ for ek, cfg in exp10.items():
         elif f["source_kind"] == "補遺":
             check(f["source_id"].startswith("S") and f["extraction_era_tags"] == [], f"{flab}: 補遺のID/抽出タグが不正")
             check("補遺" in f["note"] and "要確認" in f["era_basis"], f"{flab}: 補遺の注記/根拠が不正")
+        elif f["source_kind"] == "輯佚":
+            check(f["source_id"].startswith("YW-") and f["extraction_era_tags"] == [], f"{flab}: 輯佚のID/抽出タグが不正")
+            check(len(f.get("yiwen_refs", [])) >= 1, f"{flab}: 輯佚の yiwen_refs が空")
         else:
             check(False, f"{flab}: source_kind が不正 {f['source_kind']}")
         if f["status"] == "配置":
@@ -1702,7 +1707,8 @@ for ek, cfg in exp10.items():
         check(not gates_found, f"{lab}: 魏に城門位置の配置が混入している")
 # 未配置の顔ぶれ
 check({f["name"] for f in eh["eras"]["houhan"]["facilities"] if f["status"] == "未配置"} == {"泰夏門", "照園", "飛兔門"}, "後漢の未配置3件が想定外")
-check({f["name"] for f in eh["eras"]["jin"]["facilities"] if f["status"] == "未配置"} == {"飛兔門"}, "晉の未配置1件が想定外")
+jin_un10 = [f for f in eh["eras"]["jin"]["facilities"] if f["status"] == "未配置"]
+check(len(jin_un10) == 56 and any(f["name"] == "飛兔門" for f in jin_un10) and sum(1 for f in jin_un10 if f["kind"] == "里") == 45 and sum(1 for f in jin_un10 if f["kind"] == "坊") == 10, f"晉の未配置56件（飛兔門＋里45＋坊10）が想定外: {len(jin_un10)}")
 # 後漢三市・明堂/靈臺/辟雍/太學、晉三市、魏主要施設
 for nm in ("金市", "南市", "馬市", "明堂", "靈臺", "辟雍", "太學"):
     check(any(f["name"] == nm for f in eh["eras"]["houhan"]["facilities"]), f"後漢に {nm} が無い")
@@ -1765,6 +1771,156 @@ for name in ["issue10_houhan_layer.png", "issue10_wei_layer.png", "issue10_jin_l
         b = sp10.read_bytes()
         check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/{name} がPNGでないか小さすぎる: {len(b)} bytes")
 
+# ---------- 19. Issue #11 晉レイヤー充実（佚文輯佚・出典追加） ----------
+after_issue10 = checks
+t11_required = [
+    "data/jin_yiwen_spec.json",
+    "docs/issue11_jin_yiwen_layer.png", "docs/issue11_jin_yiwen_card.png",
+]
+for f in t11_required:
+    check((ROOT / f).is_file(), f"Issue #11 必須ファイルが無い: {f}")
+tg11 = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "generate_era_hanwei.py"), "--check"],
+                      capture_output=True, text=True, encoding="utf-8", errors="replace")
+check(tg11.returncode == 0, f"generate_era_hanwei.py --check（Issue #11 後）失敗: {(tg11.stdout or '') + (tg11.stderr or '')}")
+bp11 = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "build_public.py"), "--check"],
+                      capture_output=True, text=True, encoding="utf-8", errors="replace")
+check(bp11.returncode == 0, f"build_public.py --check（Issue #11 後）失敗: {(bp11.stdout or '') + (bp11.stderr or '')}")
+
+jspec11 = load(ROOT / "data" / "jin_yiwen_spec.json")
+jin11 = eh["eras"]["jin"]
+jfs11 = jin11["facilities"]
+jsum11 = jin11["summary"]
+yws11 = jin11["yiwen_summary"]
+check(len(jspec11["sources"]) == 6, f"佚文引書が6種でない: {len(jspec11['sources'])}")
+for sname, sinfo in jspec11["sources"].items():
+    check(bool(sinfo.get("base_text")) and "暫定" in sinfo.get("base_text", "") + sinfo.get("note", ""), f"引書 {sname}: 底本暫定の注記が無い")
+    check("底本未確定" in sinfo.get("note", "") or "底本は未確定" in sinfo.get("note", ""), f"引書 {sname}: 底本未確定の注記が無い")
+check(len(jspec11["citations"]) == 22 and len({c["id"] for c in jspec11["citations"]}) == 22, "佚文引書断片が22件でない/ID重複")
+cit11 = {c["id"]: c for c in jspec11["citations"]}
+for cid, c in cit11.items():
+    lab = f"佚文 {cid}"
+    check(c["book"] in jspec11["sources"] or c["book"] == "河南志", f"{lab}: 引書名が sources に無い")
+    check(bool(c.get("chapter")) and bool(c.get("volume")), f"{lab}: 引書・巻が無い")
+    check(len(c.get("quote", "")) >= 8 and len(c.get("url", "")) >= 10 and bool(c.get("base_text")), f"{lab}: 原文句/URL/底本が不正")
+    check("要確認" in c.get("note", ""), f"{lab}: 要確認注記が無い")
+    check(c["url"].startswith("https://zh.wikisource.org/") or c["url"].startswith("../../河南志/index.html#L"), f"{lab}: URLが想定外 {c['url']}")
+
+# 既存施設への出典追加
+cited_existing = [f for f in jfs11 if f.get("yiwen_refs") and f["source_kind"] != "輯佚"]
+check(len(cited_existing) == 96 and jsum11.get("yiwen_existing_count") == 96, f"佚文出典追加の既存施設が96件でない: {len(cited_existing)}")
+check(jsum11.get("yiwen_citation_count") == 22 and yws11.get("citations_total") == 22, "summary の引書件数が22でない")
+for f in cited_existing:
+    for r in f.get("yiwen_refs", []):
+        check(r.get("id") in cit11, f"既存 {f['name']}: yiwen_refs のIDが citations に無い: {r.get('id')}")
+        if r.get("id") in cit11:
+            c = cit11[r["id"]]
+            check(r.get("book") == c["book"] and r.get("quote") == c["quote"] and r.get("url") == c["url"], f"既存 {f['name']}: yiwen_refs が citations と不一致")
+# 閣道接続情報
+conn11 = [f for f in jfs11 if f.get("connection_note")]
+check(len(conn11) == 9 and jsum11.get("yiwen_connection_count") == 9, f"閣道接続情報が9件でない: {len(conn11)}")
+for nm in ("高平觀", "清覽觀", "修齡觀", "臨商觀", "太極殿", "總章觀", "陵雲臺", "永寧宮", "見親觀"):
+    check(any(f["name"] == nm for f in conn11), f"閣道接続情報に {nm} が無い")
+all_conn_txt = " ".join(f["connection_note"] for f in conn11)
+for tok in ("六十四間", "五十五間", "三百二十八間", "十三間", "十一間", "二百八十六間", "九間"):
+    check(tok in all_conn_txt, f"閣道接続情報に {tok} が無い")
+# 異字同校注
+var11 = [f for f in jfs11 if f.get("variant_notes")]
+check(len(jspec11.get("variant_notes", [])) == 13 and jsum11.get("yiwen_variant_count") == 13, f"異字同校注が13件でない: {len(jspec11.get('variant_notes', []))}/{jsum11.get('yiwen_variant_count')}")
+var_txt = " ".join(n["variant"] + " " + n["note"] for f in var11 for n in f["variant_notes"])
+for tok in ("百兒殿", "淵冥殿", "延休殿", "休徵堂", "芳音堂", "輝章殿", "樂日堂", "承先堂", "靈光殿", "桃間堂皇", "流圃殿", "望母涼室", "修□闥"):
+    check(tok in var_txt, f"異字同校注に {tok} が無い")
+for nm in ("百兒殿", "淵冥殿", "延休殿", "休徵堂", "芳音堂", "桃間堂皇", "流圃殿"):
+    check(not any(f["name"] == nm for f in jfs11), f"異字同校注の {nm} が重複マーカーになっている")
+
+# 新規89件（殿6・堂皇9・闥10・室4・東晉回顧3・五營校尉府1・城內都亭1・里45・坊10）
+new11 = [f for f in jfs11 if f["source_kind"] == "輯佚"]
+check(len(new11) == 89 and jsum11.get("yiwen_new_count") == 89 and yws11.get("new_items_total") == 89, f"佚文新規が89件でない: {len(new11)}")
+check(sum(1 for f in new11 if f["status"] == "配置") == 34 and sum(1 for f in new11 if f["status"] == "未配置") == 55 and jsum11.get("yiwen_unplaced_count") == 55, f"佚文新規の配置34/未配置55が不一致")
+check(jsum11["facilities_total"] == 248 and jsum11["placed"] == 192 and jsum11["unplaced"] == 56, f"晉の施設248/配置192/未配置56が不一致")
+check(jsum11["by_confidence"] == {"高": 0, "中": 34, "低": 214}, f"晉の確度が高0/中34/低214でない: {jsum11['by_confidence']}")
+check(jsum11["by_kind"].get("門") == 35 and jsum11["by_kind"].get("宮殿") == 105 and jsum11["by_kind"].get("官署") == 6 and jsum11["by_kind"].get("その他") == 1 and jsum11["by_kind"].get("里") == 45 and jsum11["by_kind"].get("坊") == 10, f"晉の種別が想定外: {jsum11['by_kind']}")
+for nm in ("崇光殿", "華光殿", "蔬圃殿", "華德殿", "九華殿", "虞清殿", "杏間堂皇", "柰間堂皇", "竹間堂皇", "李間堂皇", "魚梁堂皇", "醴泉堂皇", "百戲堂皇", "水碓堂皇", "擇果堂皇"):
+    check(any(f["name"] == nm for f in new11), f"佚文新規の殿・堂皇 {nm} が無い")
+for nm in ("崇陽闥", "延明闥", "通明闥", "修雲闥", "通福闥", "承休闥", "元明闥", "元暉闥", "崇禮闥", "白藏闥"):
+    check(any(f["name"] == nm for f in new11), f"佚文新規の闥 {nm} が無い")
+for nm in ("望舒涼室", "含章鞠室", "清暑涼室", "靈芝鞠室"):
+    check(any(f["name"] == nm for f in new11), f"佚文新規の室 {nm} が無い")
+for nm in ("五營校尉府", "城內都亭"):
+    check(any(f["name"] == nm for f in new11), f"佚文新規の {nm} が無い")
+# 東晉回顧3件
+dongjin11 = [f for f in jfs11 if "東晉回顧" in (f.get("era_tags") or [])]
+check(len(dongjin11) == 3 and {f["name"] for f in dongjin11} == {"雲氣殿", "避雷室", "御龍室"}, f"東晉回顧3件が想定外: {[f['name'] for f in dongjin11]}")
+for f in dongjin11:
+    check("東晉回顧" in f["era_basis"] and "楊龍驤" in f["era_basis"] and "要確認" in f["era_basis"], f"東晉回顧 {f['name']}: 根拠が不正")
+# 里45・坊10
+li11 = [f for f in jfs11 if f["kind"] == "里"]
+fang11 = [f for f in jfs11 if f["kind"] == "坊"]
+check(len(li11) == 45 and len({f["name"] for f in li11}) == 45, f"里が45件でない: {len(li11)}")
+check(len(fang11) == 10 and {f["name"] for f in fang11} == {"顯昌坊", "修成坊", "綏福坊", "延祿坊", "休徵坊", "承慶坊", "桂芬坊", "椒房坊", "舒蘭坊", "藝文坊"}, f"坊10件が想定外: {[f['name'] for f in fang11]}")
+check(any(f["name"] == "右池里" for f in li11) and any(f["name"] == "富弼里" for f in li11) and any(f["name"] == "延壽里" for f in li11) and any(f["name"] == "攸陽里" for f in li11), "里45の主要名（右池里・富弼里・延壽里・攸陽里）が無い")
+for f in li11 + fang11:
+    flab = f"里坊 {f['name']}"
+    check(f["status"] == "未配置" and f["x"] is None and f["y"] is None, f"{flab}: 未配置でない/座標がある")
+    check("位置情報なし" in f["unplaced_reason"] and "要確認" in f["unplaced_reason"], f"{flab}: 未配置理由が不正")
+    check(len(f.get("yiwen_refs", [])) == 1 and f["yiwen_refs"][0]["id"] in ("YW-C20", "YW-C21"), f"{flab}: 里坊の yiwen_refs が不正")
+    check(len(f["source_refs"]) >= 1, f"{flab}: 河南志行refが無い")
+    for r in f["source_refs"]:
+        hz_ref_ok8(r, flab)
+# 新規レコードの共通的検証
+for f in new11:
+    flab = f"佚文新規 {f['id']}({f['name']})"
+    check(f["id"].startswith("hw-jin-YW-") and f["source_work"] == "河南志", f"{flab}: ID/source_work が不正")
+    check(f["requires_review"] is True and "要確認" in f["note"], f"{flab}: 要確認表示が無い")
+    check("元代重編本系統" in f["note"] and "二次編纂" in f["note"], f"{flab}: 元代重編本系統・二次編纂の注記が無い")
+    check(len(f.get("yiwen_refs", [])) >= 1, f"{flab}: yiwen_refs が空")
+    for r in f.get("yiwen_refs", []):
+        check(r.get("id") in cit11 and r.get("quote") == cit11[r["id"]]["quote"], f"{flab}: yiwen_refs が citations と不一致")
+    if f["source_refs"]:
+        for r in f["source_refs"]:
+            hz_ref_ok8(r, flab)
+    else:
+        check(f.get("yiwen_only") is True and f["source_kind"] == "輯佚", f"{flab}: 河南志行refが無いのに yiwen_only でない")
+    if f["status"] == "配置":
+        check(f["x"] is not None and f["y"] is not None and f["area_id"] in {a["id"] for a in jin11["areas"]}, f"{flab}: 配置なのに座標/区域が不正")
+        check("模式" in f["position_text"] and "要確認" in f["basis"], f"{flab}: 模式・要確認の位置/根拠が無い")
+# 未確認候補の分離
+unres11 = jspec11.get("unresolved_candidates", [])
+check(len(unres11) == 3 and any("永光堂" in x["name"] for x in unres11) and any("崇天堂" in x["name"] for x in unres11), "未確認候補（永光堂・崇天堂等）が分離されていない")
+check(not any(f["name"] in ("永光堂", "崇天堂") for f in jfs11), "未確認候補が施設マーカーになっている")
+# トップレベル metadata
+check("jin_yiwen" in eh and eh["jin_yiwen"]["summary"]["sources"] == list(jspec11["sources"].keys()), "era_hanwei.json に jin_yiwen メタデータが無い")
+check("底本未確定" in eh["jin_yiwen"]["note"] and "校注本" in yws11["base_text_note"], "佚文の底本未確定/校注本注記が無い")
+# 既存8レイヤー（晉以外）の不変
+check(eh["eras"]["houhan"]["summary"]["facilities_total"] == 199 and eh["eras"]["wei"]["summary"]["facilities_total"] == 51, "Issue #11 で後漢・魏の確定値が変わった")
+check(len(eh["reference_zhou"]) == 8 and len(eh["reference_gold_yuan"]) == 4, "Issue #11 で周・金元参考の分離が変わった")
+
+# UI 配線
+for tok in ['id="hanwei-unplaced-btn"', 'id="toggle-jin"']:
+    check(tok in ih, f"index.html に Issue #11 要素 {tok} が無い")
+for tok in [".yiwen-source", ".yiwen-variant", ".yiwen-quote", ".yiwen-ref", ".yiwen-meta"]:
+    check(tok in css, f"style.css に Issue #11 クラス {tok} が無い")
+for tok in ["yiwen_refs", "yiwen-source", "yiwen-quote", "yiwen-variant", "variant_notes", "connection_note",
+            "showHanWeiUnplaced", "hanwei-unplaced-btn", "未配置・里坊一覧", "東晉回顧", "佚文出典", "底本未確定", "閣道接続情報"]:
+    check(tok in js, f"app.js に Issue #11 機能 {tok} が無い")
+
+# README・報告書・ガイド・スクリーンショット
+for tok in ["Issue #11", "引書22件", "既存施設への出典追加", "96件", "新規レコード89件", "施設159→248",
+            "配置158→192", "未配置1→56", "高0・中34・低214", "異字同", "閣道", "里45", "坊10", "未配置・里坊一覧",
+            "東晉回顧", "docs/issue11_jin_yiwen_layer.png", "docs/issue11_jin_yiwen_card.png", "25ファイル", "8.53MB",
+            "data/jin_yiwen_spec.json", "scripts/generate_era_hanwei.py", "底本未確定", "エラー0件"]:
+    check(tok in readme, f"README.md に Issue #11 の記載が無い: {tok}")
+for tok in ["Issue #11", "引書22件", "新規追加89件", "施設248", "配置192", "未配置56", "高0・中34・低214", "里45", "坊10",
+            "docs/issue11_jin_yiwen_layer.png", "docs/issue11_jin_yiwen_card.png", "25ファイル", "8.53MB", "jin_yiwen_spec.json"]:
+    check(tok in report, f"data/volumes.md に Issue #11 の記載が無い: {tok}")
+for tok in ["248", "引書22件", "新規89件", "里45", "坊10", "東晉回顧", "閣道", "佚文", "未配置一覧"]:
+    check(tok in gh, f"guide.html に Issue #11 の記載が無い: {tok}")
+for name in ["issue11_jin_yiwen_layer.png", "issue11_jin_yiwen_card.png"]:
+    sp11 = ROOT / "docs" / name
+    check(sp11.is_file(), f"docs/{name} が無い")
+    if sp11.is_file():
+        b = sp11.read_bytes()
+        check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/{name} がPNGでないか小さすぎる: {len(b)} bytes")
+
 # ---------- 出力 ----------
 p1_checks = after_p1 - p0_checks
 p2_checks = after_p2 - after_p1
@@ -1778,7 +1934,8 @@ p10_checks = after_issue7 - after_tang_east
 p11_checks = checks - after_issue7
 p12_checks = checks - after_issue8
 p13_checks = checks - after_issue9
-print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression + Issue #6 Tang layer + city gates + collapsible legend + Tang east gates + Issue #7 facilities + Issue #8 Henan-Zhi + Issue #9 Era layers + Issue #10 Han-Wei-Jin layers)")
+p14_checks = checks - after_issue10
+print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression + Issue #6 Tang layer + city gates + collapsible legend + Tang east gates + Issue #7 facilities + Issue #8 Henan-Zhi + Issue #9 Era layers + Issue #10 Han-Wei-Jin layers + Issue #11 Jin yiwen)")
 print(f"  Phase 0: checks {p0_checks} / errors {p0_errors}")
 print(f"  Phase 1: checks {p1_checks}")
 print(f"  fang: total {fj['summary']['total']} (里{fj['summary']['ri']}/坊{fj['summary']['fang']}) placed {fj['summary']['placed']} unplaced {fj['summary']['unplaced']} conf {fj['summary']['by_confidence']}")
@@ -1806,7 +1963,8 @@ print(f"  Issue #8 Henan-Zhi: fang links {len(hzj['fang_links'])} / facility lin
 print(f"  combined Tang facilities: {combined_total} (placed {combined_placed} unplaced {combined_unplaced}) conf {dict(combined_conf)} / areas {tj['summary']['areas_total']}")
 print(f"  Issue #9 Era layers: checks {p12_checks} / 河南志120坊 (matched {ej['fang_grid_summary']['matched_tang']} + extra {ej['fang_grid_summary']['extra_unrecorded']}) / 隋 {ej['eras']['sui']['summary']['facilities_total']} 五代 {ej['eras']['wudai']['summary']['facilities_total']} 北宋 {ej['eras']['song']['summary']['facilities_total']} / 金元参考 {len(ej['reference_gold_yuan'])}")
 print(f"  Issue #10 Han-Wei-Jin layers: checks {p13_checks} / 後漢 {eh['eras']['houhan']['summary']['facilities_total']} (placed {eh['eras']['houhan']['summary']['placed']} unplaced {eh['eras']['houhan']['summary']['unplaced']}) 魏 {eh['eras']['wei']['summary']['facilities_total']} 晉 {eh['eras']['jin']['summary']['facilities_total']} (placed {eh['eras']['jin']['summary']['placed']} unplaced {eh['eras']['jin']['summary']['unplaced']}) / 周参考 {len(eh['reference_zhou'])} 金元参考 {len(eh['reference_gold_yuan'])} / 北魏同名 {eh['crosswalk_summary']['total']}")
-print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks} + Gates {p7_checks} + Legend {p8_checks} + TangEastGates {p9_checks} + Issue7 {p10_checks} + Issue8/9/10 {p11_checks}+{p12_checks}+{p13_checks}) / errors: {len(errors)}")
+print(f"  Issue #11 Jin yiwen: checks {p14_checks} / 引書 {yws11['citations_total']}・既存出典 {yws11['existing_cited_total']}・新規 {yws11['new_items_total']}（里{yws11['li_total']}・坊{yws11['fang_total']}・未配置{yws11['unplaced_new_total']}）・接続 {yws11['connections_total']}・異同 {yws11['variants_total']}")
+print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks} + Gates {p7_checks} + Legend {p8_checks} + TangEastGates {p9_checks} + Issue7 {p10_checks} + Issue8/9/10/11 {p11_checks}+{p12_checks}+{p13_checks}+{p14_checks}) / errors: {len(errors)}")
 if errors:
     for e in errors:
         print("  ERROR:", e)
