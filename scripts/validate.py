@@ -1434,11 +1434,11 @@ exp_era9 = {
     "sui": {"total": 152, "placed": 152, "unplaced": 0, "conf": {"高": 0, "中": 14, "低": 138},
             "kinds": {"門": 53, "観": 9, "宮殿": 36, "池園": 7, "橋": 7, "その他": 5, "官署": 5, "寺": 4, "邸宅": 26},
             "excluded": 12, "sources": {"隋城闕古跡": 118, "京城門坊街隅古跡（隋有）": 34}},
-    "wudai": {"total": 30, "placed": 30, "unplaced": 0, "conf": {"高": 0, "中": 30, "低": 0},
-              "kinds": {"宮殿": 12, "門": 13, "池園": 1, "邸宅": 1, "礼制": 1, "寺": 2},
+    "wudai": {"total": 38, "placed": 38, "unplaced": 0, "conf": {"高": 0, "中": 30, "低": 8},
+              "kinds": {"宮殿": 12, "門": 21, "池園": 1, "邸宅": 1, "礼制": 1, "寺": 2},
               "excluded": 3, "sources": {"宋城闕古跡（五代タグ）": 24, "京城門坊街隅古跡（五代）": 6}},
-    "song": {"total": 88, "placed": 88, "unplaced": 0, "conf": {"高": 0, "中": 11, "低": 77},
-             "kinds": {"宮殿": 25, "門": 51, "官署": 7, "池園": 1, "礼制": 1, "邸宅": 1, "観": 1, "寺": 1},
+    "song": {"total": 124, "placed": 113, "unplaced": 11, "conf": {"高": 0, "中": 35, "低": 89},
+             "kinds": {"宮殿": 25, "門": 52, "官署": 7, "池園": 23, "礼制": 3, "邸宅": 1, "観": 3, "寺": 10},
              "excluded": 44, "sources": {"宋城闕古跡（宋タグ）": 70, "京城門坊街隅古跡（宋・今）": 18}},
 }
 exfac9 = {}
@@ -1463,7 +1463,8 @@ for ek, cfg9 in exp_era9.items():
     check(e["summary"]["by_confidence"] == cfg9["conf"], f"{lab}: summary 確度が不一致")
     check(e["summary"]["excluded_count"] == cfg9["excluded"] and len(e["excluded"]) == cfg9["excluded"], f"{lab}: 除外件数が{cfg9['excluded']}でない: {len(e['excluded'])}")
     check(e["summary"]["extra_source"] == cfg9["sources"], f"{lab}: 出典内訳が不一致: {e['summary']['extra_source']}")
-    check(not e["unplaced"] and e.get("notes", {}).get("default"), f"{lab}: unplaced/notes が不正")
+    check((ek == "song" and len(e["unplaced"]) == 11) or (ek != "song" and not e["unplaced"]), f"{lab}: unplaced が不正: {len(e['unplaced'])}")
+    check(e.get("notes", {}).get("default"), f"{lab}: notes が不正")
     for x in e["excluded"]:
         check(bool(x.get("reason")) and len(x.get("reason", "")) >= 4, f"{lab} 除外 {x.get('id')}: 除外理由が無い")
     check(len({f["id"] for f in fs}) == len(fs), f"{lab}: 施設IDが一意でない")
@@ -1474,8 +1475,16 @@ for ek, cfg9 in exp_era9.items():
         flab = f"{lab} {f['id']}({f['name']})"
         fac_ids9_all.add(f["source_id"])
         check(f["era"] == ek and f["era_label"] == {"sui": "隋", "wudai": "五代", "song": "北宋"}[ek], f"{flab}: era/era_label が不正")
-        check(f["source_work"] == "河南志", f"{flab}: source_work が河南志でない")
-        check(f["source_id"] in exfac9, f"{flab}: source_id が河南志抽出に無い")
+        is_extra_song = f.get("source_kind") in ("坊注再抽出", "洛陽名園記") or str(f["source_id"]).startswith(("SG-", "MYJ-"))
+        is_og_research = f.get("outer_gate") is True and str(f["source_id"]).startswith("OG-")
+        if is_og_research:
+            check(f["source_work"] in ("河南志", "宋史"), f"{flab}: 外城門研究の source_work が不正")
+            check(bool(f.get("research_refs")), f"{flab}: 外城門研究の research_refs が空")
+        elif is_extra_song:
+            check(f["source_work"] in ("河南志", "洛陽名園記"), f"{flab}: 追加調査の source_work が不正")
+        else:
+            check(f["source_work"] == "河南志", f"{flab}: source_work が河南志でない")
+            check(f["source_id"] in exfac9, f"{flab}: source_id が河南志抽出に無い")
         if f["source_id"] in exfac9:
             it9 = exfac9[f["source_id"]]
             check(it9["category"] in ("門", "寺観", "池園", "邸宅官署", "宮殿", "橋渠"), f"{flab}: 人物・用語・坊などの非施設をマーカーにしている: {it9['category']}")
@@ -1486,16 +1495,26 @@ for ek, cfg9 in exp_era9.items():
         check(isinstance(f.get("extraction_era_tags"), list), f"{flab}: extraction_era_tags が無い")
         check(f["requires_review"] is True and "要確認" in f["note"], f"{flab}: 要確認表示が無い")
         check("元代重編本系統" in f["note"] and "二次編纂" in f["note"], f"{flab}: 元代重編本系統・二次編纂の注記が無い")
-        check(f["source_layer"] == hz_label, f"{flab}: source_layer が不正")
-        check(f["status"] == "配置" and f["confidence"] in ("高", "中", "低"), f"{flab}: status/confidence が不正")
-        check(len(f["source_refs"]) >= 1, f"{flab}: source_refs が空")
+        if f.get("source_kind") == "洛陽名園記":
+            check("洛陽名園記" in f["source_layer"] and "底本未確定" in f["source_layer"], f"{flab}: source_layer が洛陽名園記でない")
+        else:
+            check(f["source_layer"] == hz_label, f"{flab}: source_layer が不正")
+        check(f["status"] in ("配置", "未配置") and f["confidence"] in ("高", "中", "低"), f"{flab}: status/confidence が不正")
+        if not ((is_og_research or f.get("source_kind") == "洛陽名園記") and not f["source_refs"]):
+            check(len(f["source_refs"]) >= 1, f"{flab}: source_refs が空")
         for r in f["source_refs"]:
             hz_ref_ok8(r, flab)
         if f["source_refs"]:
             check(f["source_text"] == f["source_refs"][0]["source_text"] and f["link"] == f["source_refs"][0]["link"], f"{flab}: source_text/link が先頭 ref と不一致")
-        check(f["x"] is not None and f["y"] is not None, f"{flab}: 座標が無い")
-        check("模式" in f["position_text"] and "模式" in f["basis"] and "要確認" in f["basis"], f"{flab}: 位置/根拠に模式・要確認が無い")
-        if f["place_type"] == "ward":
+        if f["status"] == "配置":
+            check(f["x"] is not None and f["y"] is not None, f"{flab}: 座標が無い")
+            check("模式" in f["position_text"] and "模式" in f["basis"] and "要確認" in f["basis"], f"{flab}: 位置/根拠に模式・要確認が無い")
+        else:
+            check(f["x"] is None and f["y"] is None and bool(f["unplaced_reason"]) and "要確認" in f["unplaced_reason"], f"{flab}: 未配置の座標/理由が不正")
+            check("未配置" in f["position_text"] and "未配置" in f["basis"], f"{flab}: 未配置の位置/根拠が不正")
+        if f["status"] == "未配置":
+            check(f["place_type"] == "", f"{flab}: 未配置なのに place_type がある")
+        elif f["place_type"] == "ward":
             check(f["ward_id"] in {x["id"] for x in fg9} and f["area_id"] == "", f"{flab}: ward 配置の ward_id が不正")
             fang9 = next((x for x in fg9 if x["id"] == f["ward_id"]), None)
             if fang9:
@@ -1921,6 +1940,207 @@ for name in ["issue11_jin_yiwen_layer.png", "issue11_jin_yiwen_card.png"]:
         b = sp11.read_bytes()
         check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/{name} がPNGでないか小さすぎる: {len(b)} bytes")
 
+# ---------- 20. 追加調査: 五代・北宋の外城門（羅郭城） ----------
+after_issue11 = checks
+ogr = ej["outer_gate_research"]
+check(set(ogr["sources"].keys()) == {"HZ-01", "SS-85", "SHY-097"}, f"外城門研究の出典が3件でない: {list(ogr['sources'].keys())}")
+for sid, s in ogr["sources"].items():
+    check(bool(s.get("work")) and bool(s.get("chapter")) and len(s.get("quote", "")) >= 12 and len(s.get("url", "")) >= 8 and "要確認" in s.get("note", ""), f"外城門研究 {sid}: 書名/章/引文/URL/要確認が不正")
+check(ogr["counts"] == {"wudai_added": 8, "wudai_outer_total": 8, "song_added": 1, "song_outer_total": 9}, f"外城門研究の件数が想定外: {ogr['counts']}")
+check(ogr["wudai"]["gates"] == ["定鼎門", "長夏門", "厚載門", "上東門", "建春門", "永通門", "安喜門", "徽安門"], f"五代外城門の一覧が想定外: {ogr['wudai']['gates']}")
+check(ogr["song"]["gates"] == ["定鼎門", "長夏門", "厚載門", "上東門", "羅門", "建春門", "關門", "安喜門", "徽安門"], f"北宋外城門の一覧が想定外: {ogr['song']['gates']}")
+check({x["name"] for x in ogr["wudai"]["not_attested"]} == {"羅門", "關門"}, "五代の未確認門（羅門・關門）が分離されていない")
+check(any(x["name"] == "永通門" for x in ogr["song"]["former_gates"]), "北宋の舊門・永通門が分離されていない")
+check(any("安喜" in x["name"] and "安善" in x["name"] for x in ogr["song"]["variants"]), "安喜門/安善門の異同注記が無い")
+check("永通" in ogr["wudai"]["note"] and "周廣順" in ogr["wudai"]["note"] and "羅門" in ogr["wudai"]["note"], "五代外城門の永通/羅門交代注記が無い")
+check("宋史" in ogr["song"]["note"] and "河南志" in ogr["song"]["note"] and "關門" in ogr["song"]["note"], "北宋外城門の宋史/河南志異同注記が無い")
+
+og_wd = [f for f in ej["eras"]["wudai"]["facilities"] if f.get("outer_gate")]
+og_sg = [f for f in ej["eras"]["song"]["facilities"] if f.get("outer_gate")]
+check(len(og_wd) == 8 and {f["name"] for f in og_wd} == set(ogr["wudai"]["gates"]), f"五代の外城門レコードが8件でない: {[f['name'] for f in og_wd]}")
+check(len(og_sg) == 9 and {f["name"] for f in og_sg} == set(ogr["song"]["gates"]), f"北宋の外城門レコードが9件でない: {[f['name'] for f in og_sg]}")
+dir_expected = {"定鼎門": "南", "長夏門": "南", "厚載門": "南", "上東門": "東", "羅門": "東", "建春門": "東", "關門": "西", "安喜門": "北", "徽安門": "北", "永通門": "東"}
+outer_rect = {a["id"]: a["rect"] for a in load(ROOT / "data" / "tang.json")["areas"]}["tang-area-outer"]
+for f in og_wd + og_sg:
+    lab = f"外城門 {f['era_label']} {f['name']}"
+    check(f["kind"] == "門" and f["status"] == "配置" and f["confidence"] == "低", f"{lab}: 種別/状態/確度が不正")
+    check(f["area_id"] == "tang-area-outer" and f["direction"] == dir_expected[f["name"]], f"{lab}: 区域/方向が不正")
+    check(outer_rect["x"] - 0.02 <= f["x"] <= outer_rect["x"] + outer_rect["w"] + 0.02 and outer_rect["y"] - 0.02 <= f["y"] <= outer_rect["y"] + outer_rect["h"] + 0.02, f"{lab}: 外郭矩形外の座標")
+    check("城壁上" in f["position_text"] and "模式" in f["position_text"], f"{lab}: 城壁上/模式の位置表記が無い")
+    check(f["requires_review"] is True and "要確認" in f["note"] and "元代重編本系統" in f["note"] and "二次編纂" in f["note"], f"{lab}: 要確認/出典注記が無い")
+    rids = [r.get("id") for r in f.get("research_refs", [])]
+    check(set(rids) == {"HZ-01", "SS-85", "SHY-097"}, f"{lab}: research_refs が3出典でない: {rids}")
+    if f["era"] == "wudai":
+        check(len(f["source_refs"]) >= 1, f"{lab}: 五代門の河南志 source_refs が空")
+        for r in f["source_refs"]:
+            hz_ref_ok8(r, lab)
+    else:
+        check(f["name"] == "關門" or len(f["source_refs"]) >= 1, f"{lab}: 北宋門の河南志 source_refs が空")
+        if f["name"] == "關門":
+            check(f["source_refs"] == [] and f["source_work"] == "宋史" and f.get("source_kind") == "外城門補遺", f"{lab}: 關門の出典構成が不正")
+            check("西一門" in f["description"] or "西一門" in f["note"] or "西一門" in f["description"] + " ".join(r["quote"] for r in f["research_refs"]), f"{lab}: 宋史の西一門記事が無い")
+        else:
+            for r in f["source_refs"]:
+                hz_ref_ok8(r, lab)
+check(any(f["name"] == "永通門" and "周廣順" in f["note"] and "宋初" in f["note"] for f in og_wd), "五代・永通門の周廣順/宋初注記が無い")
+check(any(f["name"] == "羅門" and "永通" in f["note"] and "宋初" in f["note"] for f in og_sg), "北宋・羅門の永通門交代注記が無い")
+check(any(f["name"] == "建春門" and "永通" in f["note"] for f in og_sg), "北宋・建春門の永通門交代注記が無い")
+check(any(f["name"] == "關門" and any("宋史" in r["work"] for r in f["research_refs"]) for f in og_sg), "北宋・關門の宋史研究出典が無い")
+# 件数（既存の五代・北宋施設を含む）
+check(ej["eras"]["wudai"]["summary"]["facilities_total"] == 38 and ej["eras"]["wudai"]["summary"]["by_kind"]["門"] == 21 and ej["eras"]["wudai"]["summary"]["by_confidence"] == {"高": 0, "中": 30, "低": 8}, "五代の外城門追加後の件数が想定外")
+check(ej["eras"]["song"]["summary"]["facilities_total"] == 124 and ej["eras"]["song"]["summary"]["by_kind"]["門"] == 52 and ej["eras"]["song"]["summary"]["by_confidence"] == {"高": 0, "中": 35, "低": 89}, "北宋の外城門追加後の件数が想定外")
+check(ej["eras"]["sui"]["summary"]["facilities_total"] == 152 and eh["eras"]["houhan"]["summary"]["facilities_total"] == 199 and eh["eras"]["wei"]["summary"]["facilities_total"] == 51 and eh["eras"]["jin"]["summary"]["facilities_total"] == 248, "外城門追加で他レイヤーの確定値が変わった")
+
+# UI 配線
+for tok in [".outer-gate-source"]:
+    check(tok in css, f"style.css に外城門のクラス {tok} が無い")
+for tok in ["outer_gate", "research_refs", "outer-gate-source", "外城門研究校注", "外城門（追加調査）", "外城門補遺", "宋史地理志", "永通門は周廣順中猶存", "羅門", "關門"]:
+    check(tok in js, f"app.js に外城門機能 {tok} が無い")
+
+# README・報告書・ガイド・スクリーンショット
+for tok in ["追加調査: 五代・北宋の外城門", "五代の外城門（8門）", "北宋の外城門（9門）", "定鼎門・長夏門・厚載門・上東門・建春門・永通門・安喜門・徽安門",
+            "關門", "永通門", "羅門", "宋史", "河南志", "施設30→38", "施設88→89", "高0・中30・低8", "高0・中11・低78",
+            "docs/outer_gates_wudai.png", "docs/outer_gates_song.png", "docs/outer_gates_card.png", "25ファイル", "8.61MB", "エラー0件"]:
+    check(tok in readme, f"README.md に外城門の記載が無い: {tok}")
+for tok in ["五代・北宋の外城門", "五代の外城門8門", "北宋の外城門", "關門", "永通門", "羅門", "宋史", "施設30→38", "施設88→89",
+            "docs/outer_gates_wudai.png", "docs/outer_gates_song.png", "docs/outer_gates_card.png", "25ファイル", "8.61MB"]:
+    check(tok in report, f"data/volumes.md に外城門の記載が無い: {tok}")
+for tok in ["五代・北宋の外城門", "五代の外城8門", "北宋の外城9門", "定鼎・長夏・厚載・上東・建春・永通・安喜・徽安", "關門", "宋史", "宋會要", "五代施設38", "北宋施設89"]:
+    check(tok in gh, f"guide.html に外城門の記載が無い: {tok}")
+for name in ["outer_gates_wudai.png", "outer_gates_song.png", "outer_gates_card.png"]:
+    spog = ROOT / "docs" / name
+    check(spog.is_file(), f"docs/{name} が無い")
+    if spog.is_file():
+        b = spog.read_bytes()
+        check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/{name} がPNGでないか小さすぎる: {len(b)} bytes")
+
+# ---------- 21. Issue #12 北宋レイヤー充実（坊注再抽出＋洛陽名園記19園） ----------
+after_issue12 = checks
+t12_required = [
+    "data/song_reenrich_spec.json",
+    "docs/issue12_song_reenrich.png", "docs/issue12_garden_card.png", "docs/issue12_wudai_candidates.png",
+]
+for f in t12_required:
+    check((ROOT / f).is_file(), f"Issue #12 必須ファイルが無い: {f}")
+tg12 = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "generate_era_layers.py"), "--check"],
+                      capture_output=True, text=True, encoding="utf-8", errors="replace")
+check(tg12.returncode == 0, f"generate_era_layers.py --check（Issue #12 後）失敗: {(tg12.stdout or '') + (tg12.stderr or '')}")
+bp12 = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "build_public.py"), "--check"],
+                      capture_output=True, text=True, encoding="utf-8", errors="replace")
+check(bp12.returncode == 0, f"build_public.py --check（Issue #12 後）失敗: {(bp12.stdout or '') + (bp12.stderr or '')}")
+
+srs12 = load(ROOT / "data" / "song_reenrich_spec.json")
+sr12 = ej["song_reenrich"]
+sg12 = [f for f in ej["eras"]["song"]["facilities"]]
+sg_ids12 = {f["id"] for f in sg12}
+sg_names12 = {f["name"] for f in sg12}
+check(sr12["counts"] == {"henanzhi_new": 16, "gardens_total": 19, "gardens_placed": 8, "gardens_unplaced": 11, "song_new_total": 35, "wudai_candidates": 28, "existing_notes": 5}, f"北宋充実の件数が想定外: {sr12['counts']}")
+check(sr12["source"]["work"] == "洛陽名園記" and sr12["source"]["author"] == "李格非" and "wikisource" in sr12["source"]["url"], "洛陽名園記の書誌情報が不正")
+check("底本未確定" in sr12["source"]["base_text"] + sr12["source"]["note"] and "現代校注本" in sr12["source"]["note"], "洛陽名園記の底本未確定/現代校注本注記が無い")
+# 坊注再抽出16件
+hz_new12 = [f for f in sg12 if f.get("source_kind") == "坊注再抽出"]
+check(len(hz_new12) == 16, f"坊注再抽出の北宋追加が16件でない: {len(hz_new12)}")
+hz_expected12 = {"慶福尼院", "長興保壽禪院", "福勝禪院", "天慶尼院", "應天禪院", "嚴因院", "廣順洪福尼院", "大雲寺", "天女尼寺", "全真觀（崇聖宮）", "太微宮", "張全義祠堂", "文彥博家廟", "魏仁浦園", "張齊賢園", "溫仲舒園"}
+check({f["name"] for f in hz_new12} == hz_expected12, f"坊注再抽出16件の顔ぶれが想定外: {sorted({f['name'] for f in hz_new12})}")
+ward_rects = {f["name"]: f["rect"] for f in fg9}
+for f in hz_new12:
+    lab = f"坊注再抽出 {f['name']}"
+    check(f["source_work"] == "河南志" and f["source_layer"] == hz_label, f"{lab}: 出典層が不正")
+    check(f["status"] == "配置" and f["confidence"] == "中", f"{lab}: 配置/確度が不正")
+    check(f["place_type"] == "ward" and f["ward_id"] in {x["id"] for x in fg9} and f["ward_name"] in ward_rects, f"{lab}: 坊配置が不正")
+    check(len(f["source_refs"]) >= 1, f"{lab}: 行refが空")
+    for r in f["source_refs"]:
+        hz_ref_ok8(r, lab)
+    if f["source_refs"]:
+        check(f["source_text"] == f["source_refs"][0]["source_text"] and f["link"] == f["source_refs"][0]["link"], f"{lab}: source_text/link が先頭refと不一致")
+    rr12 = ward_rects.get(f["ward_name"], {})
+    if rr12:
+        check(rr12["x"] - 0.02 <= f["x"] <= rr12["x"] + rr12["w"] + 0.02 and rr12["y"] - 0.02 <= f["y"] <= rr12["y"] + rr12["h"] + 0.02, f"{lab}: 坊セル外の座標")
+    check("要確認" in f["note"] and ("宋" in f["era_basis"] or "宋" in f["note"]), f"{lab}: 宋存続/要確認注記が無い")
+# 五代候補28件（分離）
+cands12 = ej["eras"]["wudai"].get("temple_candidates", [])
+check(len(cands12) == 28 and sr12["counts"]["wudai_candidates"] == 28, f"五代候補が28件でない: {len(cands12)}")
+check({c["name"] for c in cands12} == {c["name"] for c in srs12["wudai_candidates"]}, "五代候補の顔ぶれがspecと不一致")
+check(not (set(c["name"] for c in cands12) & sg_names12), f"五代候補が北宋施設に混入している: {sorted(set(c['name'] for c in cands12) & sg_names12)}")
+check(not (set(c["name"] for c in cands12) & {f["name"] for f in ej["eras"]["wudai"]["facilities"]}), "五代候補が五代レイヤーの既存マーカーと重複している")
+for c in cands12:
+    lab = f"五代候補 {c['name']}"
+    check(c["status"] == "五代候補（北宋存続未確認）" and c["line_id"].startswith("L"), f"{lab}: status/行IDが不正")
+    check(len(c["source_refs"]) >= 1 and c["source_text"] and c["link"] == f"../../河南志/index.html#{c['line_id']}", f"{lab}: 出典情報が不正")
+    for r in c["source_refs"]:
+        hz_ref_ok8(r, lab)
+    check("要確認" in c["note"] and "宋存続未確認" in c["note"], f"{lab}: 未確認注記が無い")
+# 洛陽名園記19園
+gardens12 = [f for f in sg12 if f.get("source_kind") == "洛陽名園記"]
+check(len(gardens12) == 19 and sr12["counts"]["gardens_total"] == 19, f"洛陽名園記の園が19件でない: {len(gardens12)}")
+g_names12 = ["富鄭公園", "董氏西園", "董氏東園", "環谿", "劉氏園", "叢春園", "天王院花園子", "歸仁園", "苗帥園", "趙韓王園", "李氏仁豐園", "松島", "東園", "紫金臺張氏園", "水北胡氏園", "大字寺園", "獨樂園", "湖園", "呂文穆園"]
+check([f["name"] for f in gardens12] == sr12["garden_names"] and set(f["name"] for f in gardens12) == set(g_names12), f"洛陽名園記19園の名前一覧が想定外: {[f['name'] for f in gardens12]}")
+placed12 = [f for f in gardens12 if f["status"] == "配置"]
+unplaced12 = [f for f in gardens12 if f["status"] == "未配置"]
+check(len(placed12) == 8 and len(unplaced12) == 11, f"洛陽名園記の配置8/未配置11が不一致: {len(placed12)}/{len(unplaced12)}")
+check({f["name"] for f in placed12} == {"歸仁園", "苗帥園", "趙韓王園", "李氏仁豐園", "松島", "大字寺園", "湖園", "呂文穆園"}, f"配置8園の顔ぶれが想定外: {sorted(f['name'] for f in placed12)}")
+check({f["name"] for f in unplaced12} == {"富鄭公園", "董氏西園", "董氏東園", "環谿", "劉氏園", "叢春園", "天王院花園子", "東園", "紫金臺張氏園", "水北胡氏園", "獨樂園"}, f"未配置11園の顔ぶれが想定外: {sorted(f['name'] for f in unplaced12)}")
+garden_ward12 = {"歸仁園": "歸仁坊", "苗帥園": "會節坊", "趙韓王園": "從善坊", "李氏仁豐園": "睦仁坊", "松島": "睦仁坊", "大字寺園": "履道坊", "湖園": "集賢坊", "呂文穆園": "集賢坊"}
+for f in gardens12:
+    lab = f"洛陽名園記 {f['name']}"
+    check(f["kind"] == "池園" and f["source_category"] == "池園" and f.get("garden") is True, f"{lab}: 種別/園フラグが不正")
+    check(bool(f.get("owner")), f"{lab}: 所有者・来歴が空")
+    check(f["source_work"] == "洛陽名園記" and "洛陽名園記" in f["source_layer"] and "底本未確定" in f["source_layer"], f"{lab}: 出典層が不正")
+    check(f["requires_review"] is True and "要確認" in f["note"] and "底本未確定" in f["note"] and "元代重編本系統" in f["note"], f"{lab}: 要確認/底本未確定/河南志注記が無い")
+    check(len(f.get("research_refs", [])) == 1, f"{lab}: research_refs が1件でない")
+    if f.get("research_refs"):
+        r = f["research_refs"][0]
+        check(r["work"] == "洛陽名園記" and r["chapter"] == "洛陽名園記 " + f["name"], f"{lab}: research_ref の書名/章が不正")
+        check(len(r["quote"]) >= 20 and "wikisource" in r["url"] and "底本未確定" in r["base_text"] + r["note"], f"{lab}: 引文/URL/底本が不正")
+        check(f["description"] == r["quote"], f"{lab}: 説明文が名園記引文と不一致")
+    for r in f.get("source_refs", []):
+        hz_ref_ok8(r, f"{lab} 河南志ref")
+    if f["status"] == "配置":
+        check(f["place_type"] == "ward" and f["ward_name"] == garden_ward12[f["name"]] and f["confidence"] == "中", f"{lab}: 坊配置/確度が不正")
+        rr12 = ward_rects.get(f["ward_name"], {})
+        if rr12:
+            check(rr12["x"] - 0.02 <= f["x"] <= rr12["x"] + rr12["w"] + 0.02 and rr12["y"] - 0.02 <= f["y"] <= rr12["y"] + rr12["h"] + 0.02, f"{lab}: 坊セル外の座標")
+    else:
+        check(f["x"] is None and f["y"] is None and f["confidence"] == "低" and "位置" in f["unplaced_reason"] and "要確認" in f["unplaced_reason"], f"{lab}: 未配置の座標/確度/理由が不正")
+# 既存北宋89件の保持（外城門9・既存重複5を含む）
+check(len([f for f in sg12 if f.get("outer_gate")]) == 9, "既存北宋の外城門9門が保持されていない")
+for nm in ("太平禪院", "羅漢殿", "土星觀", "應天院廨院", "羅漢閣"):
+    f = next((x for x in sg12 if x["name"] == nm), None)
+    check(f is not None and "reenrich_note" in f and "坊注再抽出" in f["note"], f"既存北宋 {nm} の坊注再抽出注記が無い")
+    if f:
+        check(f["name"] not in [g["name"] for g in hz_new12], f"既存北宋 {nm} が重複追加されている")
+# 件数（北宋124）と他レイヤー不変
+check(ej["eras"]["song"]["summary"]["facilities_total"] == 124 and ej["eras"]["song"]["summary"]["placed"] == 113 and ej["eras"]["song"]["summary"]["unplaced"] == 11, f"北宋の124/配置113/未配置11が不一致")
+check(ej["eras"]["song"]["summary"]["by_confidence"] == {"高": 0, "中": 35, "低": 89}, f"北宋の確度が高0/中35/低89でない: {ej['eras']['song']['summary']['by_confidence']}")
+check(ej["eras"]["song"]["summary"]["by_kind"] == {"宮殿": 25, "門": 52, "官署": 7, "池園": 23, "礼制": 3, "邸宅": 1, "観": 3, "寺": 10}, f"北宋の種別が想定外: {ej['eras']['song']['summary']['by_kind']}")
+check(ej["eras"]["wudai"]["summary"]["facilities_total"] == 38 and ej["eras"]["sui"]["summary"]["facilities_total"] == 152 and eh["eras"]["houhan"]["summary"]["facilities_total"] == 199 and eh["eras"]["wei"]["summary"]["facilities_total"] == 51 and eh["eras"]["jin"]["summary"]["facilities_total"] == 248, "Issue #12 で他レイヤーの確定値が変わった")
+
+# UI 配線
+for tok in ['id="era-unplaced-btn"', 'id="era-wudai-candidates-btn"']:
+    check(tok in ih, f"index.html に Issue #12 要素 {tok} が無い")
+for tok in [".garden-source"]:
+    check(tok in css, f"style.css に Issue #12 クラス {tok} が無い")
+for tok in ["坊注再抽出", "洛陽名園記", "garden-source", "reenrich_note", "showEraUnplaced", "showEraWudaiCandidates",
+            "temple_candidates", "五代候補", "亭臺は説明に含む", "未配置", "底本未確定", "era-wudai-candidates-btn"]:
+    check(tok in js, f"app.js に Issue #12 機能 {tok} が無い")
+
+# README・報告書・ガイド・スクリーンショット
+for tok in ["Issue #12", "坊注再抽出", "洛陽名園記", "19園", "16件", "28件", "施設89→124", "配置113", "未配置11",
+            "中35", "低89", "五代候補", "docs/issue12_song_reenrich.png", "docs/issue12_garden_card.png",
+            "docs/issue12_wudai_candidates.png", "25ファイル", "8.91MB", "data/song_reenrich_spec.json", "底本未確定", "エラー0件"]:
+    check(tok in readme, f"README.md に Issue #12 の記載が無い: {tok}")
+for tok in ["Issue #12", "坊注再抽出", "洛陽名園記", "19園", "北宋 施設89→124", "中35", "低89", "五代候補28件",
+            "docs/issue12_song_reenrich.png", "docs/issue12_garden_card.png", "docs/issue12_wudai_candidates.png", "25ファイル", "8.91MB"]:
+    check(tok in report, f"data/volumes.md に Issue #12 の記載が無い: {tok}")
+for tok in ["北宋レイヤー充実", "洛陽名園記", "19園", "124", "坊注再抽出", "五代候補", "28件", "底本未確定"]:
+    check(tok in gh, f"guide.html に Issue #12 の記載が無い: {tok}")
+for name in ["issue12_song_reenrich.png", "issue12_garden_card.png", "issue12_wudai_candidates.png"]:
+    sp12 = ROOT / "docs" / name
+    check(sp12.is_file(), f"docs/{name} が無い")
+    if sp12.is_file():
+        b = sp12.read_bytes()
+        check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/{name} がPNGでないか小さすぎる: {len(b)} bytes")
+
 # ---------- 出力 ----------
 p1_checks = after_p1 - p0_checks
 p2_checks = after_p2 - after_p1
@@ -1935,7 +2155,9 @@ p11_checks = checks - after_issue7
 p12_checks = checks - after_issue8
 p13_checks = checks - after_issue9
 p14_checks = checks - after_issue10
-print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression + Issue #6 Tang layer + city gates + collapsible legend + Tang east gates + Issue #7 facilities + Issue #8 Henan-Zhi + Issue #9 Era layers + Issue #10 Han-Wei-Jin layers + Issue #11 Jin yiwen)")
+p15_checks = checks - after_issue11
+p16_checks = checks - after_issue12
+print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression + Issue #6 Tang layer + city gates + collapsible legend + Tang east gates + Issue #7 facilities + Issue #8 Henan-Zhi + Issue #9 Era layers + Issue #10 Han-Wei-Jin layers + Issue #11 Jin yiwen + Outer gates + Issue #12 Song re-enrichment)")
 print(f"  Phase 0: checks {p0_checks} / errors {p0_errors}")
 print(f"  Phase 1: checks {p1_checks}")
 print(f"  fang: total {fj['summary']['total']} (里{fj['summary']['ri']}/坊{fj['summary']['fang']}) placed {fj['summary']['placed']} unplaced {fj['summary']['unplaced']} conf {fj['summary']['by_confidence']}")
@@ -1964,7 +2186,9 @@ print(f"  combined Tang facilities: {combined_total} (placed {combined_placed} u
 print(f"  Issue #9 Era layers: checks {p12_checks} / 河南志120坊 (matched {ej['fang_grid_summary']['matched_tang']} + extra {ej['fang_grid_summary']['extra_unrecorded']}) / 隋 {ej['eras']['sui']['summary']['facilities_total']} 五代 {ej['eras']['wudai']['summary']['facilities_total']} 北宋 {ej['eras']['song']['summary']['facilities_total']} / 金元参考 {len(ej['reference_gold_yuan'])}")
 print(f"  Issue #10 Han-Wei-Jin layers: checks {p13_checks} / 後漢 {eh['eras']['houhan']['summary']['facilities_total']} (placed {eh['eras']['houhan']['summary']['placed']} unplaced {eh['eras']['houhan']['summary']['unplaced']}) 魏 {eh['eras']['wei']['summary']['facilities_total']} 晉 {eh['eras']['jin']['summary']['facilities_total']} (placed {eh['eras']['jin']['summary']['placed']} unplaced {eh['eras']['jin']['summary']['unplaced']}) / 周参考 {len(eh['reference_zhou'])} 金元参考 {len(eh['reference_gold_yuan'])} / 北魏同名 {eh['crosswalk_summary']['total']}")
 print(f"  Issue #11 Jin yiwen: checks {p14_checks} / 引書 {yws11['citations_total']}・既存出典 {yws11['existing_cited_total']}・新規 {yws11['new_items_total']}（里{yws11['li_total']}・坊{yws11['fang_total']}・未配置{yws11['unplaced_new_total']}）・接続 {yws11['connections_total']}・異同 {yws11['variants_total']}")
-print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks} + Gates {p7_checks} + Legend {p8_checks} + TangEastGates {p9_checks} + Issue7 {p10_checks} + Issue8/9/10/11 {p11_checks}+{p12_checks}+{p13_checks}+{p14_checks}) / errors: {len(errors)}")
+print(f"  Outer gates: checks {p15_checks} / 五代 {len(og_wd)}門（施設{ej['eras']['wudai']['summary']['facilities_total']}）・北宋 {len(og_sg)}門（施設{ej['eras']['song']['summary']['facilities_total']}） / 宋史9門・河南志/宋会要8門の異同、永通→羅門、關門追加")
+print(f"  Issue #12 Song re-enrich: checks {p16_checks} / 坊注再抽出 {len(hz_new12)}・洛陽名園記 {len(gardens12)}（配置{len(placed12)}・未配置{len(unplaced12)}）・五代候補 {len(cands12)} / 北宋 {ej['eras']['song']['summary']['facilities_total']}（配置{ej['eras']['song']['summary']['placed']}・未配置{ej['eras']['song']['summary']['unplaced']}）")
+print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks} + Gates {p7_checks} + Legend {p8_checks} + TangEastGates {p9_checks} + Issue7 {p10_checks} + Issue8/9/10/11/OG/12 {p11_checks}+{p12_checks}+{p13_checks}+{p14_checks}+{p15_checks}+{p16_checks}) / errors: {len(errors)}")
 if errors:
     for e in errors:
         print("  ERROR:", e)

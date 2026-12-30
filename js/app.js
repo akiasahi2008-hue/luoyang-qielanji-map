@@ -953,10 +953,52 @@
     if (els.eraLegendNote) {
       var note = '『河南志』は宋敏求の都城志の元代重編本系統（二次編纂）で、清・徐松『唐兩京城坊考』とは別系統の出典。位置・範囲・同定は模式・要確認。';
       if (eraKey === 'sui') note += ' 坊格子は河南志120坊を共有（隋103里＝『唐兩京城坊考』L2987「隋曰里一百三」との関係は要確認）。上林苑は唐の東都苑の位置に模式表示。';
-      if (eraKey === 'wudai') note += ' 五代（後梁・後唐・後晉・後漢・後周）は宋城闕古跡の五代タグから抽出。京城部の五代タグは人物のみのため施設マーカーなし。';
-      if (eraKey === 'song') note += ' 北宋は河南志120坊を坊格子として表示（唐108条目に未収録16坊・表記異同5件・唐のみ4坊は校注）。京城部の「今」施設と宋城闕古跡の宋施設を配置。金・元記述は参考情報として分離。';
+      if (eraKey === 'wudai') note += ' 五代（後梁・後唐・後晉・後漢・後周）は宋城闕古跡の五代タグ施設・京城部の五代明記に加え、外城8門（定鼎・長夏・厚載・上東・建春・永通・安喜・徽安）を追加。永通門は周廣順中猶存、宋初廢塞（河南志L0021）。羅門・關門は五代の記載未確認のため含めない。';
+      if (eraKey === 'song') note += ' 北宋は河南志120坊を坊格子として表示（唐108条目に未収録16坊・表記異同5件・唐のみ4坊は校注）。京城部の「今」施設と宋城闕古跡の宋施設に加え、外城9門（南3・東3・西1關門・北2、宋史地理志）を表示。Issue #12 で河南志京城部坊注の再抽出16件と李格非『洛陽名園記』19園（配置8・未配置11）を追加。洛陽名園記は底本未確定・要確認。金・元記述は参考情報として分離。';
       els.eraLegendNote.textContent = note;
     }
+    if (els.eraUnplacedBtn) {
+      els.eraUnplacedBtn.textContent = data.label + ' 未配置（' + s.unplaced + '件）を一覧表示';
+    }
+    if (els.eraWudaiCandidatesBtn) {
+      var cands = (eraKey === 'wudai' && state.eraLayers.eras.wudai.temple_candidates) ? state.eraLayers.eras.wudai.temple_candidates.length : 0;
+      els.eraWudaiCandidatesBtn.hidden = !(eraKey === 'wudai' && cands > 0);
+      els.eraWudaiCandidatesBtn.textContent = '五代候補（' + cands + '件）を一覧表示';
+    }
+  }
+
+  function showEraUnplaced() {
+    if (!state.eraLayers || !state.eraLayers.eras[state.layer]) return;
+    var data = state.eraLayers.eras[state.layer];
+    var fs = data.facilities.filter(function (f) { return f.status === '未配置'; });
+    var html = '<h2 class="info-title">' + esc(data.label) + 'レイヤー 未配置一覧（' + fs.length + '件）</h2>';
+    html += '<p class="info-subtitle">位置情報が乏しい、または配置先を特定できない施設（すべて要確認・模式）</p>';
+    if (!fs.length) {
+      html += '<div class="info-default">未配置の施設はありません。</div>';
+    } else {
+      html += '<div class="henanzhi-source"><h3>未配置施設（' + fs.length + '件）</h3><ul class="tang-gap-list">';
+      fs.forEach(function (f) {
+        html += '<li><span class="tang-gap-title">' + esc(f.name) + '</span> <span class="muted">' + esc(f.kind) + '・確度' + esc(f.confidence) + '</span><br><span class="tang-gap-note">' + esc(f.unplaced_reason || f.note) + '</span></li>';
+      });
+      html += '</ul></div>';
+    }
+    els.info.innerHTML = html;
+    els.info.scrollTop = 0;
+  }
+
+  function showEraWudaiCandidates() {
+    if (!state.eraLayers || !state.eraLayers.eras.wudai) return;
+    var cands = state.eraLayers.eras.wudai.temple_candidates || [];
+    var html = '<h2 class="info-title">五代レイヤー 寺院・道観候補（' + cands.length + '件）</h2>';
+    html += '<p class="info-subtitle">河南志京城部坊注の五代建院・道観で、北宋存続が未確認のもの（要確認）</p>';
+    html += '<div class="info-default">これらは北宋レイヤーには追加せず、五代レイヤー側の候補として分離記録しています。判定根拠の原文句・行IDは各項目に付しています（すべて要確認）。</div>';
+    html += '<div class="henanzhi-source"><h3>五代候補（' + cands.length + '件）</h3><ul class="tang-gap-list">';
+    cands.forEach(function (c) {
+      html += '<li><span class="tang-gap-title">' + esc(c.name) + '</span> <span class="muted">' + esc(c.kind) + '・' + esc(c.ward) + '・' + esc(c.line_id) + '</span><br><span class="tang-gap-note">' + esc(c.note) + '</span></li>';
+    });
+    html += '</ul></div>';
+    els.info.innerHTML = html;
+    els.info.scrollTop = 0;
   }
 
   function buildEraSearchIndexes() {
@@ -2004,13 +2046,19 @@
     var data = state.eraLayers.eras[f.era];
     var html = '';
     html += '<h2 class="info-title">' + kindChipHTML(f.kind, 'chip-card') + esc(f.name) + '</h2>';
-    html += '<p class="info-subtitle">' + esc(data.label) + 'レイヤー ／ ' + esc(f.source_section) + '（河南志・元代重編本系統・二次編纂） ／ ' + esc(f.id) + '</p>';
+    var subSrc = f.source_kind === '洛陽名園記' ? '洛陽名園記（北宋・李格非・底本未確定）' : '河南志・元代重編本系統・二次編纂';
+    html += '<p class="info-subtitle">' + esc(data.label) + 'レイヤー ／ ' + esc(f.source_section) + '（' + esc(subSrc) + '） ／ ' + esc(f.id) + '</p>';
     html += '<div class="info-badges">' +
       badge('確度: ' + f.confidence, 'conf-' + confClass(f.confidence)) +
       badge('河南志（元代重編本系統）', 'henanzhi-layer') + badge('二次編纂', 'term-absent') +
       badge(f.status, f.status === '配置' ? 'term-original' : 'status-unplaced') +
-      badge('独自座標系・模式', 'term-absent') + badge('要確認', 'tang-uncertain') + '</div>';
-    html += '<dl>';
+      badge('独自座標系・模式', 'term-absent') + badge('要確認', 'tang-uncertain');
+    if (f.outer_gate) html += badge('外城門（' + (f.direction || '?') + '面）', 'tang-uncertain');
+    if (f.source_kind === '外城門補遺') html += badge('外城門研究補遺（宋史）', 'tang-uncertain');
+    if (f.source_kind === '坊注再抽出') html += badge('坊注再抽出（北宋存続・要確認）', 'tang-uncertain');
+    if (f.source_kind === '洛陽名園記') html += badge('洛陽名園記（北宋・底本未確定）', 'tang-uncertain');
+    if (f.garden) html += badge('園（亭臺は説明に含む）', 'term-absent');
+    html += '</div><dl>';
     html += '<dt>時代</dt><dd>' + esc(f.era_label) + '（時代タグ: ' + esc((f.era_tags || []).join('・')) + '）</dd>';
     html += '<dt>時代タグ根拠</dt><dd>' + esc(f.era_basis || '—') + ' <strong>要確認</strong></dd>';
     html += '<dt>状態</dt><dd>' + (f.status === '配置'
@@ -2023,13 +2071,38 @@
       html += '<br><span class="muted">x ' + fmtNum(f.x) + 'm ／ y ' + fmtNum(f.y) + 'm（原点＝定鼎門街×洛水）</span>';
     }
     html += '</dd>';
+    if (f.outer_gate) html += '<dt>外城門</dt><dd>' + esc(f.direction || '?') + '面の外城（羅郭城）門。城壁上の模式位置（要確認）。</dd>';
+    if (f.owner) html += '<dt>所有者・来歴</dt><dd>' + esc(f.owner) + '</dd>';
     if (f.raw_name !== f.name) html += '<dt>材料の表記</dt><dd>' + esc(f.raw_name) + '</dd>';
+    if (f.reenrich_note) html += '<dt>坊注再抽出</dt><dd>' + esc(f.reenrich_note) + ' <strong>要確認</strong></dd>';
     html += '<dt>出典層</dt><dd>' + tangSourceLayerHTML(f) + '</dd>';
-    html += '<dt>原文（河南志・' + esc(f.source_section) + '）</dt><dd>' + tangRefsHTML(f.source_refs) + '</dd>';
-    if (f.description && f.description !== f.source_text) html += '<dt>材料の記述</dt><dd class="source-text">' + esc(f.description) + '</dd>';
+    if (f.source_refs && f.source_refs.length) {
+      html += '<dt>原文（河南志・' + esc(f.source_section) + '）</dt><dd>' + tangRefsHTML(f.source_refs) + '</dd>';
+    } else if (f.source_kind === '外城門補遺') {
+      html += '<dt>原文（河南志）</dt><dd class="muted">河南志には西面門の記載なし（宋史地理志・外城門研究を参照・要確認）。</dd>';
+    } else if (f.source_kind === '洛陽名園記') {
+      html += '<dt>原文（河南志）</dt><dd class="muted">河南志に行IDなし（洛陽名園記本文を参照・要確認）。</dd>';
+    }
+    if (f.description && f.description !== f.source_text && f.source_kind !== '洛陽名園記') html += '<dt>材料の記述</dt><dd class="source-text">' + esc(f.description) + '</dd>';
     html += '<dt>配置根拠</dt><dd>' + esc(f.basis) + ' <strong>要確認</strong></dd>';
     html += '<dt>注記</dt><dd>' + esc(f.note || '—') + '</dd>';
     html += '</dl>';
+    if (f.research_refs && f.research_refs.length) {
+      var isGardenRef = f.research_refs.some(function (r) { return r.work === '洛陽名園記'; });
+      if (isGardenRef) {
+        html += '<div class="henanzhi-source garden-source"><h3>洛陽名園記（北宋・李格非・底本未確定・要確認）</h3>' +
+          '<p class="henanzhi-note">李格非『洛陽名園記』（北宋・1095年）の本文をWikisourceの公開電子テキストから暫定底本として引用しています（底本未確定）。亭臺等は本文に含め、別マーカー化していません。現代校注本の本文は使用していません。</p>';
+      } else {
+        html += '<div class="henanzhi-source outer-gate-source"><h3>外城門研究校注（河南志・宋史・宋会要）</h3>' +
+          '<p class="henanzhi-note">五代・北宋の外城（羅郭城）門について、河南志京城部・宋史地理志・宋会要輯稿の記事を併記します。底本は公開電子テキスト（Wikisource）・河南志行対応表を暫定とし、異同・位置は要確認です。</p>';
+      }
+      f.research_refs.forEach(function (r) {
+        html += '<div class="yiwen-ref"><p class="yiwen-meta"><strong>' + esc(r.work) + '</strong> ／ ' + esc(r.chapter) + '</p>' +
+          '<blockquote class="yiwen-quote">' + esc(r.quote) + '</blockquote>' +
+          '<p class="yiwen-note">' + esc(r.note) + ' <a href="' + esc(r.url) + '" target="_blank" rel="noopener">引文テキストを開く</a></p></div>';
+      });
+      html += '</div>';
+    }
     els.info.innerHTML = html;
   }
 
@@ -2066,10 +2139,22 @@
     }
     if (eraKey === 'song') {
       var fc = state.eraLayers.fang_crosswalk;
-      html += '<p class="info-default" style="margin-top:4px"><strong>坊の校注</strong>: 河南志120坊＝唐108条目対応104（対応99・推定5）＋未収録16。唐のみ4坊・表記異同5件は要確認。坊格子・唐108条目は変更していません。金・元記述' + state.eraLayers.reference_gold_yuan.length + '件は参考情報として分離しています。</p>';
+      html += '<p class="info-default" style="margin-top:4px"><strong>坊の校注</strong>: 河南志120坊＝唐108条目対応104（対応99・推定5）＋未収録16。唐のみ4坊・表記異同5件は要確認。坊格子・唐108条目不変更。金・元記述' + state.eraLayers.reference_gold_yuan.length + '件は参考情報として分離しています。</p>';
+    }
+    if ((eraKey === 'wudai' || eraKey === 'song') && state.eraLayers.outer_gate_research) {
+      var og = state.eraLayers.outer_gate_research;
+      if (eraKey === 'wudai') html += '<p class="info-default" style="margin-top:4px"><strong>外城門（追加調査）</strong>: 五代の外城8門（定鼎・長夏・厚載・上東・建春・永通・安喜・徽安）を追加。永通門は周廣順中猶存、宋初に廢塞され羅門が開かれた（河南志L0021）。羅門・關門は五代の記載未確認のため含めていません（要確認）。</p>';
+      if (eraKey === 'song') html += '<p class="info-default" style="margin-top:4px"><strong>外城門（追加調査）</strong>: 北宋は南3・東3・西1（關門）・北2の計9門（宋史地理志）。河南志・宋会要は西面門を挙げず8門。西面關門を追加し、既存8門に外城門の研究校注を付与。永通門は宋初廢塞、羅門は宋初に開かれた（要確認）。</p>';
     }
     if (eraKey === 'wudai') {
-      html += '<p class="info-default" style="margin-top:4px"><strong>五代の範囲</strong>: 五代（後梁・後唐・後晉・後漢・後周）タグは宋城闕古跡から抽出。京城部の五代タグは人物のみのため施設マーカーにしていません。金・元記述は参考情報として分離しています。</p>';
+      var wc = (state.eraLayers.eras.wudai.temple_candidates || []).length;
+      html += '<p class="info-default" style="margin-top:4px"><strong>五代の範囲</strong>: 五代（後梁・後唐・後晉・後漢・後周）タグは宋城闕古跡・京城部から抽出し、外城8門（定鼎・長夏・厚載・上東・建春・永通・安喜・徽安）を追加しています。永通門は周廣順中猶存、宋初廢塞（河南志L0021）。羅門・關門は五代の記載未確認のため含めていません（要確認）。金・元記述は参考情報として分離しています。</p>' +
+        '<p class="info-default" style="margin-top:4px"><strong>五代寺院・道観候補</strong>: 河南志京城部坊注の五代建院・道観で北宋存続が未確認のもの ' + wc + '件を「五代候補」として分離記録しています（凡例の「五代候補を一覧表示」ボタン・要確認）。</p>';
+    }
+    if (eraKey === 'song' && state.eraLayers.song_reenrich) {
+      var sr = state.eraLayers.song_reenrich, sc = sr.counts;
+      html += '<p class="info-default" style="margin-top:4px"><strong>坊注再抽出・洛陽名園記（追加調査）</strong>: 河南志京城部坊注から北宋存続が確認できる施設' + sc.henanzhi_new +
+        '件を追加し、李格非『洛陽名園記』19園（配置' + sc.gardens_placed + '・未配置' + sc.gardens_unplaced + '）を追加しました。洛陽名園記の底本はWikisourceの公開電子テキストを暫定とし底本未確定。亭臺等はカード説明に含め別マーカー化していません。五代建院で北宋存続未確認の' + sc.wudai_candidates + '件は五代候補として分離しています。</p>';
     }
     return html;
   }
@@ -2873,6 +2958,18 @@
         showHanWeiUnplaced();
       });
     }
+    if (els.eraUnplacedBtn) {
+      els.eraUnplacedBtn.addEventListener('click', function (evt) {
+        evt.preventDefault();
+        showEraUnplaced();
+      });
+    }
+    if (els.eraWudaiCandidatesBtn) {
+      els.eraWudaiCandidatesBtn.addEventListener('click', function (evt) {
+        evt.preventDefault();
+        showEraWudaiCandidates();
+      });
+    }
 
     window.addEventListener('resize', function () {
       updateScale();
@@ -3117,6 +3214,8 @@
     els.eraLegendSummary = $('era-legend-summary');
     els.eraKindLegend = $('era-kind-legend');
     els.eraLegendNote = $('era-legend-note-full');
+    els.eraUnplacedBtn = $('era-unplaced-btn');
+    els.eraWudaiCandidatesBtn = $('era-wudai-candidates-btn');
 
     try {
       var results = await Promise.all([

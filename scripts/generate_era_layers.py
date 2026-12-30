@@ -609,6 +609,220 @@ def build():
     sg_final, sg_unplaced = place_records("song", sg_records, areas_sg, sg_notes)
     sg_excluded = sg09_excl + sg01_excl
 
+    # ---------------- 五代・北宋 外城門の追加調査（河南志・宋史・宋会要） ----------------
+    og_spec = spec["outer_gates"]
+    og_sources = og_spec["sources"]
+
+    def og_research_refs(ids):
+        out = []
+        for sid in ids:
+            s = og_sources.get(sid)
+            if s:
+                out.append(OrderedDict([(k, s[k]) for k in ("id", "work", "chapter", "quote", "url", "note")]))
+        return out
+
+    def og_area_xy(area, x, y):
+        r = area["rect"]
+        return round((x - r["x"]) / r["w"], 4), round((y - r["y"]) / r["h"], 4)
+
+    def make_outer_gate(era_key, label, cfg, area, section_title, source_work="河南志", source_kind=None):
+        refs = []
+        for lid in cfg.get("line_ids", []):
+            rr = hz_ref(lid)
+            if rr:
+                refs.append(rr)
+        rx, ry = og_area_xy(area, cfg["x"], cfg["y"])
+        r = area["rect"]
+        if not (r["x"] - 0.02 <= cfg["x"] <= r["x"] + r["w"] + 0.02 and r["y"] - 0.02 <= cfg["y"] <= r["y"] + r["h"] + 0.02):
+            errs.append(f"{era_key} 外城門 {cfg['name']}: 外郭矩形外 ({cfg['x']},{cfg['y']})")
+        rec = OrderedDict([
+            ("id", f"era-{era_key}-{cfg['id']}"), ("source_id", cfg["id"]), ("source_work", source_work),
+            ("era", era_key), ("era_label", label),
+            ("era_tags", [label]), ("extraction_era_tags", []),
+            ("era_basis", "河南志 京城部（自隋通敘至宋）・宋史地理志・宋会要輯稿（要確認）"),
+            ("source_section", section_title), ("source_category", "門"),
+            ("raw_name", cfg["name"]), ("name", cfg["name"]), ("kind", "門"),
+            ("status", "配置"), ("place_type", "area"), ("confidence", cfg.get("confidence", "低")),
+            ("excavated", False), ("ward_id", ""), ("ward_name", ""),
+            ("area_id", area["id"]), ("area_name", area["name"]), ("location_name", area["name"]),
+            ("rx", rx), ("ry", ry), ("x", round(float(cfg["x"]), 1)), ("y", round(float(cfg["y"]), 1)),
+            ("position_text", f"{area['name']}の城壁上（{cfg['direction']}面・城門位置・模式）"),
+            ("source_layer", src_label), ("original_layer", section_title), ("source_layers", [src_label]),
+            ("source_refs", refs), ("source_text", refs[0]["source_text"] if refs else ""),
+            ("link", refs[0]["link"] if refs else ""),
+            ("description", og_sources.get(cfg.get("research_source_ids", ["HZ-01"])[0], {}).get("quote", "")),
+            ("basis", f"『河南志』{section_title}・『宋史』地理志・『宋會要輯稿』の外城門記事（{'・'.join(r['ref'] for r in refs) if refs else '宋史地理志'}）を基に、{area['name']}の城壁上へ模式配置。位置・範囲は要確認。"),
+            ("note", cfg["note"] + " 『河南志』（元代重編本系統・二次編纂）の京城部記事と宋史・宋会要を併記（要確認）。"),
+            ("requires_review", True), ("unplaced_reason", ""),
+            ("outer_gate", True), ("direction", cfg["direction"]),
+            ("research_refs", og_research_refs(cfg.get("research_source_ids", []))),
+        ])
+        if source_kind:
+            rec["source_kind"] = source_kind
+        return rec
+
+    # 五代: 外城8門を追加
+    og_wd_area = {a["id"]: a for a in areas_wd}["tang-area-outer"]
+    og_wd_added = []
+    for cfg in og_spec["wudai"]["gates"]:
+        rec = make_outer_gate("wudai", "五代", cfg, og_wd_area, "京城門坊街隅古跡（五代外城門）")
+        og_wd_added.append(rec)
+    wd_final.extend(og_wd_added)
+    # 北宋: 既存8門に外城門の方向・研究出典を付与し、西面關門を追加
+    og_sg_area = {a["id"]: a for a in areas_sg}["tang-area-outer"]
+    og_existing_notes = og_spec["song"]["existing_notes"]
+    for rec in sg_final:
+        info = og_existing_notes.get(rec["name"])
+        if info and rec.get("area_id") == "tang-area-outer" and rec["kind"] == "門":
+            rec["outer_gate"] = True
+            rec["direction"] = info["direction"]
+            rec["research_refs"] = og_research_refs(["HZ-01", "SS-85", "SHY-097"])
+            rec["position_text"] = f"{rec['area_name']}の城壁上（{info['direction']}面・城門位置・模式）"
+            rec["note"] = rec["note"] + " 外城門研究: " + info["append"]
+    og_sg_added = []
+    for cfg in og_spec["song"]["new_gates"]:
+        rec = make_outer_gate("song", "北宋", cfg, og_sg_area, "外城門研究（宋史地理志・河南志京城部）",
+                              source_work="宋史", source_kind="外城門補遺")
+        og_sg_added.append(rec)
+    sg_final.extend(og_sg_added)
+
+    # ---------------- Issue #12: 北宋レイヤー充実（坊注再抽出＋洛陽名園記19園） ----------------
+    sr_spec = load(ROOT / "data" / "song_reenrich_spec.json")
+    fang_by_name = {}
+    for fe in fang_entries:
+        fang_by_name.setdefault(fe["name"], fe)
+    sr_placed_groups = {}
+    sr_new = []
+    sr_base_note = "『河南志』（元代重編本系統・二次編纂）の京城部坊注を再抽出し、宋の賜名・重修・今存・宋人関係等で北宋存続を判定（要確認）。位置は坊内の模式配置。"
+
+    def make_ward_record(rec, ward_name, kind, category, conf, status, source_work, source_layer_label, source_section, note, refs, research_refs, source_kind, basis, unplaced_reason, description, source_text, link):
+        rec["ward_id"] = ""
+        rec["ward_name"] = ""
+        rec["area_id"] = ""
+        rec["area_name"] = ""
+        rec["location_name"] = ""
+        rec["rx"] = None; rec["ry"] = None; rec["x"] = None; rec["y"] = None
+        rec["place_type"] = ""
+        rec["status"] = status; rec["confidence"] = conf
+        rec["source_work"] = source_work; rec["source_layer"] = source_layer_label
+        rec["original_layer"] = source_section; rec["source_layers"] = [source_layer_label]
+        rec["source_refs"] = refs; rec["research_refs"] = research_refs
+        rec["source_text"] = source_text; rec["link"] = link
+        rec["description"] = description; rec["basis"] = basis; rec["note"] = note
+        rec["source_kind"] = source_kind; rec["source_section"] = source_section
+        rec["source_category"] = category; rec["kind"] = kind
+        rec["requires_review"] = True; rec["excavated"] = False
+        rec["unplaced_reason"] = unplaced_reason
+        if status == "配置" and ward_name:
+            fe = fang_by_name.get(ward_name)
+            if fe:
+                rec["place_type"] = "ward"; rec["ward_id"] = fe["id"]; rec["ward_name"] = fe["name"]; rec["location_name"] = fe["name"]
+                sr_placed_groups.setdefault(fe["id"], []).append(rec)
+                return rec
+            errs.append(f"song {rec['id']}: 坊名 {ward_name} が坊格子に無い")
+        rec["status"] = "未配置"
+        rec["unplaced_reason"] = unplaced_reason or f"坊名を特定できないため未配置（{ward_name or '様式・位置不明'}・要確認）"
+        rec["basis"] = "未配置: " + rec["unplaced_reason"]
+        rec["position_text"] = "未配置（" + rec["unplaced_reason"] + "）"
+        return rec
+
+    # 河南志 坊注からの北宋存続施設
+    for it in sr_spec["henanzhi_items"]:
+        refs = []
+        rr = hz_ref(it["line_id"])
+        if rr:
+            refs.append(rr)
+        if not refs:
+            continue
+        rec = OrderedDict([
+            ("id", f"era-song-{it['id']}"), ("source_id", it["id"]), ("source_work", "河南志"),
+            ("era", "song"), ("era_label", "北宋"),
+            ("era_tags", ["北宋"]), ("extraction_era_tags", []),
+            ("era_basis", "『河南志』京城部坊注の宋存続明記（賜名・重修・今存・宋人関係等・要確認）"),
+            ("source_section", "京城門坊街隅古跡（坊注再抽出・北宋）"), ("source_category", it["category"]),
+            ("raw_name", it["name"]), ("name", it["name"]), ("kind", it["kind"]),
+            ("position_text", ""), ("requires_review", True), ("unplaced_reason", ""),
+        ])
+        make_ward_record(rec, it["ward"], it["kind"], it["category"], it["confidence"], "配置",
+                         "河南志", src_label, "京城門坊街隅古跡（坊注再抽出・北宋）",
+                         it["note"] + " " + sr_base_note, refs, [], "坊注再抽出",
+                         f"『河南志』京城部坊注（{it['line_id']}）の宋存続記事に基づき、{it['ward']}内へ模式配置。位置・範囲は要確認。",
+                         "", refs[0]["source_text"], refs[0]["source_text"], refs[0]["link"])
+        sr_new.append(rec)
+    # 洛陽名園記 19園
+    for g in sr_spec["gardens"]:
+        refs = []
+        for lid in g.get("line_ids", []):
+            rr = hz_ref(lid)
+            if rr:
+                refs.append(rr)
+        research = [OrderedDict([
+            ("id", f"MYJ-{g['id']}"), ("work", "洛陽名園記"), ("chapter", "洛陽名園記 " + g["name"]),
+            ("quote", g["quote"]), ("url", g["source_url"]), ("base_text", g["base_text"]),
+            ("note", g["citation_note"]),
+        ])]
+        note = g["note"] + " 『河南志』（元代重編本系統・二次編纂）の坊注と『洛陽名園記』（北宋・李格非、底本はWikisource等の公開電子テキストを暫定・底本未確定・要確認）を併記。"
+        rec = OrderedDict([
+            ("id", f"era-song-MYJ-{g['id']}"), ("source_id", g["id"]), ("source_work", "洛陽名園記"),
+            ("era", "song"), ("era_label", "北宋"),
+            ("era_tags", ["北宋"]), ("extraction_era_tags", []),
+            ("era_basis", "李格非『洛陽名園記』（北宋・1095年・底本暫定・要確認）"),
+            ("source_section", "洛陽名園記（北宋・李格非）"), ("source_category", "池園"),
+            ("raw_name", g["name"]), ("name", g["name"]), ("kind", "池園"),
+            ("position_text", ""), ("requires_review", True), ("unplaced_reason", ""),
+            ("owner", g["owner"]), ("garden", True),
+        ])
+        src_layer = "洛陽名園記（北宋・李格非・底本未確定）"
+        refs_txt = refs[0]["source_text"] if refs else ""
+        link = refs[0]["link"] if refs else g["source_url"]
+        make_ward_record(rec, g["ward"], "池園", "池園", g["confidence"], g["status"],
+                         "洛陽名園記", src_layer, "洛陽名園記（北宋・李格非）", note, refs, research,
+                         "洛陽名園記",
+                         f"『洛陽名園記』（北宋・李格非・底本未確定）の{g['name']}記事に基づく。{('坊名 ' + g['ward'] + ' から模式配置。' if g['status'] == '配置' else '位置・坊名の記載が乏しいため未配置。')}要確認。",
+                         "", g["quote"], refs_txt, link)
+        if refs:
+            rec["source_text"] = refs[0]["source_text"]
+        sr_new.append(rec)
+    # 坊内に複数ある場合は格子配置
+    for fid, grp in sr_placed_groups.items():
+        fe = next((x for x in fang_entries if x["id"] == fid), None)
+        if not fe:
+            continue
+        r = fe["rect"]
+        n = len(grp)
+        cols = max(1, math.ceil(math.sqrt(n * 1.25)))
+        rows = math.ceil(n / cols)
+        for i, rec in enumerate(grp):
+            col, row = i % cols, i // cols
+            rx = 0.16 + (col + 0.5) * (0.68 / cols)
+            ry = 0.16 + (row + 0.5) * (0.68 / rows)
+            rec["rx"], rec["ry"] = round(rx, 4), round(ry, 4)
+            rec["x"] = round(r["x"] + rx * r["w"], 1)
+            rec["y"] = round(r["y"] + ry * r["h"], 1)
+            rec["position_text"] = f"{fe['name']}内・模式配置（坊注／名園記・要確認）"
+    # 既存北宋の重複寺観へ再抽出注記
+    for rec in sg_final:
+        en = sr_spec.get("existing_notes", {}).get(rec["name"])
+        if en and rec["era"] == "song" and rec["kind"] in ("寺", "観", "礼制", "宮殿", "池園"):
+            rec["reenrich_note"] = en
+            rec["note"] = rec["note"] + " " + en
+    sg_final.extend(sr_new)
+    sg_unplaced.extend([r for r in sr_new if r["status"] != "配置"])
+    # 五代候補（宋存続未確認の五代建院等）
+    wd_temple_candidates = []
+    for c in sr_spec["wudai_candidates"]:
+        refs = []
+        rr = hz_ref(c["line_id"])
+        if rr:
+            refs.append(rr)
+        wd_temple_candidates.append(OrderedDict([
+            ("name", c["name"]), ("category", c["category"]), ("kind", c["kind"]),
+            ("ward", c["ward"]), ("line_id", c["line_id"]), ("source_refs", refs),
+            ("source_text", refs[0]["source_text"] if refs else ""), ("link", refs[0]["link"] if refs else ""),
+            ("note", c["note"] + " 『河南志』京城部坊注（元代重編本系統・二次編纂）・宋存続未確認（要確認）。"),
+            ("status", "五代候補（北宋存続未確認）"),
+        ]))
+
     # ---------------- 金・元の参考情報（レイヤー化しない） ----------------
     import glob
     gold_yuan = []
@@ -715,6 +929,44 @@ def build():
         ("note", "隋103里（『唐兩京城坊考』L2987に「隋曰里一百三」）と河南志120坊の関係は要確認。北宋は河南志120坊を表示。坊格子・唐108条目は変更しない。"),
     ])
     obj["eras"] = eras
+    eras["wudai"]["temple_candidates"] = wd_temple_candidates
+    obj["song_reenrich"] = OrderedDict([
+        ("source", sr_spec["luoyang_mingyuan"]),
+        ("henanzhi_rule", "河南志京城部坊注（120坊）から禪院・尼院・寺・観・廟・祠・宅・園を再抽出し、宋の賜名・重修・今存・宋人関係等で北宋存続を判定（要確認）。五代建院で宋存続が確認できないものは wudai_temple_candidates として分離。"),
+        ("counts", OrderedDict([
+            ("henanzhi_new", len(sr_spec["henanzhi_items"])),
+            ("gardens_total", len(sr_spec["gardens"])),
+            ("gardens_placed", sum(1 for g in sr_spec["gardens"] if g["status"] == "配置")),
+            ("gardens_unplaced", sum(1 for g in sr_spec["gardens"] if g["status"] != "配置")),
+            ("song_new_total", len(sr_spec["henanzhi_items"]) + len(sr_spec["gardens"])),
+            ("wudai_candidates", len(wd_temple_candidates)),
+            ("existing_notes", len(sr_spec.get("existing_notes", {}))),
+        ])),
+        ("wudai_temple_candidates", wd_temple_candidates),
+        ("existing_notes", sr_spec.get("existing_notes", {})),
+        ("garden_names", [g["name"] for g in sr_spec["gardens"]]),
+        ("note", "Issue #12: 北宋レイヤー充実（河南志京城部坊注再抽出＋李格非『洛陽名園記』19園）。『洛陽名園記』の底本はWikisource等の公開電子テキストを暫定とし底本未確定。既存北宋の確定値・他レイヤーは変更しない。"),
+    ])
+    obj["outer_gate_research"] = OrderedDict([
+        ("sources", og_sources),
+        ("wudai", OrderedDict([
+            ("title", og_spec["wudai"]["title"]), ("note", og_spec["wudai"]["note"]),
+            ("gates", [g["name"] for g in og_spec["wudai"]["gates"]]),
+            ("not_attested", og_spec["wudai"]["not_attested"]),
+        ])),
+        ("song", OrderedDict([
+            ("title", og_spec["song"]["title"]), ("note", og_spec["song"]["note"]),
+            ("gates", ["定鼎門", "長夏門", "厚載門", "上東門", "羅門", "建春門", "關門", "安喜門", "徽安門"]),
+            ("former_gates", og_spec["song"]["former_gates"]),
+            ("variants", og_spec["song"]["variants"]),
+            ("existing_notes", og_spec["song"]["existing_notes"]),
+        ])),
+        ("counts", OrderedDict([
+            ("wudai_added", len(og_wd_added)), ("wudai_outer_total", sum(1 for f in wd_final if f.get("outer_gate"))),
+            ("song_added", len(og_sg_added)), ("song_outer_total", sum(1 for f in sg_final if f.get("outer_gate"))),
+        ])),
+        ("note", "五代・北宋の外城（羅郭城）門の追加調査。北宋既存8門を保持し、五代8門と北宋西面關門を追加。宋史9門と河南志・宋会要8門の異同、永通門から羅門への交代、安喜/安善の異同は要確認。位置は模式。"),
+    ])
     obj["reference_gold_yuan"] = gold_yuan
     return obj, errs
 
