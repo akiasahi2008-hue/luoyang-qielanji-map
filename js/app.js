@@ -85,6 +85,8 @@
     selected: null,
     defaultInfoHTML: '',
     drag: null,
+    pointers: {},
+    pinch: null,
     moved: false,
     suppressClick: false,
     searchIndex: null,
@@ -2800,9 +2802,69 @@
       }
     });
 
-    // drag pan
+    // drag pan + pinch zoom (Pointer Events)
+    function activePointerIds() {
+      return Object.keys(state.pointers).map(function (k) { return Number(k); });
+    }
+    function startPinch() {
+      var ids = activePointerIds();
+      if (ids.length < 2) return;
+      var a = state.pointers[ids[0]], b = state.pointers[ids[1]];
+      var rect = els.svg.getBoundingClientRect();
+      var v = state.view;
+      var dist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+      if (!dist || !rect.width || !rect.height) return;
+      var midX = (a.clientX + b.clientX) / 2, midY = (a.clientY + b.clientY) / 2;
+      var anchor = clientToSvg({ clientX: midX, clientY: midY });
+      state.pinch = {
+        pointerIds: [ids[0], ids[1]],
+        startDist: dist,
+        startMidX: midX, startMidY: midY,
+        startView: { x: v.x, y: v.y, w: v.w, h: v.h },
+        pxPerUnit: Math.min(rect.width / v.w, rect.height / v.h),
+        anchorX: anchor.x, anchorY: anchor.y,
+        rx: (anchor.x - v.x) / v.w,
+        ry: (anchor.y - v.y) / v.h
+      };
+      state.drag = null;
+      state.moved = true;
+      state.suppressClick = true;
+      els.svg.classList.remove('dragging');
+      // ピンチ中は2本指のポインタをキャプチャし、指がSVG外に出ても追従する
+      [ids[0], ids[1]].forEach(function (id) {
+        try { els.svg.setPointerCapture(id); } catch (e) {}
+      });
+    }
+    function updatePinch() {
+      var p = state.pinch;
+      if (!p) return;
+      var a = state.pointers[p.pointerIds[0]], b = state.pointers[p.pointerIds[1]];
+      if (!a || !b) return;
+      var dist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+      if (!dist) return;
+      var midX = (a.clientX + b.clientX) / 2, midY = (a.clientY + b.clientY) / 2;
+      var init = state.initialView;
+      var newW = clamp(p.startView.w * (p.startDist / dist), MIN_VIEW_W, init.w * MAX_VIEW_W_FACTOR);
+      var scale = newW / p.startView.w;
+      var newH = p.startView.h * scale;
+      // ピンチ中心の移動（2本指パン）も反映する
+      var anchorX = p.anchorX + (midX - p.startMidX) / p.pxPerUnit;
+      var anchorY = p.anchorY + (midY - p.startMidY) / p.pxPerUnit;
+      state.view = { x: anchorX - p.rx * newW, y: anchorY - p.ry * newH, w: newW, h: newH };
+      clampView();
+      applyView();
+    }
     els.svg.addEventListener('pointerdown', function (evt) {
-      if (evt.button !== undefined && evt.button !== 0) return;
+      if (evt.pointerType === 'mouse' && evt.button !== undefined && evt.button !== 0) return;
+      // マウス操作開始時は残留したタッチポインタ情報を破棄（SVG外で離した場合等の保険）
+      if (evt.pointerType === 'mouse') state.pointers = {};
+      state.pointers[evt.pointerId] = { clientX: evt.clientX, clientY: evt.clientY };
+      var ids = activePointerIds();
+      if (ids.length >= 2) {
+        startPinch();
+        return;
+      }
+      if (state.pinch) return;
       var rect = els.svg.getBoundingClientRect();
       var v = state.view;
       state.drag = {
@@ -2818,6 +2880,17 @@
       // マーカー等のクリックで情報カードが出なくなるため（Issue #5）。
     });
     els.svg.addEventListener('pointermove', function (evt) {
+      if (state.pointers[evt.pointerId]) {
+        state.pointers[evt.pointerId].clientX = evt.clientX;
+        state.pointers[evt.pointerId].clientY = evt.clientY;
+      }
+      if (state.pinch) {
+        if (state.pinch.pointerIds.indexOf(evt.pointerId) !== -1) {
+          evt.preventDefault();
+          updatePinch();
+        }
+        return;
+      }
       var d = state.drag;
       if (!d || evt.pointerId !== d.pointerId) return;
       var dx = evt.clientX - d.clientX, dy = evt.clientY - d.clientY;
@@ -2832,9 +2905,26 @@
       clampView();
       applyView();
     });
-    function endDrag(evt) {
+    function endPointer(evt) {
+      var pid = evt && evt.pointerId !== undefined ? evt.pointerId : null;
+      if (pid !== null) delete state.pointers[pid];
+      if (state.pinch) {
+        if (pid === null || state.pinch.pointerIds.indexOf(pid) !== -1) {
+          var ids = state.pinch.pointerIds.slice();
+          state.pinch = null;
+          ids.forEach(function (id) {
+            try { if (els.svg.hasPointerCapture && els.svg.hasPointerCapture(id)) els.svg.releasePointerCapture(id); } catch (e) {}
+          });
+          state.drag = null;
+          state.moved = false;
+          els.svg.classList.remove('dragging');
+          state.suppressClick = true;
+          setTimeout(function () { state.suppressClick = false; state.moved = false; }, 0);
+        }
+        return;
+      }
       var d = state.drag;
-      if (!d || (evt && evt.pointerId !== undefined && evt.pointerId !== d.pointerId)) return;
+      if (!d || (pid !== null && pid !== d.pointerId)) return;
       var wasMoved = d.moved;
       state.drag = null;
       els.svg.classList.remove('dragging');
@@ -2847,8 +2937,11 @@
         setTimeout(function () { state.suppressClick = false; state.moved = false; }, 0);
       }
     }
-    els.svg.addEventListener('pointerup', endDrag);
-    els.svg.addEventListener('pointercancel', endDrag);
+    els.svg.addEventListener('pointerup', endPointer);
+    els.svg.addEventListener('pointercancel', endPointer);
+    // 古いSafari等のGesture Eventsによるページピンチを地図上で抑止
+    els.svg.addEventListener('gesturestart', function (evt) { evt.preventDefault(); });
+    els.svg.addEventListener('gesturechange', function (evt) { evt.preventDefault(); });
 
     // wheel zoom
     els.svg.addEventListener('wheel', function (evt) {

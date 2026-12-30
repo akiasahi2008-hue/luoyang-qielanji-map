@@ -662,14 +662,17 @@ check(pd is not None, "Issue #5: app.js の pointerdown ハンドラが見つか
 if pd:
     check("setPointerCapture" not in pd.group(1), "Issue #5: pointerdown で即時に setPointerCapture している（click の target を奪う）")
     check("dragging" not in pd.group(1), "Issue #5: pointerdown で即時に dragging クラスを付けている")
-pm = re.search(r"els\.svg\.addEventListener\('pointermove',(.*?)function endDrag", js5, re.S)
+pm = re.search(r"els\.svg\.addEventListener\('pointermove',(.*?)function (?:endDrag|endPointer)", js5, re.S)
 check(pm is not None, "Issue #5: app.js の pointermove ハンドラが見つからない")
 if pm:
     body = pm.group(1)
     check("setPointerCapture" in body, "Issue #5: ドラッグ開始時に setPointerCapture していない")
     check(body.find("> 3") != -1 and body.find("> 3") < body.find("setPointerCapture"), "Issue #5: 移動量3px超の判定より前に setPointerCapture している")
     check("dragging" in body, "Issue #5: ドラッグ開始時に dragging クラスを付けていない")
-check(js5.count("setPointerCapture") == 1, f"Issue #5: setPointerCapture の呼び出しが1か所でない（{js5.count('setPointerCapture')}）")
+# ピンチズーム用のsetPointerCapture（startPinch内）とドラッグ開始用の2か所のみ。pointerdown即時キャプチャは禁止のまま。
+check(js5.count("setPointerCapture") == 2, f"Issue #5: setPointerCapture の呼び出しが2か所（ドラッグ開始＋ピンチ開始）でない（{js5.count('setPointerCapture')}）")
+pinch_def = re.search(r"function startPinch\(\)(.*?)function updatePinch", js5, re.S)
+check(pinch_def is not None and "setPointerCapture" in pinch_def.group(1), "ピンチ開始時に setPointerCapture していない")
 check("if (state.suppressClick)" in js5, "Issue #5: ドラッグ直後の click を抑止する suppressClick 判定が無い")
 check("setTimeout(function () { state.suppressClick = false; state.moved = false; }, 0);" in js5, "Issue #5: suppressClick の次タスク解除が無い")
 check("hasPointerCapture" in js5 and "releasePointerCapture" in js5, "Issue #5: ドラッグ終了時の releasePointerCapture が無い")
@@ -2141,6 +2144,26 @@ for name in ["issue12_song_reenrich.png", "issue12_garden_card.png", "issue12_wu
         b = sp12.read_bytes()
         check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/{name} がPNGでないか小さすぎる: {len(b)} bytes")
 
+# ---------- 22. 地図のピンチズーム対応（Pointer Events） ----------
+after_pinch = checks
+for tok in ["state.pointers", "activePointerIds", "startPinch", "updatePinch", "pointercancel",
+            "Math.hypot", "gesturestart", "gesturechange", "MAX_VIEW_W_FACTOR"]:
+    check(tok in js, f"ピンチズーム実装のトークンが app.js に無い: {tok}")
+check(re.search(r"\bMAX_VIEW_FACTOR\b", js) is None, "app.js に未定義の MAX_VIEW_FACTOR 参照が残っている")
+check("touch-action: none" in css, "css の #map に touch-action: none が無い")
+# pointerdown ハンドラ内ではキャプチャしない（Issue #5）／ピンチは2本指検出で開始
+pd22 = re.search(r"els\.svg\.addEventListener\('pointerdown',(.*?)els\.svg\.addEventListener\('pointermove'", js, re.S)
+check(pd22 is not None and "startPinch()" in pd22.group(1) and "setPointerCapture" not in pd22.group(1),
+      "pointerdown のピンチ開始/即時キャプチャ条件が不正")
+# ピンチは startView に対する距離比で拡縮し、clampView/applyView を通す
+up22 = re.search(r"function updatePinch\(\)(.*?)els\.svg\.addEventListener\('pointerdown'", js, re.S)
+check(up22 is not None and "p.startDist / dist" in up22.group(1) and "clampView();" in up22.group(1)
+      and "applyView();" in up22.group(1), "updatePinch の拡縮計算/クランプ/再描画が不正")
+check("evt.pointerType === 'mouse'" in js, "マウス右クリック等を除外する pointerType 判定が無い")
+# 既存のホイール・ボタン拡縮は維持
+check("zoomAt(evt.clientX, evt.clientY" in js and "zoomAt(r.left + r.width / 2, r.top + r.height / 2, 0.75)" in js,
+      "既存のホイール/ボタン拡縮が維持されていない")
+
 # ---------- 出力 ----------
 p1_checks = after_p1 - p0_checks
 p2_checks = after_p2 - after_p1
@@ -2156,8 +2179,9 @@ p12_checks = checks - after_issue8
 p13_checks = checks - after_issue9
 p14_checks = checks - after_issue10
 p15_checks = checks - after_issue11
-p16_checks = checks - after_issue12
-print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression + Issue #6 Tang layer + city gates + collapsible legend + Tang east gates + Issue #7 facilities + Issue #8 Henan-Zhi + Issue #9 Era layers + Issue #10 Han-Wei-Jin layers + Issue #11 Jin yiwen + Outer gates + Issue #12 Song re-enrichment)")
+p16_checks = after_pinch - after_issue12
+p17_checks = checks - after_pinch
+print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression + Issue #6 Tang layer + city gates + collapsible legend + Tang east gates + Issue #7 facilities + Issue #8 Henan-Zhi + Issue #9 Era layers + Issue #10 Han-Wei-Jin layers + Issue #11 Jin yiwen + Outer gates + Issue #12 Song re-enrichment + pinch zoom)")
 print(f"  Phase 0: checks {p0_checks} / errors {p0_errors}")
 print(f"  Phase 1: checks {p1_checks}")
 print(f"  fang: total {fj['summary']['total']} (里{fj['summary']['ri']}/坊{fj['summary']['fang']}) placed {fj['summary']['placed']} unplaced {fj['summary']['unplaced']} conf {fj['summary']['by_confidence']}")
@@ -2188,7 +2212,8 @@ print(f"  Issue #10 Han-Wei-Jin layers: checks {p13_checks} / 後漢 {eh['eras']
 print(f"  Issue #11 Jin yiwen: checks {p14_checks} / 引書 {yws11['citations_total']}・既存出典 {yws11['existing_cited_total']}・新規 {yws11['new_items_total']}（里{yws11['li_total']}・坊{yws11['fang_total']}・未配置{yws11['unplaced_new_total']}）・接続 {yws11['connections_total']}・異同 {yws11['variants_total']}")
 print(f"  Outer gates: checks {p15_checks} / 五代 {len(og_wd)}門（施設{ej['eras']['wudai']['summary']['facilities_total']}）・北宋 {len(og_sg)}門（施設{ej['eras']['song']['summary']['facilities_total']}） / 宋史9門・河南志/宋会要8門の異同、永通→羅門、關門追加")
 print(f"  Issue #12 Song re-enrich: checks {p16_checks} / 坊注再抽出 {len(hz_new12)}・洛陽名園記 {len(gardens12)}（配置{len(placed12)}・未配置{len(unplaced12)}）・五代候補 {len(cands12)} / 北宋 {ej['eras']['song']['summary']['facilities_total']}（配置{ej['eras']['song']['summary']['placed']}・未配置{ej['eras']['song']['summary']['unplaced']}）")
-print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks} + Gates {p7_checks} + Legend {p8_checks} + TangEastGates {p9_checks} + Issue7 {p10_checks} + Issue8/9/10/11/OG/12 {p11_checks}+{p12_checks}+{p13_checks}+{p14_checks}+{p15_checks}+{p16_checks}) / errors: {len(errors)}")
+print(f"  Pinch zoom: checks {p17_checks} / Pointer Events 2本指ピンチ拡縮・touch-action none・既存ホイール/ボタン維持")
+print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks} + Gates {p7_checks} + Legend {p8_checks} + TangEastGates {p9_checks} + Issue7 {p10_checks} + Issue8/9/10/11/OG/12/13 {p11_checks}+{p12_checks}+{p13_checks}+{p14_checks}+{p15_checks}+{p16_checks}+{p17_checks}) / errors: {len(errors)}")
 if errors:
     for e in errors:
         print("  ERROR:", e)
