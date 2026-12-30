@@ -100,7 +100,7 @@
           <article class="about-card">
             <span class="about-kicker">対象範囲</span>
             <h3>北魏洛陽（『洛陽伽藍記』547年）</h3>
-            <p>外郭・内城・宮城・華林園・西遊園・金墉城・洛陽大市・洛陽小市・四通市・四夷館など<strong>区域13</strong>、里坊<strong>45</strong>（里43・坊2／配置43・未配置2）、施設<strong>180</strong>（寺83・宮殿9・台閣11・官署23・礼制5・邸宅11・門20・池園10・橋4・水利1・その他3）、主要街路<strong>15</strong>、水系<strong>5</strong>、人物逸話<strong>24</strong>を収録しています。将来『唐兩京城坊考』の唐洛陽レイヤーを重ねられる設計です。</p>
+            <p>外郭・内城・宮城・華林園・西遊園・金墉城・洛陽大市・洛陽小市・四通市・四夷館など<strong>区域13</strong>、里坊<strong>45</strong>（里43・坊2／配置43・未配置2）、施設<strong>180</strong>（寺83・宮殿9・台閣11・官署23・礼制5・邸宅11・門20・池園10・橋4・水利1・その他3）、主要街路<strong>15</strong>、水系<strong>5</strong>、人物逸話<strong>24</strong>を収録しています。さらに清・徐松『唐兩京城坊考』巻五による<strong>唐洛陽レイヤー</strong>（坊108条目・市3、独自座標系・要確認）を凡例のトグルで切り替えて表示できます（北魏グリッドへ直接重ねません）。</p>
           </article>
           <article class="about-card">
             <span class="about-kicker">座標系</span>
@@ -132,6 +132,7 @@
         <article class="value-card"><strong>5</strong><h3>水系</h3><p>洛水・穀水・陽渠・張方溝・翟泉（蒼龍海）。確度は 中2・低3。原典に数値座標・川幅の記載がないため、全線が推定経路の破線です。</p></article>
         <article class="value-card"><strong>22</strong><h3>原文寸法との比較表</h3><p>一致7・ほぼ一致1・研究値採用9・推定1・差あり1・参考3。京師20里×15里、大市周回8里、壽丘里2里×15里、原文220里と方眼320セル（+100、差あり）などを記録。</p></article>
         <article class="value-card"><strong>21</strong><h3>校注候補</h3><p>矛盾2・異伝4・同名異寺2・異表記1ほか。景寧寺条「後舍宅為建中寺」と巻1建中寺の矛盾、廣平王懷の舍宅が平等寺と大覺寺の二寺、延酤/退酤、崇虛寺の巻次と所在地など。原文は書き換えません。</p></article>
+        <article class="value-card"><strong>108</strong><h3>唐洛陽レイヤー（坊108条目・市3）</h3><p>清・徐松『唐兩京城坊考』巻五の考証。材料108条目（配置107・参考1）・市3（南市・西市・北市）を独自座標系（原点＝定鼎門街×洛水）の模式グリッドで表示。本文113坊＋3市との差5件は要確認。確度はすべて低。北魏レイヤーとは別座標系で、カードに原文句・和訳行アンカー・source_layerを表示します。</p></article>
       </div>
       <div class="callout">
         <span class="callout-mark">※</span>
@@ -150,7 +151,7 @@
           <article class="step-card"><span class="step-num">1</span><h3>動かす・拡大する</h3><p>地図をドラッグすると移動、ホイールで拡大・縮小します。左上の ＋／－／⤢ でも操作できます。全体表示では確度「高＋中」の86施設を表示し、拡大すると全163施設（高・中・低）を表示します。</p><span class="step-hint">拡大すると施設名ラベルと街路名が表示されます。</span></article>
           <article class="step-card"><span class="step-num">2</span><h3>クリックして読む</h3><p>施設マーカー・里坊・区域・街路・水系をクリックすると、右の情報カードに原文句（巻・行・row）・和訳リンク・確度・配置根拠・注記・人物逸話が表示されます。和訳リンクは <code>../和訳/{巻}.html#row-N</code> で該当行を開きます。</p><span class="step-hint">区域・里坊カードには、その中の施設一覧も表示されます。</span></article>
           <article class="step-card"><span class="step-num">3</span><h3>検索する</h3><p>上部の検索欄に施設名・人物名・里坊名・街路名・水系名を入力します。新字体・異体字を吸収するので、「竜華寺」で「龍華寺」、「德」で「徳」系字、「仏」で「佛」系字がヒットします。↑↓・Enter・Esc でも操作できます。</p><span class="step-hint">例: 永寧寺／徐月華／銅駝街／洛水／竜華寺／馮王寺（郭外）／般若寺（未配置）</span></article>
-          <article class="step-card"><span class="step-num">4</span><h3>レイヤーを切り替える</h3><p>右下の凡例で「1里方眼」「区域」「街路」「水系」「施設」の表示を切り替えられます。水系は推定経路の破線、街路は採用幅の帯で描画しています。</p><span class="step-hint">情報カードは右上、凡例は右下、スケールバーは左下にあります。</span></article>
+          <article class="step-card"><span class="step-num">4</span><h3>時代とレイヤーを切り替える</h3><p>右下の凡例で北魏の「1里方眼」「区域」「街路」「水系」「施設」を切り替えられます。「唐洛陽レイヤー（『唐兩京城坊考』巻五・清・徐松の考証）」にチェックすると、独自座標系の唐洛陽（坊108条目・市3・確度 低・要確認）に排他切替します。水系は推定経路の破線、街路は採用幅の帯で描画しています。</p><span class="step-hint">唐表示では坊・市・区域・線状のクリックで原文句・和訳行アンカー・source_layerを表示します。情報カードは右上、凡例は右下、スケールバーは左下です。</span></article>
         </div>
         <div class="try-box">
           <h3>まず試してみるなら</h3>
@@ -240,7 +241,7 @@
       <h3>正本（読み取り専用）</h3>
       <p>原文・和訳・解説の正本は、この地図フォルダの親フォルダにある <code>../原文/</code>・<code>../和訳/</code>・<code>../解説/</code> です。本サイトはこれらを読み取り専用で参照し、原文の文字・名前・数値は書き換えていません。和訳ページは <a href="../和訳/index.html">和訳目次（../和訳/index.html）</a> から開けます。ポータルは <a href="../../史書.html">史書ポータル（../../史書.html）</a> です。</p>
       <h3>地図データと検証</h3>
-      <p>地図データ（<code>data/areas.json</code>・<code>data/fang.json</code>・<code>data/places.json</code>・<code>data/episodes.json</code>・<code>data/streets.json</code>・<code>data/water.json</code> 等）は本プロジェクトの編集元スペックから生成し、<code>scripts/validate.py</code> が原文句の照合・件数・表示件数・旧数値の不在・公開範囲を検査します。原文句は親フォルダの原文に部分文字列として実在することを確認済みです。</p>
+      <p>地図データ（<code>data/areas.json</code>・<code>data/fang.json</code>・<code>data/places.json</code>・<code>data/episodes.json</code>・<code>data/streets.json</code>・<code>data/water.json</code>・<code>data/tang.json</code> 等）は本プロジェクトの編集元スペックから生成し、<code>scripts/validate.py</code> が原文句の照合・件数・表示件数・旧数値の不在・公開範囲を検査します。北魏の原文句は親フォルダ <code>../原文/</code> に、唐洛陽レイヤーの原文句・行対応・和訳アンカーは <code>../../唐兩京城坊考/</code>（読み取り専用）に照合済みです。唐洛陽レイヤーは清・徐松『唐兩京城坊考』巻五の考証で、原本・和訳は <a href="../../唐兩京城坊考/index.html">唐兩京城坊考（../../唐兩京城坊考/index.html）</a> を参照してください。</p>
       <h3>外部研究（配置・寸法の参考）</h3>
       <p>区域の寸法・配置には、Web公開されている復原研究・発掘報告の要旨を参考にしました（詳細は <code>data/areas.json</code> の <code>sources</code> S1〜S9）。主なものは次のとおりです。</p>
       <ul class="reading-list">
@@ -254,6 +255,7 @@
         <li><strong>模式図です。</strong>位置・線形・幅は推定であり、考古学的な確定位置ではありません。推定配置を確定のように表示しません。</li>
         <li><strong>原文に無い用語</strong>（外郭・内城・宮城・皇城・東西市・銅駝街・伊水）は注記して使用しています。皇城・東西市は北魏洛陽に該当しません。</li>
         <li><strong>原文の異同・矛盾</strong>は書き換えず校注候補として保持しています（景寧寺条の建中寺、廣平王懷の舍宅2寺、延酤/退酤、崇虛寺の巻次と所在地など21件）。</li>
+        <li><strong>唐洛陽レイヤーは模式・要確認です。</strong>清・徐松『唐兩京城坊考』巻五の考証に基づきますが、位置・範囲・街路・川幅は独自座標系（原点＝定鼎門街×洛水）の模式であり、確度はすべて低です。北魏レイヤーとは時代・城域・坊制が異なるため直接重ねず、北魏参考対応（歸德坊↔歸德里）も別表示・要確認としています。本文113坊＋3市と材料108坊の差5件も要確認として記録しています。</li>
         <li><strong>和訳</strong>はAIによる自動翻訳を含みます。正確な内容は原文をご参照ください。</li>
         <li>本サイトの地図・スクリプトは <a href="LICENSE">LICENSE</a>（MITライセンス・出典表記）に従います。データは非公開（<code>data/</code>・<code>scripts/</code>）で、公開対象は <code>index.html</code>・<code>guide.html</code>・<code>LICENSE</code>・<code>css/</code>・<code>js/</code>・<code>assets/</code> です。</li>
       </ul>

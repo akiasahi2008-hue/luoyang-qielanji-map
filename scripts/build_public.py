@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "data"
 DST = ROOT / "js" / "public_data"
-FILES = ["areas.json", "fang.json", "places.json", "episodes.json", "streets.json", "water.json"]
+FILES = ["areas.json", "fang.json", "places.json", "episodes.json", "streets.json", "water.json", "tang.json"]
 
 
 def main() -> int:

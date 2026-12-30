@@ -34,19 +34,30 @@
   };
 
   var state = {
+    layer: 'beiwei',
     areas: null,
     fang: null,
     places: null,
     episodes: null,
     streets: null,
     water: null,
+    tang: null,
+    tangLabels: [],
+    tangFangById: {},
+    tangMarketById: {},
+    tangAreaById: {},
+    tangLinearById: {},
+    tangCrosswalkByTang: {},
+    tangSearchIndex: null,
     linearLabels: { streets: [], water: [] },
     sources: [],
     episodesByFacility: {},
     markers: {},
     view: null,
     initialView: null,
+    weiInitialView: null,
     extent: null,
+    weiExtent: null,
     selected: null,
     defaultInfoHTML: '',
     drag: null,
@@ -107,7 +118,8 @@
     var v = state.view;
     els.svg.setAttribute('viewBox', v.x + ' ' + v.y + ' ' + v.w + ' ' + v.h);
     updateScale();
-    updateMarkerScaleAndVisibility();
+    if (state.layer === 'tang') updateTangLabels();
+    else updateMarkerScaleAndVisibility();
   }
 
   function clampView() {
@@ -382,6 +394,179 @@
     els.gPlaceLabels = gPlaceLabels;
   }
 
+  // ---------- 唐洛陽レイヤー（Issue #6・独自座標系） ----------
+  function renderTang() {
+    var t = state.tang;
+    var svg = els.svg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    state.tangLabels = [];
+
+    var gBase = svgEl('g', { id: 'tang-layer-base' }, svg);
+    var gAreas = svgEl('g', { id: 'tang-layer-areas' }, svg);
+    var gWater = svgEl('g', { id: 'tang-layer-water', class: 'layer-water' }, svg);
+    var gWards = svgEl('g', { id: 'tang-layer-wards' }, svg);
+    var gMarkets = svgEl('g', { id: 'tang-layer-markets' }, svg);
+    var gStreets = svgEl('g', { id: 'tang-layer-streets', class: 'layer-streets' }, svg);
+    var gAreaLabels = svgEl('g', { id: 'tang-layer-area-labels' }, svg);
+    var gWardLabels = svgEl('g', { id: 'tang-layer-ward-labels' }, svg);
+    var gMarketLabels = svgEl('g', { id: 'tang-layer-market-labels' }, svg);
+    var gLinearLabels = svgEl('g', { id: 'tang-layer-linear-labels' }, svg);
+    var gGates = svgEl('g', { id: 'tang-layer-gates', class: 'layer-gates' }, svg);
+    var gOrigin = svgEl('g', { id: 'tang-layer-origin' }, svg);
+    var gBanner = svgEl('g', { id: 'tang-layer-banner' }, svg);
+
+    svgEl('rect', { x: t.outer.x, y: t.outer.y, width: t.outer.w, height: t.outer.h, class: 'tang-outer-base' }, gBase);
+    svgEl('rect', { x: t.outer.x, y: t.outer.y, width: t.outer.w, height: t.outer.h, class: 'tang-outer-wall' }, gBase);
+
+    var areaStyle = {
+      'tang-area-outer': 'tang-area-outer',
+      'tang-area-palace': 'tang-area-palace',
+      'tang-area-imperial': 'tang-area-imperial',
+      'tang-area-dongcheng': 'tang-area-dongcheng'
+    };
+    t.areas.forEach(function (a) {
+      var r = svgEl('rect', {
+        x: a.rect.x, y: a.rect.y, width: a.rect.w, height: a.rect.h,
+        class: 'area tang-area ' + (areaStyle[a.id] || 'tang-area-outer') + ' conf-' + confClass(a.confidence),
+        'data-type': 'tang-area', 'data-id': a.id,
+        tabindex: '0', role: 'button',
+        'aria-label': a.name + '（唐洛陽・' + a.kind + '・確度' + a.confidence + '・模式）'
+      }, gAreas);
+      svgEl('title', null, r).textContent = a.name + '（唐洛陽・' + a.kind + '・確度' + a.confidence + '・模式）';
+    });
+
+    // 洛水・定鼎門街（独自座標系の基準線）
+    t.linears.forEach(function (w) {
+      var g = w.geometry;
+      var isWater = w.type === 'water';
+      var grp = svgEl('g', {
+        class: (isWater ? 'water' : 'street') + ' tang-linear tang-' + w.type + ' conf-' + confClass(w.confidence),
+        'data-type': 'tang-linear', 'data-id': w.id, tabindex: '0', role: 'button',
+        'aria-label': w.name + '（唐洛陽・' + w.kind + '・確度' + w.confidence + '・模式）'
+      }, isWater ? gWater : gStreets);
+      var hitW = Math.max((w.width_m || 30) + 110, 150);
+      if (isWater) {
+        svgEl('line', { x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, 'stroke-width': hitW, class: 'water-hit' }, grp);
+        svgEl('line', { x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, 'stroke-width': w.width_m || 30, class: 'water-line' }, grp);
+      } else {
+        svgEl('line', { x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, 'stroke-width': hitW, class: 'street-hit' }, grp);
+        svgEl('line', { x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, 'stroke-width': w.width_m || 30, class: 'street-band' }, grp);
+      }
+      svgEl('title', null, grp).textContent = w.name + '（唐洛陽・' + w.kind + '・確度' + w.confidence + '・模式）';
+      var lb = w.map_label;
+      if (lb) {
+        var attrs = {
+          x: lb.x, y: lb.y, 'font-size': lb.size,
+          class: (isWater ? 'water-label' : 'street-label') + ' tang-linear-label',
+          'data-label-id': w.id
+        };
+        if (lb.rotate) attrs.transform = 'rotate(' + lb.rotate + ' ' + lb.x + ' ' + lb.y + ')';
+        var tel = svgEl('text', attrs, gLinearLabels);
+        tel.textContent = lb.text;
+        state.tangLabels.push({ el: tel, kind: 'linear', base: lb.size });
+      }
+    });
+
+    // 坊（材料108条目のうち配置107。本固本坊は参考のためセルなし）
+    t.fangs.forEach(function (f) {
+      if (!f.rect) return;
+      var r = svgEl('rect', {
+        x: f.rect.x, y: f.rect.y, width: f.rect.w, height: f.rect.h,
+        class: 'fang tang-fang conf-' + confClass(f.confidence),
+        'data-type': 'tang-fang', 'data-id': f.id,
+        tabindex: '0', role: 'button',
+        'aria-label': f.name + '（唐洛陽の坊・確度' + f.confidence + '・模式・要確認）'
+      }, gWards);
+      svgEl('title', null, r).textContent = f.name + '（唐洛陽の坊・確度' + f.confidence + '・模式・要確認）';
+    });
+
+    // 市（南市・西市・北市）
+    t.markets.forEach(function (m) {
+      if (!m.rect) return;
+      var r = svgEl('rect', {
+        x: m.rect.x, y: m.rect.y, width: m.rect.w, height: m.rect.h,
+        class: 'area area-market tang-market conf-' + confClass(m.confidence),
+        'data-type': 'tang-market', 'data-id': m.id,
+        tabindex: '0', role: 'button',
+        'aria-label': m.name + '（唐洛陽の市・確度' + m.confidence + '・模式・要確認）'
+      }, gMarkets);
+      svgEl('title', null, r).textContent = m.name + '（唐洛陽の市・確度' + m.confidence + '・模式・要確認）';
+    });
+
+    // 区域ラベル
+    t.areas.forEach(function (a) {
+      var lb = a.map_label;
+      if (!lb) return;
+      var attrs = { x: lb.x, y: lb.y, 'font-size': lb.size, class: 'area-label tang-area-label', 'data-label-id': a.id };
+      if (lb.rotate) attrs.transform = 'rotate(' + lb.rotate + ' ' + lb.x + ' ' + lb.y + ')';
+      var tel = svgEl('text', attrs, gAreaLabels);
+      tel.textContent = lb.text;
+    });
+
+    // 坊ラベル（表示幅に応じてサイズ調整）
+    t.fangs.forEach(function (f) {
+      if (!f.rect) return;
+      var tel = svgEl('text', {
+        x: f.center[0], y: f.center[1], 'font-size': 100,
+        class: 'fang-label tang-fang-label conf-' + confClass(f.confidence),
+        'data-label-id': f.id
+      }, gWardLabels);
+      tel.textContent = f.name;
+      state.tangLabels.push({ el: tel, kind: 'fang', base: 100 });
+    });
+
+    // 市ラベル
+    t.markets.forEach(function (m) {
+      if (!m.rect) return;
+      var tel = svgEl('text', {
+        x: m.center[0], y: m.center[1], 'font-size': 105,
+        class: 'tang-market-label conf-' + confClass(m.confidence),
+        'data-label-id': m.id
+      }, gMarketLabels);
+      tel.textContent = m.name;
+      state.tangLabels.push({ el: tel, kind: 'market', base: 105 });
+    });
+
+    // 城門
+    t.gates.forEach(function (gate) {
+      svgEl('rect', { x: gate.x - 60, y: gate.y - 24, width: 120, height: 48, class: 'tang-gate-mark' }, gGates);
+      var labelY = gate.y > 0 ? gate.y + 185 : gate.y - 90;
+      svgEl('text', { x: gate.x, y: labelY, class: 'tang-gate-label' }, gGates).textContent = gate.name;
+    });
+
+    // 原点：定鼎門街×洛水
+    var s = 72;
+    svgEl('line', { x1: -s, y1: 0, x2: s, y2: 0, class: 'origin-mark' }, gOrigin);
+    svgEl('line', { x1: 0, y1: -s, x2: 0, y2: s, class: 'origin-mark' }, gOrigin);
+    svgEl('text', { x: 85, y: -115, class: 'origin-label tang-origin-label' }, gOrigin).textContent = '原点: 定鼎門街×洛水（模式）';
+
+    // レイヤー注記（模式図・要確認）
+    svgEl('text', { x: -2300, y: -3830, class: 'tang-banner-title' }, gBanner).textContent = '唐洛陽レイヤー（『唐兩京城坊考』巻五・清・徐松の考証）';
+    svgEl('text', { x: -2300, y: -3625, class: 'tang-banner-sub' }, gBanner).textContent = '独自座標系（原点＝定鼎門街×洛水）・模式図・確度 低／推定配置・同定は要確認';
+
+    els.gAreas = gAreas;
+    els.gAreaLabels = gAreaLabels;
+  }
+
+  function updateTangLabels() {
+    if (!state.tang) return;
+    var v = state.view;
+    var rect = els.svg.getBoundingClientRect();
+    var ppu = (rect.width && rect.height) ? Math.min(rect.width / v.w, rect.height / v.h) : 0.1;
+    var fangFont = clamp(9.5 / Math.max(ppu, 1e-6), 55, 170);
+    state.tangLabels.forEach(function (it) {
+      if (it.kind === 'fang' || it.kind === 'market') {
+        var f = it.kind === 'market' ? fangFont * 1.04 : fangFont;
+        it.el.setAttribute('font-size', f.toFixed(1));
+      }
+    });
+    if (els.zoomLegend) {
+      var s = state.tang.summary;
+      els.zoomLegend.textContent = '唐洛陽: 坊' + s.fang_placed + 'セル（参考' + s.fang_alias_unplaced + '）＋市' + s.markets_total +
+        '・区域' + s.areas_total + '・線状' + s.linears_total + '／確度 低（すべて模式・要確認）';
+    }
+  }
+
   function renderStreets(gLayer, gLabels) {
     state.linearLabels.streets = [];
     state.streets.streets.forEach(function (s) {
@@ -466,6 +651,10 @@
     else if (type === 'facility') showFacility(id);
     else if (type === 'street') showStreet(id);
     else if (type === 'water') showWater(id);
+    else if (type === 'tang-fang') showTangFang(id);
+    else if (type === 'tang-market') showTangMarket(id);
+    else if (type === 'tang-area') showTangArea(id);
+    else if (type === 'tang-linear') showTangLinear(id);
     els.info.scrollTop = 0;
   }
 
@@ -668,6 +857,189 @@
     els.info.innerHTML = html;
   }
 
+  // ---------- 唐洛陽レイヤー：情報カード ----------
+  function tangLayerBadge(layer) {
+    var cls = 'tang-layer-badge';
+    if (layer === '徐松原文') cls += ' orig-xusong';
+    else if (layer === '張穆校補') cls += ' orig-zhangmu';
+    else if (layer === '程鴻詔校補記') cls += ' orig-cheng';
+    return '<span class="' + cls + '">' + esc(layer || '—') + '</span>';
+  }
+
+  function tangRefHTML(r) {
+    return '<div class="source-ref tang-source-ref">' +
+      '<span class="src-meta">原文行の層: ' + tangLayerBadge(r.source_layer) + ' ／ ' +
+      '<a href="' + esc(r.link) + '" target="_blank" rel="noopener">唐兩京城坊考 巻五 ' + esc(r.ref) + '（和訳行アンカー）</a></span>' +
+      '<span class="source-text">「' + esc(r.source_text) + '」</span></div>';
+  }
+
+  function tangRefsHTML(refs) {
+    var html = '';
+    (refs || []).forEach(function (r) { html += tangRefHTML(r); });
+    return html;
+  }
+
+  function tangSourceLayerHTML(item) {
+    var origLayers = [];
+    (item.source_refs || []).forEach(function (r) {
+      if (r.source_layer && origLayers.indexOf(r.source_layer) === -1) origLayers.push(r.source_layer);
+    });
+    if (!origLayers.length && item.original_layer) origLayers.push(item.original_layer);
+    var html = '<span class="tang-layer-badge">' + esc(item.source_layer) + '</span>';
+    html += '<br><span class="muted">原文行の出典層:</span> ';
+    html += origLayers.map(tangLayerBadge).join(' ') || '—';
+    return html;
+  }
+
+  function tangCrosswalkHTML(name) {
+    var xw = state.tangCrosswalkByTang[name];
+    if (!xw) {
+      return '<div class="tang-crosswalk"><h3>北魏参考対応（別表示）</h3>' +
+        '<p class="muted">この唐洛陽の坊に対応する北魏里坊は参考対応データに登録されていません。唐洛陽と北魏洛陽は時代・城域・坊制が異なるため、直接対応させません。</p></div>';
+    }
+    return '<div class="tang-crosswalk"><h3>北魏参考対応（別表示・要確認）</h3>' +
+      '<p>唐洛陽「' + esc(xw.tang_name) + '」 ↔ 北魏「' + esc(xw.beiwei_name) + '」（' + esc(xw.beiwei_id) + '）／' + esc(xw.relation) + '・確度 ' + esc(xw.confidence) + '</p>' +
+      '<p class="muted">' + esc(xw.note) + ' 唐洛陽レイヤーとは別座標系・別データであり、位置や範囲の同一性を示すものではありません。</p>' +
+      '<button type="button" class="tang-crosswalk-btn" data-open-wei-fang="' + esc(xw.beiwei_id) + '">北魏レイヤーへ切替えて「' + esc(xw.beiwei_name) + '」を表示</button></div>';
+  }
+
+  function tangCommonHead(item, categoryLabel) {
+    var html = '';
+    html += '<h2 class="info-title">' + esc(item.name) + '</h2>';
+    html += '<p class="info-subtitle">唐洛陽 ' + esc(categoryLabel) + ' ／ 唐兩京城坊考 巻五（清・徐松の考証） ／ ' + esc(item.id) + '</p>';
+    html += '<div class="info-badges">' +
+      badge('確度: ' + item.confidence, 'conf-' + confClass(item.confidence)) +
+      badge('清・徐松の考証', 'tang-layer') +
+      badge('独自座標系・模式', 'term-absent') +
+      badge('要確認', 'tang-uncertain') +
+      badge(item.rect ? '配置（模式）' : '参考（未配置）', item.rect ? 'term-original' : 'status-unplaced') +
+      '</div>';
+    return html;
+  }
+
+  function showTangFang(id) {
+    var f = state.tangFangById[id];
+    if (!f) return;
+    var html = tangCommonHead(f, '坊');
+    html += '<dl>';
+    html += '<dt>状態</dt><dd>' + (f.rect
+      ? '配置（独自座標系の模式セル。位置は推定）'
+      : '参考（西市の旧名と見られ、独立した坊かは要確認。地図セルなし）') + '</dd>';
+    html += '<dt>所在地（模式）</dt><dd>' + esc(f.position_text || f.column_name) +
+      '<br><span class="muted">原点＝定鼎門街×洛水。北魏レイヤーとは別座標系（直接重ねません）。</span></dd>';
+    if (f.rect) {
+      html += '<dt>模式矩形（m）</dt><dd>' + fmtNum(f.rect.w) + ' × ' + fmtNum(f.rect.h) +
+        '<br><span class="muted">x ' + fmtNum(f.rect.x) + '〜' + fmtNum(f.rect.x + f.rect.w) + ' ／ y ' + fmtNum(f.rect.y) + '〜' + fmtNum(f.rect.y + f.rect.h) + '</span></dd>';
+    }
+    if (f.name_note) html += '<dt>坊名の要確認</dt><dd>' + esc(f.name_note) + '</dd>';
+    html += '<dt>出典層</dt><dd>' + tangSourceLayerHTML(f) + '</dd>';
+    html += '<dt>原文（清・徐松の考証）</dt><dd>' + tangRefsHTML(f.source_refs) + '</dd>';
+    if (f.description && f.description !== f.source_text) {
+      html += '<dt>材料の記述</dt><dd class="source-text">' + esc(f.description) + '</dd>';
+    }
+    html += '<dt>配置根拠</dt><dd>' + esc(f.basis) + ' <strong>要確認</strong></dd>';
+    var fNote = f.note || '';
+    if (fNote.indexOf('要確認') === -1) fNote += ' 推定配置・同定は要確認。';
+    html += '<dt>注記</dt><dd>' + esc(fNote) + '</dd>';
+    html += '</dl>';
+    html += tangCrosswalkHTML(f.name);
+    els.info.innerHTML = html;
+  }
+
+  function showTangMarket(id) {
+    var m = state.tangMarketById[id];
+    if (!m) return;
+    var html = tangCommonHead(m, '市');
+    html += '<dl>';
+    html += '<dt>状態</dt><dd>配置（独自座標系の模式セル。位置・範囲は推定）</dd>';
+    html += '<dt>所在地（模式）</dt><dd>' + esc(m.position_text) +
+      '<br><span class="muted">原点＝定鼎門街×洛水。北魏レイヤーとは別座標系。</span></dd>';
+    html += '<dt>模式矩形（m）</dt><dd>' + fmtNum(m.rect.w) + ' × ' + fmtNum(m.rect.h) +
+      '<br><span class="muted">x ' + fmtNum(m.rect.x) + '〜' + fmtNum(m.rect.x + m.rect.w) + ' ／ y ' + fmtNum(m.rect.y) + '〜' + fmtNum(m.rect.y + m.rect.h) + '</span></dd>';
+    html += '<dt>出典層</dt><dd>' + tangSourceLayerHTML(m) + '</dd>';
+    html += '<dt>原文（清・徐松の考証）</dt><dd>' + tangRefsHTML(m.source_refs) + '</dd>';
+    html += '<dt>根拠・注記</dt><dd>' + esc(m.basis || '—') + ' <strong>要確認</strong></dd>';
+    html += '</dl>';
+    html += tangCrosswalkHTML(m.name);
+    els.info.innerHTML = html;
+  }
+
+  function showTangArea(id) {
+    var a = state.tangAreaById[id];
+    if (!a) return;
+    var html = tangCommonHead(a, '区域（' + a.kind + '）');
+    html += '<dl>';
+    html += '<dt>状態</dt><dd>' + esc(a.term_status || '—') + '</dd>';
+    html += '<dt>模式範囲（m）</dt><dd>' + fmtNum(a.rect.w) + ' × ' + fmtNum(a.rect.h) +
+      '<br><span class="muted">x ' + fmtNum(a.rect.x) + '〜' + fmtNum(a.rect.x + a.rect.w) + ' ／ y ' + fmtNum(a.rect.y) + '〜' + fmtNum(a.rect.y + a.rect.h) + '</span></dd>';
+    html += '<dt>出典層</dt><dd>' + tangSourceLayerHTML(a) + '</dd>';
+    html += '<dt>原文（清・徐松の考証）</dt><dd>' + tangRefsHTML(a.source_refs) + '</dd>';
+    html += '<dt>根拠</dt><dd>' + esc(a.basis) + ' <strong>要確認</strong></dd>';
+    html += '<dt>注記</dt><dd>' + esc(a.note) + '</dd>';
+    html += '</dl>';
+    els.info.innerHTML = html;
+  }
+
+  function showTangLinear(id) {
+    var w = state.tangLinearById[id];
+    if (!w) return;
+    var html = tangCommonHead(w, (w.type === 'water' ? '水系' : '街路') + '（' + w.kind + '）');
+    html += '<dl>';
+    html += '<dt>幅（模式）</dt><dd>' + esc(w.width_m) + 'm<br><span class="muted">模式採用値（実測ではありません）</span></dd>';
+    if (w.geometry) {
+      html += '<dt>模式線</dt><dd>(' + fmtNum(w.geometry.x1) + ', ' + fmtNum(w.geometry.y1) + ') → (' + fmtNum(w.geometry.x2) + ', ' + fmtNum(w.geometry.y2) + ')</dd>';
+    }
+    html += '<dt>出典層</dt><dd>' + tangSourceLayerHTML(w) + '</dd>';
+    html += '<dt>原文（清・徐松の考証）</dt><dd>' + tangRefsHTML(w.source_refs) + '</dd>';
+    html += '<dt>根拠</dt><dd>' + esc(w.basis) + ' <strong>要確認</strong></dd>';
+    html += '<dt>注記</dt><dd>' + esc(w.note) + '</dd>';
+    html += '</dl>';
+    els.info.innerHTML = html;
+  }
+
+  function showTangGaps() {
+    clearSelection();
+    var g = state.tang.gaps;
+    var rec = g.reconciliation || {};
+    var html = '';
+    html += '<h2 class="info-title">唐洛陽 差分要確認（本文113坊＋3市／材料108坊）</h2>';
+    html += '<p class="info-subtitle">唐兩京城坊考 巻五（清・徐松の考証） ／ 要確認記録</p>';
+    html += '<div class="info-badges">' + badge('本文 113坊＋3市', 'term-original') + badge('材料 108坊＋3市', 'term-absent') +
+      badge('差 5件', 'tang-uncertain') + badge('清・徐松の考証', 'tang-layer') + badge('要確認', 'tang-uncertain') + '</div>';
+    html += '<dl>';
+    html += '<dt>要旨</dt><dd>' + esc(g.headline) + '</dd>';
+    if (rec.formula) html += '<dt>件数整合</dt><dd>' + esc(rec.formula) + '</dd>';
+    if (rec.note) html += '<dt>注記</dt><dd>' + esc(rec.note) + '</dd>';
+    html += '<dt>差5件の要確認項目（' + g.items.length + '件）</dt><dd><ol class="tang-gap-list">';
+    g.items.forEach(function (it) {
+      html += '<li><span class="tang-gap-title">' + esc(it.title) + '</span><span class="tang-gap-note">' + esc(it.note) + '</span>';
+      html += tangRefsHTML(it.source_refs);
+      html += '</li>';
+    });
+    html += '</ol></dd>';
+    html += '<dt>北魏参考対応</dt><dd>' + state.tang.crosswalk.length + '件（' +
+      state.tang.crosswalk.map(function (x) { return x.tang_name + '↔' + x.beiwei_name; }).join('、') +
+      '）／別表示・確度 低・要確認。坊カードの「北魏参考対応」節を参照。</dd>';
+    html += '</dl>';
+    els.info.innerHTML = html;
+    els.info.scrollTop = 0;
+  }
+
+  function makeTangDefaultInfo() {
+    var t = state.tang;
+    var s = t.summary;
+    var rec = t.gaps.reconciliation || {};
+    return '<p class="info-default"><strong>唐洛陽レイヤー</strong>（『唐兩京城坊考』巻五・<strong>清・徐松の考証</strong>）を表示中です。坊・市・区域・洛水・定鼎門街をクリックすると、原文句・和訳行アンカー（<code>../../唐兩京城坊考/index.html#L####</code>）・出典層（source_layer）・確度・根拠を表示します。<br>' +
+      '<strong>模式図・独自座標系</strong>です（原点＝定鼎門街×洛水、1坊441m模式）。位置・範囲・同定はすべて<strong>要確認</strong>（確度 低）で、北魏レイヤーとは別座標系のため直接重ねていません。</p>' +
+      '<p class="info-default" style="margin-top:5px"><strong>件数</strong>: 材料 坊' + s.fang_records + '条目（配置' + s.fang_placed + '・参考' + s.fang_alias_unplaced + '：本固本坊＝西市旧名の可能性）・市' + s.markets_total +
+      '（南市・西市・北市）・区域' + s.areas_total + '・線状' + s.linears_total + '。本文は113坊＋3市（L2986「凡坊一百十三，市三」）で、<strong>差5件</strong>は要確認です。</p>' +
+      '<p class="info-default" style="margin-top:4px"><strong>差5件の整合</strong>: ' + esc(rec.formula || t.gaps.headline) + '</p>' +
+      '<p class="info-default tang-default-actions"><button type="button" class="tang-gaps-btn tang-gaps-link">差分要確認（' + t.gaps.items.length + '項目）を表示</button></p>' +
+      '<p class="info-default" style="margin-top:4px"><strong>北魏参考対応（別表示・要確認）</strong>: ' + t.crosswalk.length + '件（' +
+      esc(t.crosswalk.map(function (x) { return x.tang_name + ' ↔ ' + x.beiwei_name + '（' + x.beiwei_id + '）'; }).join('、')) +
+      '）。唐洛陽と北魏洛陽は時代・城域・坊制が異なるため、同名でも同一位置・同一範囲とは限りません。</p>';
+  }
+
   function makeDefaultInfo() {
     var unplacedWards = state.fang.unplaced.map(function (u) { return u.name + '（' + u.reason + '）'; }).join('、');
     var unplacedFac = state.places.summary.unplaced.map(function (u) { return u.name; }).join('、');
@@ -734,6 +1106,68 @@
       });
     });
     state.searchIndex = idx;
+    buildTangSearchIndex();
+  }
+
+  function buildTangSearchIndex() {
+    if (!state.tang) return;
+    var norm = window.LuoyangSearchNorm.normalize;
+    var idx = { fangs: [], markets: [], areas: [], linears: [] };
+    state.tang.fangs.forEach(function (f) {
+      idx.fangs.push({
+        type: 'tang-fang', id: f.id, name: f.name, nameN: norm(f.name),
+        text: norm([f.column_name, f.position_text, f.note, f.basis, f.source_text, f.name_note, f.description].join(' ')),
+        sub: '唐坊・' + f.column_name + '・確度' + f.confidence + (f.rect ? '' : '・参考（未配置）'),
+        obj: f
+      });
+    });
+    state.tang.markets.forEach(function (m) {
+      idx.markets.push({
+        type: 'tang-market', id: m.id, name: m.name, nameN: norm(m.name),
+        text: norm([m.column_name, m.basis, m.note].concat((m.source_refs || []).map(function (r) { return r.source_text; })).join(' ')),
+        sub: '唐市・' + m.column_name + '・確度' + m.confidence, obj: m
+      });
+    });
+    state.tang.areas.forEach(function (a) {
+      idx.areas.push({
+        type: 'tang-area', id: a.id, name: a.name, nameN: norm(a.name),
+        text: norm([a.kind, a.term_status, a.basis, a.note].join(' ')),
+        sub: '唐区域・' + a.kind + '・確度' + a.confidence, obj: a
+      });
+    });
+    state.tang.linears.forEach(function (w) {
+      idx.linears.push({
+        type: 'tang-linear', id: w.id, name: w.name, nameN: norm(w.name),
+        text: norm([w.kind, w.basis, w.note].concat((w.source_refs || []).map(function (r) { return r.source_text; })).join(' ')),
+        sub: '唐' + (w.type === 'water' ? '水系' : '街路') + '・' + w.kind + '・確度' + w.confidence, obj: w
+      });
+    });
+    state.tangSearchIndex = idx;
+  }
+
+  function runTangSearch(raw) {
+    var norm = window.LuoyangSearchNorm.normalize;
+    var qn = norm(raw || '').trim();
+    if (!qn) return null;
+    var tokens = qn.split(/\s+/).filter(Boolean);
+    var first = tokens[0];
+    var idx = state.tangSearchIndex;
+    if (!idx) return null;
+    function group(arr, limit) {
+      var hits = arr.filter(function (it) { return searchMatches(it, tokens); });
+      hits.sort(function (a, b) {
+        var d = searchScore(a, qn, first) - searchScore(b, qn, first);
+        if (Math.abs(d) > 1e-9) return d;
+        return a.name.length - b.name.length || a.name.localeCompare(b.name, 'ja');
+      });
+      return { total: hits.length, hits: hits.slice(0, limit) };
+    }
+    return {
+      fangs: group(idx.fangs, 12),
+      markets: group(idx.markets, 5),
+      areas: group(idx.areas, 5),
+      linears: group(idx.linears, 6)
+    };
   }
 
   function searchMatches(item, tokens) {
@@ -779,7 +1213,42 @@
     };
   }
 
+  function renderTangSearch() {
+    var raw = els.searchInput.value;
+    var res = runTangSearch(raw);
+    els.searchFlat = [];
+    state.searchActive = -1;
+    if (!res) {
+      els.searchResults.hidden = true;
+      els.searchResults.innerHTML = '';
+      return;
+    }
+    var html = '';
+    function addGroup(label, g, markClass, markText, type) {
+      if (!g.total) return;
+      html += '<div class="search-group-label">' + esc(label) + '（' + g.total + '）</div>';
+      g.hits.forEach(function (it) {
+        var idx = state.searchFlat.length;
+        var mark = '<span class="search-mark" style="background:' + markClass + '">' + esc(markText) + '</span>';
+        html += '<button type="button" class="search-result" role="option" data-idx="' + idx + '" data-rtype="' + type + '" data-id="' + esc(it.id) + '">' + mark +
+          '<span class="search-text"><span class="search-name">' + esc(it.name) + '</span><span class="search-sub">' + esc(it.sub) + '</span></span></button>';
+        state.searchFlat.push(it);
+      });
+      if (g.total > g.hits.length) html += '<p class="search-more">ほか' + (g.total - g.hits.length) + '件（語を追加して絞り込めます）</p>';
+    }
+    addGroup('唐洛陽 坊', res.fangs, '#5c7a45', '坊', 'tang-fang');
+    addGroup('唐洛陽 市', res.markets, '#9b6a2b', '市', 'tang-market');
+    addGroup('唐洛陽 区域', res.areas, '#7c6449', '区', 'tang-area');
+    addGroup('唐洛陽 街路・水系', res.linears, '#2f6f8f', '線', 'tang-linear');
+    if (!state.searchFlat.length) {
+      html = '<p class="search-empty">該当なし。唐洛陽レイヤーの坊・市・区域・街路・水系を検索します。表記は原文・材料のまま（要確認の坊名も含む）です。</p>';
+    }
+    els.searchResults.innerHTML = html;
+    els.searchResults.hidden = false;
+  }
+
   function renderSearch() {
+    if (state.layer === 'tang') { renderTangSearch(); return; }
     var raw = els.searchInput.value;
     var res = runSearch(raw);
     els.searchFlat = [];
@@ -862,6 +1331,31 @@
       focusLinear('street', id);
     } else if (type === 'water') {
       focusLinear('water', id);
+    } else if (type === 'tang-fang') {
+      var tf = state.tangFangById[id];
+      if (tf) {
+        if (tf.rect) focusRect(tf.rect, 1500, 2.0);
+        selectShape('tang-fang', id);
+      }
+    } else if (type === 'tang-market') {
+      var tm = state.tangMarketById[id];
+      if (tm) {
+        focusRect(tm.rect, 1500, 2.0);
+        selectShape('tang-market', id);
+      }
+    } else if (type === 'tang-area') {
+      var ta = state.tangAreaById[id];
+      if (ta) {
+        if (ta.id === 'tang-area-outer') {
+          state.view = { x: state.initialView.x, y: state.initialView.y, w: state.initialView.w, h: state.initialView.h };
+          applyView();
+        } else {
+          focusRect(ta.rect, 1500, 1.5);
+        }
+        selectShape('tang-area', id);
+      }
+    } else if (type === 'tang-linear') {
+      focusTangLinear(id);
     }
   }
 
@@ -878,6 +1372,23 @@
     clampView();
     applyView();
     selectShape(type, id);
+  }
+
+  function focusTangLinear(id) {
+    var w = state.tangLinearById[id];
+    if (!w) return;
+    var g = w.geometry;
+    var b = {
+      x: Math.min(g.x1, g.x2), y: Math.min(g.y1, g.y2),
+      w: Math.abs(g.x2 - g.x1), h: Math.abs(g.y2 - g.y1)
+    };
+    var init = state.initialView;
+    var targetW = clamp(Math.max(b.w, b.h) * 1.6 + 500, 1500, init.w);
+    var targetH = targetW * (init.h / init.w);
+    state.view = { x: b.x + b.w / 2 - targetW / 2, y: b.y + b.h / 2 - targetH / 2, w: targetW, h: targetH };
+    clampView();
+    applyView();
+    selectShape('tang-linear', id);
   }
 
   function focusFacility(id) {
@@ -929,8 +1440,20 @@
       }
     });
 
-    // info panel: related facility buttons
+    // info panel: related facility buttons / Tang gaps / crosswalk buttons
     els.info.addEventListener('click', function (evt) {
+      var gapBtn = evt.target.closest ? evt.target.closest('.tang-gaps-btn, .tang-gaps-link') : null;
+      if (gapBtn) {
+        evt.preventDefault();
+        showTangGaps();
+        return;
+      }
+      var weiBtn = evt.target.closest ? evt.target.closest('[data-open-wei-fang]') : null;
+      if (weiBtn) {
+        evt.preventDefault();
+        openWeiFang(weiBtn.getAttribute('data-open-wei-fang'));
+        return;
+      }
       var b = evt.target.closest ? evt.target.closest('.rel-btn') : null;
       if (b) {
         evt.preventDefault();
@@ -1032,8 +1555,19 @@
       if (els.gWater) els.gWater.style.display = disp;
       if (els.gWaterLabels) els.gWaterLabels.style.display = disp;
     });
+    if (els.toggleTang) {
+      els.toggleTang.addEventListener('change', function (evt) {
+        setLayer(evt.target.checked ? 'tang' : 'beiwei');
+      });
+    }
+    if (els.tangGapsBtn) {
+      els.tangGapsBtn.addEventListener('click', function (evt) {
+        evt.preventDefault();
+        showTangGaps();
+      });
+    }
 
-    window.addEventListener('resize', updateScale);
+    window.addEventListener('resize', function () { updateScale(); if (state.layer === 'tang') updateTangLabels(); });
 
     // search
     els.searchInput.addEventListener('input', function () {
@@ -1069,7 +1603,60 @@
     });
   }
 
+  function setLayer(layer) {
+    if (!state.tang && layer === 'tang') return;
+    state.layer = layer;
+    var isTang = layer === 'tang';
+    if (isTang) {
+      var te = state.tang.extent;
+      state.extent = { x0: te.x0, y0: te.y0, x1: te.x1, y1: te.y1 };
+      state.initialView = { x: te.x0, y: te.y0, w: te.x1 - te.x0, h: te.y1 - te.y0 };
+    } else {
+      state.extent = { x0: state.weiExtent.x0, y0: state.weiExtent.y0, x1: state.weiExtent.x1, y1: state.weiExtent.y1 };
+      state.initialView = { x: state.weiInitialView.x, y: state.weiInitialView.y, w: state.weiInitialView.w, h: state.weiInitialView.h };
+    }
+    state.view = { x: state.initialView.x, y: state.initialView.y, w: state.initialView.w, h: state.initialView.h };
+    clearSelection();
+    if (isTang) renderTang();
+    else render();
+    state.defaultInfoHTML = isTang ? makeTangDefaultInfo() : makeDefaultInfo();
+    els.info.innerHTML = state.defaultInfoHTML;
+    els.legend.classList.toggle('tang-active', isTang);
+    if (els.stage) els.stage.classList.toggle('tang-active', isTang);
+    if (els.weiLegend) els.weiLegend.hidden = isTang;
+    if (els.tangLegend) els.tangLegend.hidden = !isTang;
+    if (els.tangLegendNote) els.tangLegendNote.hidden = isTang;
+    els.svg.setAttribute('aria-label', isTang
+      ? '唐洛陽の外郭・宮城・皇城・東城・坊・市・洛水・定鼎門街の模式地図（清・徐松の考証・要確認）'
+      : '北魏洛陽の外郭・内城・宮城・苑囿・市場・里坊の模式地図');
+    if (els.searchInput) {
+      els.searchInput.placeholder = isTang ? '唐坊・市・区域・街路・水系を検索（要確認）' : '施設・人物・区域・里坊を検索（異体字吸収）';
+      els.searchInput.setAttribute('aria-label', isTang ? '唐洛陽の坊・市・区域・街路・水系を検索' : '施設・人物・区域・里坊を検索');
+      els.searchResults.hidden = true;
+    }
+    if (els.toggleTang) els.toggleTang.checked = isTang;
+    updateStats();
+    applyView();
+  }
+
+  function openWeiFang(id) {
+    if (!state.fang) return;
+    setLayer('beiwei');
+    var f = state.fang.fang.filter(function (x) { return x.id === id; })[0];
+    if (f) {
+      if (f.rect) focusRect(f.rect, 1800, 1.8);
+      selectShape('fang', id);
+    }
+  }
+
   function updateStats() {
+    if (state.layer === 'tang' && state.tang) {
+      var ts = state.tang.summary;
+      els.stats.textContent = '唐洛陽（『唐兩京城坊考』巻五・清・徐松の考証）: 坊' + ts.fang_records +
+        '（配置' + ts.fang_placed + '・参考' + ts.fang_alias_unplaced + '）・市' + ts.markets_total +
+        '・区域' + ts.areas_total + '・線状' + ts.linears_total + '・確度 低／独自座標系・模式・要確認';
+      return;
+    }
     var a = state.areas, f = state.fang, p = state.places, e = state.episodes, st = state.streets, w = state.water;
     var s = f.summary;
     var ps = p.summary;
@@ -1097,6 +1684,13 @@
     els.searchResults = $('search-results');
     els.searchWrap = els.searchInput ? els.searchInput.closest('.search-wrap') : null;
     els.kindLegend = $('kind-legend');
+    els.stage = $('stage');
+    els.legend = $('legend');
+    els.weiLegend = $('wei-legend');
+    els.tangLegend = $('tang-legend');
+    els.tangLegendNote = $('tang-legend-note');
+    els.toggleTang = $('toggle-tang');
+    els.tangGapsBtn = $('tang-gaps-btn');
 
     try {
       var results = await Promise.all([
@@ -1105,9 +1699,10 @@
         fetch('js/public_data/places.json', { cache: 'no-cache' }),
         fetch('js/public_data/episodes.json', { cache: 'no-cache' }),
         fetch('js/public_data/streets.json', { cache: 'no-cache' }),
-        fetch('js/public_data/water.json', { cache: 'no-cache' })
+        fetch('js/public_data/water.json', { cache: 'no-cache' }),
+        fetch('js/public_data/tang.json', { cache: 'no-cache' })
       ]);
-      var urls = ['js/public_data/areas.json', 'js/public_data/fang.json', 'js/public_data/places.json', 'js/public_data/episodes.json', 'js/public_data/streets.json', 'js/public_data/water.json'];
+      var urls = ['js/public_data/areas.json', 'js/public_data/fang.json', 'js/public_data/places.json', 'js/public_data/episodes.json', 'js/public_data/streets.json', 'js/public_data/water.json', 'js/public_data/tang.json'];
       for (var i = 0; i < results.length; i++) {
         if (!results[i].ok) throw new Error(urls[i] + ' の読み込みに失敗（HTTP ' + results[i].status + '）');
       }
@@ -1117,6 +1712,7 @@
       state.episodes = await results[3].json();
       state.streets = await results[4].json();
       state.water = await results[5].json();
+      state.tang = await results[6].json();
     } catch (e) {
       showError('データを読み込めませんでした: ' + e.message);
       return;
@@ -1127,8 +1723,20 @@
       if (!state.episodesByFacility[e.facility_id]) state.episodesByFacility[e.facility_id] = [];
       state.episodesByFacility[e.facility_id].push(e);
     });
+    state.tangFangById = {};
+    state.tang.fangs.forEach(function (f) { state.tangFangById[f.id] = f; });
+    state.tangMarketById = {};
+    state.tang.markets.forEach(function (m) { state.tangMarketById[m.id] = m; });
+    state.tangAreaById = {};
+    state.tang.areas.forEach(function (a) { state.tangAreaById[a.id] = a; });
+    state.tangLinearById = {};
+    state.tang.linears.forEach(function (w) { state.tangLinearById[w.id] = w; });
+    state.tangCrosswalkByTang = {};
+    (state.tang.crosswalk || []).forEach(function (x) { state.tangCrosswalkByTang[x.tang_name] = x; });
 
     var ext = state.areas.coordinate_system.view_extent;
+    state.weiExtent = { x0: ext.x0, y0: ext.y0, x1: ext.x1, y1: ext.y1 };
+    state.weiInitialView = { x: ext.x0, y: ext.y0, w: ext.x1 - ext.x0, h: ext.y1 - ext.y0 };
     state.extent = { x0: ext.x0, y0: ext.y0, x1: ext.x1, y1: ext.y1 };
     state.initialView = { x: ext.x0, y: ext.y0, w: ext.x1 - ext.x0, h: ext.y1 - ext.y0 };
     state.view = { x: ext.x0, y: ext.y0, w: state.initialView.w, h: state.initialView.h };

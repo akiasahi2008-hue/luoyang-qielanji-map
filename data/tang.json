@@ -1,0 +1,5032 @@
+{
+  "_note": "Issue #6 唐洛陽レイヤー（『唐兩京城坊考』巻五・清・徐松の考証）。scripts/generate_tang.py による自動生成物（手編集禁止）。編集は data/tang_spec.json へ。北魏レイヤーとは別座標系・別データ。",
+  "schema_version": "1.0",
+  "generated_at": "2026-12-30",
+  "generator": "scripts/generate_tang.py",
+  "source": {
+    "work": "唐兩京城坊考",
+    "author": "清・徐松",
+    "volume": "卷五（東京・洛陽）",
+    "project_dir": "../../唐兩京城坊考",
+    "material": "../../唐兩京城坊考/解説/洛陽唐レイヤー材料.json",
+    "crosswalk": "../../唐兩京城坊考/解説/北魏参考対応.json",
+    "line_table": "../../唐兩京城坊考/原文/行対応表.json",
+    "translation_index": "../../唐兩京城坊考/和訳/index.html",
+    "link_base": "../../唐兩京城坊考/index.html",
+    "source_layer_key": "tang_liangjing_chengfangkao_vol5",
+    "source_layer_label": "唐兩京城坊考・巻五（清・徐松の考証）"
+  },
+  "coordinate_system": {
+    "origin": "定鼎門街と洛水の交差部（天津橋付近）",
+    "x": "東方向（メートル）",
+    "y": "南方向（メートル）",
+    "note": "唐洛陽レイヤー独自の模式座標系。北魏レイヤー（原点=宮前閶闔門）とは互換でないため、北魏グリッドへ直接重ねず、トグルで切替表示する。",
+    "cell_m": 441.0,
+    "cell_m_basis": "唐制 1坊 東西南北各300歩（L2987 張穆校補）。1歩=1.47m（唐大尺0.294m×5尺）として 300歩=441m（模式採用）。",
+    "pitch_x_m": 500.0,
+    "pitch_y_m": 480.0,
+    "axis_street_m": 147.0,
+    "axis_street_basis": "定鼎門街 廣百歩（L2985 張穆校補）。100歩×1.47m=147m。",
+    "south_wall_y": 4500.0,
+    "north_grid_start_y": -760.0,
+    "confidence": "低",
+    "mode": "模式図（推定配置）"
+  },
+  "extent": {
+    "x0": -2500.0,
+    "y0": -4050.0,
+    "x1": 6500.0,
+    "y1": 8300.0
+  },
+  "outer": {
+    "name": "外郭（唐洛陽・模式）",
+    "x": -2100.0,
+    "y": -3450.0,
+    "w": 6700.0,
+    "h": 7950.0
+  },
+  "summary": {
+    "fang_records": 108,
+    "fang_placed": 107,
+    "fang_alias_unplaced": 1,
+    "markets_total": 3,
+    "areas_total": 4,
+    "linears_total": 2,
+    "columns_total": 20,
+    "placed_cells": 110,
+    "by_confidence": {
+      "高": 0,
+      "中": 0,
+      "低": 108
+    },
+    "gaps_difference": 5,
+    "gap_items": 6,
+    "missing_fangs": 6,
+    "name_notes": 3,
+    "crosswalk_items": 1
+  },
+  "areas": [
+    {
+      "id": "tang-area-outer",
+      "name": "外郭（唐洛陽・模式）",
+      "kind": "外郭",
+      "category": "area",
+      "term_status": "原文表記（外郭は模式呼称）",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "source_refs": [
+        {
+          "ref": "L2964",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "前直伊闕，後倚邙山，東出瀘水之東，西出澗水之西，雒水貫都，有河漢之象焉。",
+          "link": "../../唐兩京城坊考/index.html#L2964"
+        },
+        {
+          "ref": "L2968",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "南面三門，正南曰定鼎門，",
+          "link": "../../唐兩京城坊考/index.html#L2968"
+        },
+        {
+          "ref": "L2970",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "東曰長夏門，",
+          "link": "../../唐兩京城坊考/index.html#L2970"
+        },
+        {
+          "ref": "L2972",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "西曰厚載門。",
+          "link": "../../唐兩京城坊考/index.html#L2972"
+        },
+        {
+          "ref": "L2980",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "北面二門，東曰安喜門，",
+          "link": "../../唐兩京城坊考/index.html#L2980"
+        },
+        {
+          "ref": "L2982",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "西曰徽安門。",
+          "link": "../../唐兩京城坊考/index.html#L2982"
+        },
+        {
+          "ref": "L2984",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "城內縱橫各十街，",
+          "link": "../../唐兩京城坊考/index.html#L2984"
+        },
+        {
+          "ref": "L2986",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "凡坊一百十三，市三。",
+          "link": "../../唐兩京城坊考/index.html#L2986"
+        }
+      ],
+      "source_text": "前直伊闕，後倚邙山，東出瀘水之東，西出澗水之西，雒水貫都，有河漢之象焉。",
+      "link": "../../唐兩京城坊考/index.html#L2964",
+      "basis": "外郭の範囲・城門（南面三門：定鼎門・長夏門・厚載門、北面二門：安喜門・徽安門）・「城內縱橫各十街」「凡坊一百十三，市三」の記載（L2964〜L2986）から、模式矩形と街区グリッドを構成。",
+      "note": "矩形・寸法・座標はすべて模式（原文に外郭の里歩寸法の記載なし）。位置・同定は要確認。北魏レイヤーとは別座標系。",
+      "rect": {
+        "x": -2100.0,
+        "y": -3450.0,
+        "w": 6700.0,
+        "h": 7950.0
+      },
+      "map_label": {
+        "text": "唐洛陽 外郭（模式）",
+        "x": -1350.0,
+        "y": -3330.0,
+        "size": 150.0
+      }
+    },
+    {
+      "id": "tang-area-palace",
+      "name": "宮城（紫微城）",
+      "kind": "宮城",
+      "category": "area",
+      "term_status": "原文表記",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "source_refs": [
+        {
+          "ref": "L2606",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "宮城在皇城北，因隋名曰紫微城。貞觀六年，號為洛湯宮。武后光宅元年，號太初宮。東西四里一百八十八步，南北二里八十五步，",
+          "link": "../../唐兩京城坊考/index.html#L2606"
+        }
+      ],
+      "source_text": "宮城在皇城北，因隋名曰紫微城。貞觀六年，號為洛湯宮。武后光宅元年，號太初宮。東西四里一百八十八步，南北二里八十五步，",
+      "link": "../../唐兩京城坊考/index.html#L2606",
+      "basis": "「宮城在皇城北，因隋名曰紫微城」（L2606）。原文の東西四里一百八十八歩・南北二里八十五歩は模式矩形に縮尺せず配置（要確認）。",
+      "note": "位置・矩形は模式。位置・同定は要確認。北魏洛陽の宮城とは時代も位置も異なる。",
+      "rect": {
+        "x": -650.0,
+        "y": -3250.0,
+        "w": 1300.0,
+        "h": 1750.0
+      },
+      "map_label": {
+        "text": "宮城（紫微城）",
+        "x": 0.0,
+        "y": -2600.0,
+        "size": 95.0
+      }
+    },
+    {
+      "id": "tang-area-imperial",
+      "name": "皇城（太微城）",
+      "kind": "皇城",
+      "category": "area",
+      "term_status": "原文表記",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "source_refs": [
+        {
+          "ref": "L2748",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "皇城，傅宮城南，因隋名是曰太微城，亦曰南城，又曰寶城。",
+          "link": "../../唐兩京城坊考/index.html#L2748"
+        },
+        {
+          "ref": "L2988",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "當皇城端門之南，渡天津橋，至定鼎門，南北大街曰定鼎街。",
+          "link": "../../唐兩京城坊考/index.html#L2988"
+        }
+      ],
+      "source_text": "皇城，傅宮城南，因隋名是曰太微城，亦曰南城，又曰寶城。",
+      "link": "../../唐兩京城坊考/index.html#L2748",
+      "basis": "「皇城，傅宮城南，因隋名是曰太微城」（L2748）。定鼎門街は皇城端門の南から天津橋を経て定鼎門に至る（L2988）。",
+      "note": "位置・矩形は模式。位置・同定は要確認。",
+      "rect": {
+        "x": -650.0,
+        "y": -1500.0,
+        "w": 1300.0,
+        "h": 1250.0
+      },
+      "map_label": {
+        "text": "皇城（太微城）",
+        "x": 0.0,
+        "y": -900.0,
+        "size": 90.0
+      }
+    },
+    {
+      "id": "tang-area-dongcheng",
+      "name": "東城",
+      "kind": "城郭",
+      "category": "area",
+      "term_status": "原文表記",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "source_refs": [
+        {
+          "ref": "L2837",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "東城亦隋時所築，唐因之。以在宮城、皇城之東，故曰東城。",
+          "link": "../../唐兩京城坊考/index.html#L2837"
+        }
+      ],
+      "source_text": "東城亦隋時所築，唐因之。以在宮城、皇城之東，故曰東城。",
+      "link": "../../唐兩京城坊考/index.html#L2837",
+      "basis": "「東城亦隋時所築，唐因之。以在宮城、皇城之東，故曰東城」（L2837）。",
+      "note": "位置・矩形は模式。位置・同定は要確認。",
+      "rect": {
+        "x": 750.0,
+        "y": -1850.0,
+        "w": 600.0,
+        "h": 1330.0
+      },
+      "map_label": {
+        "text": "東城",
+        "x": 1050.0,
+        "y": -1200.0,
+        "size": 85.0
+      }
+    }
+  ],
+  "linears": [
+    {
+      "id": "tang-water-luoshu",
+      "name": "洛水（原文表記「雒水」）",
+      "kind": "川",
+      "type": "water",
+      "category": "linear",
+      "confidence": "低",
+      "width_m": 90.0,
+      "geometry": {
+        "x1": -2100.0,
+        "y1": 0.0,
+        "x2": 4600.0,
+        "y2": 0.0
+      },
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "source_refs": [
+        {
+          "ref": "L3654",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "雒水",
+          "link": "../../唐兩京城坊考/index.html#L3654"
+        },
+        {
+          "ref": "L3656",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "西自苑內上陽宮之南，流入外郭城。東流經積善坊之北，分三道，當端門之南立橋。",
+          "link": "../../唐兩京城坊考/index.html#L3656"
+        }
+      ],
+      "source_text": "雒水",
+      "link": "../../唐兩京城坊考/index.html#L3654",
+      "basis": "「雒水 西自苑內上陽宮之南，流入外郭城。東流經積善坊之北，分三道，當端門之南立橋」（L3654-L3656）。",
+      "note": "流路・川幅は模式・要確認。定鼎門街・洛水交差部を唐レイヤーの原点(0,0)とする。",
+      "map_label": {
+        "text": "洛水（雒水）",
+        "x": -1500.0,
+        "y": -70.0,
+        "size": 70.0
+      }
+    },
+    {
+      "id": "tang-street-dingding",
+      "name": "定鼎門街（定鼎街）",
+      "kind": "街路",
+      "type": "street",
+      "category": "linear",
+      "confidence": "低",
+      "width_m": 147.0,
+      "geometry": {
+        "x1": 0.0,
+        "y1": -250.0,
+        "x2": 0.0,
+        "y2": 4500.0
+      },
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "source_refs": [
+        {
+          "ref": "L2985",
+          "volume": "卷五",
+          "source_layer": "張穆校補",
+          "source_text": "〈《河南志》引韋述《記》曰：定鼎門街廣百步，上東、建春二橫街七十五步，長夏、厚載、永通、徽安、安普及當左掖門等街，各廣六二步，餘小街各廣三十一步。〉",
+          "link": "../../唐兩京城坊考/index.html#L2985"
+        },
+        {
+          "ref": "L2988",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "當皇城端門之南，渡天津橋，至定鼎門，南北大街曰定鼎街。",
+          "link": "../../唐兩京城坊考/index.html#L2988"
+        }
+      ],
+      "source_text": "〈《河南志》引韋述《記》曰：定鼎門街廣百步，上東、建春二橫街七十五步，長夏、厚載、永通、徽安、安普及當左掖門等街，各廣六二步，餘小街各廣三十一步。〉",
+      "link": "../../唐兩京城坊考/index.html#L2985",
+      "basis": "「當皇城端門之南，渡天津橋，至定鼎門，南北大街曰定鼎街」（L2988）。幅は「定鼎門街廣百步」（L2985 張穆校補）＝約147m（模式採用）。",
+      "note": "幅は採用値（1歩=1.47m換算の模式）。線形・長さは模式・要確認。",
+      "map_label": {
+        "text": "定鼎門街",
+        "x": 95.0,
+        "y": 2200.0,
+        "size": 78.0,
+        "rotate": -90.0
+      }
+    }
+  ],
+  "columns": [
+    {
+      "id": "col-w4",
+      "name": "定鼎門街西第四街（厚載門第二街）",
+      "kind": "south_grid",
+      "expected_fangs": 3,
+      "extracted_fangs": 2,
+      "markets": [],
+      "gap": 1
+    },
+    {
+      "id": "col-w3",
+      "name": "定鼎門街西第三街（厚載門第一街）",
+      "kind": "south_grid",
+      "expected_fangs": 1,
+      "extracted_fangs": 1,
+      "markets": [
+        "西市"
+      ],
+      "gap": 0
+    },
+    {
+      "id": "col-w2",
+      "name": "定鼎門街西第二街",
+      "kind": "south_grid",
+      "expected_fangs": 8,
+      "extracted_fangs": 6,
+      "markets": [],
+      "gap": 2
+    },
+    {
+      "id": "col-w1",
+      "name": "定鼎門街西第一街",
+      "kind": "south_grid",
+      "expected_fangs": 6,
+      "extracted_fangs": 6,
+      "markets": [],
+      "gap": 0
+    },
+    {
+      "id": "col-e1",
+      "name": "定鼎門街東第一街",
+      "kind": "south_grid",
+      "expected_fangs": 6,
+      "extracted_fangs": 6,
+      "markets": [],
+      "gap": 0
+    },
+    {
+      "id": "col-e2",
+      "name": "定鼎門街東第二街",
+      "kind": "south_grid",
+      "expected_fangs": 6,
+      "extracted_fangs": 6,
+      "markets": [],
+      "gap": 0
+    },
+    {
+      "id": "col-e3",
+      "name": "定鼎門街東第三街",
+      "kind": "south_grid",
+      "expected_fangs": 8,
+      "extracted_fangs": 7,
+      "markets": [],
+      "gap": 1
+    },
+    {
+      "id": "col-e4",
+      "name": "定鼎門街東第四街（長夏門之西街）",
+      "kind": "south_grid",
+      "expected_fangs": 7,
+      "extracted_fangs": 7,
+      "markets": [],
+      "gap": 0
+    },
+    {
+      "id": "col-cx1",
+      "name": "長夏門之東第一街",
+      "kind": "south_grid",
+      "expected_fangs": 8,
+      "extracted_fangs": 8,
+      "markets": [],
+      "gap": 0
+    },
+    {
+      "id": "col-cx2",
+      "name": "長夏門之東第二街",
+      "kind": "south_grid",
+      "expected_fangs": 6,
+      "extracted_fangs": 6,
+      "markets": [
+        "南市"
+      ],
+      "gap": 0
+    },
+    {
+      "id": "col-cx3",
+      "name": "長夏門之東第三街",
+      "kind": "south_grid",
+      "expected_fangs": 9,
+      "extracted_fangs": 9,
+      "markets": [],
+      "gap": 0
+    },
+    {
+      "id": "col-cx4",
+      "name": "長夏門之東第四街",
+      "kind": "south_grid",
+      "expected_fangs": 8,
+      "extracted_fangs": 8,
+      "markets": [],
+      "gap": 0
+    },
+    {
+      "id": "col-cx5",
+      "name": "長夏門之東第五街",
+      "kind": "south_grid",
+      "expected_fangs": 8,
+      "extracted_fangs": 8,
+      "markets": [],
+      "gap": 0
+    },
+    {
+      "id": "col-dc1",
+      "name": "東城之東第一南北街（徽安門西街）",
+      "kind": "north_grid",
+      "expected_fangs": 4,
+      "extracted_fangs": 4,
+      "markets": [],
+      "gap": 0
+    },
+    {
+      "id": "col-dc2",
+      "name": "東城之東第二南北街（徽安門東街）",
+      "kind": "north_grid",
+      "expected_fangs": 4,
+      "extracted_fangs": 4,
+      "markets": [],
+      "gap": 0
+    },
+    {
+      "id": "col-dc3",
+      "name": "東城之東第三南北街（安喜門西街）",
+      "kind": "north_grid",
+      "expected_fangs": 3,
+      "extracted_fangs": 3,
+      "markets": [
+        "北市"
+      ],
+      "gap": 0
+    },
+    {
+      "id": "col-dc4",
+      "name": "東城之東第四南北街（安喜門東街）",
+      "kind": "north_grid",
+      "expected_fangs": 5,
+      "extracted_fangs": 4,
+      "markets": [],
+      "gap": 1
+    },
+    {
+      "id": "col-dc5",
+      "name": "東城之東第五南北街",
+      "kind": "north_grid",
+      "expected_fangs": 4,
+      "extracted_fangs": 4,
+      "markets": [],
+      "gap": 0
+    },
+    {
+      "id": "col-dc6",
+      "name": "東城之東第六南北街",
+      "kind": "north_grid",
+      "expected_fangs": 4,
+      "extracted_fangs": 4,
+      "markets": [],
+      "gap": 0
+    },
+    {
+      "id": "col-chengfu",
+      "name": "雒水之北・東城之南・承福門の東（雒北漕南五坊）",
+      "kind": "special_row",
+      "expected_fangs": 5,
+      "extracted_fangs": 4,
+      "markets": [],
+      "gap": 1
+    }
+  ],
+  "gates": [
+    {
+      "name": "定鼎門",
+      "x": 0.0,
+      "y": 4500.0
+    },
+    {
+      "name": "長夏門",
+      "x": 2044.0,
+      "y": 4500.0
+    },
+    {
+      "name": "厚載門",
+      "x": -1544.0,
+      "y": 4500.0
+    },
+    {
+      "name": "安喜門",
+      "x": 2850.0,
+      "y": -3450.0
+    },
+    {
+      "name": "徽安門",
+      "x": 1850.0,
+      "y": -3450.0
+    }
+  ],
+  "fangs": [
+    {
+      "id": "tang-fang-001",
+      "name": "明教坊",
+      "category": "fang",
+      "column_id": "col-e1",
+      "column_name": "定鼎門街東第一街",
+      "slot": 1,
+      "position_text": "定鼎門街東第一街・南から第1（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L2990",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "定鼎門街東第一街，從南第一曰明教坊。",
+          "link": "../../唐兩京城坊考/index.html#L2990"
+        }
+      ],
+      "source_text": "定鼎門街東第一街，從南第一曰明教坊。",
+      "link": "../../唐兩京城坊考/index.html#L2990",
+      "description": "定鼎門街東第一街，從南第一曰明教坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第一街」と、材料の記載順（行番号順）から南から第1のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 73.5,
+        "y": 4039.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        294.0,
+        4260.0
+      ]
+    },
+    {
+      "id": "tang-fang-002",
+      "name": "宜人坊",
+      "category": "fang",
+      "column_id": "col-e1",
+      "column_name": "定鼎門街東第一街",
+      "slot": 2,
+      "position_text": "定鼎門街東第一街・南から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L2995",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北宜人坊。",
+          "link": "../../唐兩京城坊考/index.html#L2995"
+        }
+      ],
+      "source_text": "次北宜人坊。",
+      "link": "../../唐兩京城坊考/index.html#L2995",
+      "description": "次北宜人坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第一街」と、材料の記載順（行番号順）から南から第2のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 73.5,
+        "y": 3559.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        294.0,
+        3780.0
+      ]
+    },
+    {
+      "id": "tang-fang-003",
+      "name": "淳化坊",
+      "category": "fang",
+      "column_id": "col-e1",
+      "column_name": "定鼎門街東第一街",
+      "slot": 3,
+      "position_text": "定鼎門街東第一街・南から第3（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3000",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北淳化坊。",
+          "link": "../../唐兩京城坊考/index.html#L3000"
+        }
+      ],
+      "source_text": "次北淳化坊。",
+      "link": "../../唐兩京城坊考/index.html#L3000",
+      "description": "次北淳化坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第一街」と、材料の記載順（行番号順）から南から第3のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 73.5,
+        "y": 3079.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        294.0,
+        3300.0
+      ]
+    },
+    {
+      "id": "tang-fang-004",
+      "name": "安業坊",
+      "category": "fang",
+      "column_id": "col-e1",
+      "column_name": "定鼎門街東第一街",
+      "slot": 4,
+      "position_text": "定鼎門街東第一街・南から第4（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3002",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北安業坊。",
+          "link": "../../唐兩京城坊考/index.html#L3002"
+        }
+      ],
+      "source_text": "次北安業坊。",
+      "link": "../../唐兩京城坊考/index.html#L3002",
+      "description": "次北安業坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第一街」と、材料の記載順（行番号順）から南から第4のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 73.5,
+        "y": 2599.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        294.0,
+        2820.0
+      ]
+    },
+    {
+      "id": "tang-fang-005",
+      "name": "修文坊",
+      "category": "fang",
+      "column_id": "col-e1",
+      "column_name": "定鼎門街東第一街",
+      "slot": 5,
+      "position_text": "定鼎門街東第一街・南から第5（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3005",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北修文坊。",
+          "link": "../../唐兩京城坊考/index.html#L3005"
+        }
+      ],
+      "source_text": "次北修文坊。",
+      "link": "../../唐兩京城坊考/index.html#L3005",
+      "description": "次北修文坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第一街」と、材料の記載順（行番号順）から南から第5のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 73.5,
+        "y": 2119.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        294.0,
+        2340.0
+      ]
+    },
+    {
+      "id": "tang-fang-006",
+      "name": "尚善坊",
+      "category": "fang",
+      "column_id": "col-e1",
+      "column_name": "定鼎門街東第一街",
+      "slot": 6,
+      "position_text": "定鼎門街東第一街・南から第6（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3009",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北尚善坊。",
+          "link": "../../唐兩京城坊考/index.html#L3009"
+        }
+      ],
+      "source_text": "次北尚善坊。",
+      "link": "../../唐兩京城坊考/index.html#L3009",
+      "description": "次北尚善坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第一街」と、材料の記載順（行番号順）から南から第6のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 73.5,
+        "y": 1639.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        294.0,
+        1860.0
+      ]
+    },
+    {
+      "id": "tang-fang-007",
+      "name": "樂和坊",
+      "category": "fang",
+      "column_id": "col-e2",
+      "column_name": "定鼎門街東第二街",
+      "slot": 1,
+      "position_text": "定鼎門街東第二街・南から第1（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3023",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "從南第一曰樂和坊。",
+          "link": "../../唐兩京城坊考/index.html#L3023"
+        }
+      ],
+      "source_text": "從南第一曰樂和坊。",
+      "link": "../../唐兩京城坊考/index.html#L3023",
+      "description": "從南第一曰樂和坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第二街」と、材料の記載順（行番号順）から南から第1のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 573.5,
+        "y": 4039.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        794.0,
+        4260.0
+      ]
+    },
+    {
+      "id": "tang-fang-008",
+      "name": "正平坊",
+      "category": "fang",
+      "column_id": "col-e2",
+      "column_name": "定鼎門街東第二街",
+      "slot": 2,
+      "position_text": "定鼎門街東第二街・南から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3028",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北正平坊。",
+          "link": "../../唐兩京城坊考/index.html#L3028"
+        }
+      ],
+      "source_text": "次北正平坊。",
+      "link": "../../唐兩京城坊考/index.html#L3028",
+      "description": "次北正平坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第二街」と、材料の記載順（行番号順）から南から第2のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 573.5,
+        "y": 3559.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        794.0,
+        3780.0
+      ]
+    },
+    {
+      "id": "tang-fang-009",
+      "name": "修行坊",
+      "category": "fang",
+      "column_id": "col-e2",
+      "column_name": "定鼎門街東第二街",
+      "slot": 3,
+      "position_text": "定鼎門街東第二街・南から第3（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3040",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北修行坊。",
+          "link": "../../唐兩京城坊考/index.html#L3040"
+        }
+      ],
+      "source_text": "次北修行坊。",
+      "link": "../../唐兩京城坊考/index.html#L3040",
+      "description": "次北修行坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第二街」と、材料の記載順（行番号順）から南から第3のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 573.5,
+        "y": 3079.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        794.0,
+        3300.0
+      ]
+    },
+    {
+      "id": "tang-fang-010",
+      "name": "崇業坊",
+      "category": "fang",
+      "column_id": "col-e2",
+      "column_name": "定鼎門街東第二街",
+      "slot": 4,
+      "position_text": "定鼎門街東第二街・南から第4（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3049",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北崇業坊。",
+          "link": "../../唐兩京城坊考/index.html#L3049"
+        }
+      ],
+      "source_text": "次北崇業坊。",
+      "link": "../../唐兩京城坊考/index.html#L3049",
+      "description": "次北崇業坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第二街」と、材料の記載順（行番号順）から南から第4のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 573.5,
+        "y": 2599.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        794.0,
+        2820.0
+      ]
+    },
+    {
+      "id": "tang-fang-011",
+      "name": "修業坊",
+      "category": "fang",
+      "column_id": "col-e2",
+      "column_name": "定鼎門街東第二街",
+      "slot": 5,
+      "position_text": "定鼎門街東第二街・南から第5（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3052",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北修業坊。",
+          "link": "../../唐兩京城坊考/index.html#L3052"
+        }
+      ],
+      "source_text": "次北修業坊。",
+      "link": "../../唐兩京城坊考/index.html#L3052",
+      "description": "次北修業坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第二街」と、材料の記載順（行番号順）から南から第5のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 573.5,
+        "y": 2119.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        794.0,
+        2340.0
+      ]
+    },
+    {
+      "id": "tang-fang-012",
+      "name": "旌善口坊",
+      "category": "fang",
+      "column_id": "col-e2",
+      "column_name": "定鼎門街東第二街",
+      "slot": 6,
+      "position_text": "定鼎門街東第二街・南から第6（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3057",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北旌善口坊。",
+          "link": "../../唐兩京城坊考/index.html#L3057"
+        }
+      ],
+      "source_text": "次北旌善口坊。",
+      "link": "../../唐兩京城坊考/index.html#L3057",
+      "description": "次北旌善口坊。",
+      "name_note": "L3057 徐松原文は「次北旌善口坊」。L3066 張穆校補に「旌善第」と見え、「口」は衍字等の異同の可能性があるが、原文・材料の表記「旌善口坊」をそのまま保持する（要確認）。",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第二街」と、材料の記載順（行番号順）から南から第6のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 573.5,
+        "y": 1639.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        794.0,
+        1860.0
+      ]
+    },
+    {
+      "id": "tang-fang-013",
+      "name": "尚賢坊",
+      "category": "fang",
+      "column_id": "col-e3",
+      "column_name": "定鼎門街東第三街",
+      "slot": 1,
+      "position_text": "定鼎門街東第三街・南から第1（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3070",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "從南第一曰尚賢坊。",
+          "link": "../../唐兩京城坊考/index.html#L3070"
+        }
+      ],
+      "source_text": "從南第一曰尚賢坊。",
+      "link": "../../唐兩京城坊考/index.html#L3070",
+      "description": "從南第一曰尚賢坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第三街」と、材料の記載順（行番号順）から南から第1のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1073.5,
+        "y": 4039.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        1294.0,
+        4260.0
+      ]
+    },
+    {
+      "id": "tang-fang-014",
+      "name": "敦行坊",
+      "category": "fang",
+      "column_id": "col-e3",
+      "column_name": "定鼎門街東第三街",
+      "slot": 2,
+      "position_text": "定鼎門街東第三街・南から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3074",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北敦行坊。",
+          "link": "../../唐兩京城坊考/index.html#L3074"
+        }
+      ],
+      "source_text": "次北敦行坊。",
+      "link": "../../唐兩京城坊考/index.html#L3074",
+      "description": "次北敦行坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第三街」と、材料の記載順（行番号順）から南から第2のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1073.5,
+        "y": 3559.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        1294.0,
+        3780.0
+      ]
+    },
+    {
+      "id": "tang-fang-015",
+      "name": "崇改坊",
+      "category": "fang",
+      "column_id": "col-e3",
+      "column_name": "定鼎門街東第三街",
+      "slot": 3,
+      "position_text": "定鼎門街東第三街・南から第3（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3081",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北崇改坊。",
+          "link": "../../唐兩京城坊考/index.html#L3081"
+        }
+      ],
+      "source_text": "次北崇改坊。",
+      "link": "../../唐兩京城坊考/index.html#L3081",
+      "description": "次北崇改坊。",
+      "name_note": "L3081 徐松原文は「次北崇改坊」。L3083 張穆校補に「東京崇政里」と見え、「改」は「政」の異同の可能性があるが、原文・材料の表記「崇改坊」をそのまま保持する（要確認）。",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第三街」と、材料の記載順（行番号順）から南から第3のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1073.5,
+        "y": 3079.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        1294.0,
+        3300.0
+      ]
+    },
+    {
+      "id": "tang-fang-016",
+      "name": "宣範坊",
+      "category": "fang",
+      "column_id": "col-e3",
+      "column_name": "定鼎門街東第三街",
+      "slot": 4,
+      "position_text": "定鼎門街東第三街・南から第4（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3086",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北宣範坊。",
+          "link": "../../唐兩京城坊考/index.html#L3086"
+        }
+      ],
+      "source_text": "次北宣範坊。",
+      "link": "../../唐兩京城坊考/index.html#L3086",
+      "description": "次北宣範坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第三街」と、材料の記載順（行番号順）から南から第4のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1073.5,
+        "y": 2599.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        1294.0,
+        2820.0
+      ]
+    },
+    {
+      "id": "tang-fang-017",
+      "name": "恭安坊",
+      "category": "fang",
+      "column_id": "col-e3",
+      "column_name": "定鼎門街東第三街",
+      "slot": 5,
+      "position_text": "定鼎門街東第三街・南から第5（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3091",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北恭安坊。",
+          "link": "../../唐兩京城坊考/index.html#L3091"
+        }
+      ],
+      "source_text": "次北恭安坊。",
+      "link": "../../唐兩京城坊考/index.html#L3091",
+      "description": "次北恭安坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第三街」と、材料の記載順（行番号順）から南から第5のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1073.5,
+        "y": 2119.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        1294.0,
+        2340.0
+      ]
+    },
+    {
+      "id": "tang-fang-018",
+      "name": "勸善坊",
+      "category": "fang",
+      "column_id": "col-e3",
+      "column_name": "定鼎門街東第三街",
+      "slot": 6,
+      "position_text": "定鼎門街東第三街・南から第6（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3093",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "太子僕寺。右散騎常侍、舒國公褚無量宅。禮部侍郎賈曾宅。魏奉古宅。王怡宅。次北勸善坊。",
+          "link": "../../唐兩京城坊考/index.html#L3093"
+        }
+      ],
+      "source_text": "太子僕寺。右散騎常侍、舒國公褚無量宅。禮部侍郎賈曾宅。魏奉古宅。王怡宅。次北勸善坊。",
+      "link": "../../唐兩京城坊考/index.html#L3093",
+      "description": "太子僕寺。右散騎常侍、舒國公褚無量宅。禮部侍郎賈曾宅。魏奉古宅。王怡宅。次北勸善坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第三街」と、材料の記載順（行番号順）から南から第6のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1073.5,
+        "y": 1639.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        1294.0,
+        1860.0
+      ]
+    },
+    {
+      "id": "tang-fang-019",
+      "name": "惠訓坊",
+      "category": "fang",
+      "column_id": "col-e3",
+      "column_name": "定鼎門街東第三街",
+      "slot": 7,
+      "position_text": "定鼎門街東第三街・南から第7（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3098",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北惠訓坊。",
+          "link": "../../唐兩京城坊考/index.html#L3098"
+        }
+      ],
+      "source_text": "次北惠訓坊。",
+      "link": "../../唐兩京城坊考/index.html#L3098",
+      "description": "次北惠訓坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第三街」と、材料の記載順（行番号順）から南から第7のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1073.5,
+        "y": 1159.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        1294.0,
+        1380.0
+      ]
+    },
+    {
+      "id": "tang-fang-020",
+      "name": "歸德坊",
+      "category": "fang",
+      "column_id": "col-e4",
+      "column_name": "定鼎門街東第四街（長夏門之西街）",
+      "slot": 1,
+      "position_text": "定鼎門街東第四街（長夏門之西街）・南から第1（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3112",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "即長夏門之西街，從南第一曰歸德坊。",
+          "link": "../../唐兩京城坊考/index.html#L3112"
+        }
+      ],
+      "source_text": "即長夏門之西街，從南第一曰歸德坊。",
+      "link": "../../唐兩京城坊考/index.html#L3112",
+      "description": "即長夏門之西街，從南第一曰歸德坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第四街（長夏門之西街）」と、材料の記載順（行番号順）から南から第1のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1573.5,
+        "y": 4039.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        1794.0,
+        4260.0
+      ]
+    },
+    {
+      "id": "tang-fang-021",
+      "name": "康俗坊",
+      "category": "fang",
+      "column_id": "col-e4",
+      "column_name": "定鼎門街東第四街（長夏門之西街）",
+      "slot": 2,
+      "position_text": "定鼎門街東第四街（長夏門之西街）・南から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3124",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北康俗坊。",
+          "link": "../../唐兩京城坊考/index.html#L3124"
+        }
+      ],
+      "source_text": "次北康俗坊。",
+      "link": "../../唐兩京城坊考/index.html#L3124",
+      "description": "次北康俗坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第四街（長夏門之西街）」と、材料の記載順（行番号順）から南から第2のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1573.5,
+        "y": 3559.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        1794.0,
+        3780.0
+      ]
+    },
+    {
+      "id": "tang-fang-022",
+      "name": "敦化坊",
+      "category": "fang",
+      "column_id": "col-e4",
+      "column_name": "定鼎門街東第四街（長夏門之西街）",
+      "slot": 3,
+      "position_text": "定鼎門街東第四街（長夏門之西街）・南から第3（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3132",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北敦化坊。",
+          "link": "../../唐兩京城坊考/index.html#L3132"
+        }
+      ],
+      "source_text": "次北敦化坊。",
+      "link": "../../唐兩京城坊考/index.html#L3132",
+      "description": "次北敦化坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第四街（長夏門之西街）」と、材料の記載順（行番号順）から南から第3のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1573.5,
+        "y": 3079.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        1794.0,
+        3300.0
+      ]
+    },
+    {
+      "id": "tang-fang-023",
+      "name": "道化坊",
+      "category": "fang",
+      "column_id": "col-e4",
+      "column_name": "定鼎門街東第四街（長夏門之西街）",
+      "slot": 4,
+      "position_text": "定鼎門街東第四街（長夏門之西街）・南から第4（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3146",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北道化坊。",
+          "link": "../../唐兩京城坊考/index.html#L3146"
+        }
+      ],
+      "source_text": "次北道化坊。",
+      "link": "../../唐兩京城坊考/index.html#L3146",
+      "description": "次北道化坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第四街（長夏門之西街）」と、材料の記載順（行番号順）から南から第4のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1573.5,
+        "y": 2599.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        1794.0,
+        2820.0
+      ]
+    },
+    {
+      "id": "tang-fang-024",
+      "name": "溫柔坊",
+      "category": "fang",
+      "column_id": "col-e4",
+      "column_name": "定鼎門街東第四街（長夏門之西街）",
+      "slot": 5,
+      "position_text": "定鼎門街東第四街（長夏門之西街）・南から第5（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3156",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北溫柔坊。",
+          "link": "../../唐兩京城坊考/index.html#L3156"
+        }
+      ],
+      "source_text": "次北溫柔坊。",
+      "link": "../../唐兩京城坊考/index.html#L3156",
+      "description": "次北溫柔坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第四街（長夏門之西街）」と、材料の記載順（行番号順）から南から第5のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1573.5,
+        "y": 2119.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        1794.0,
+        2340.0
+      ]
+    },
+    {
+      "id": "tang-fang-025",
+      "name": "擇善坊",
+      "category": "fang",
+      "column_id": "col-e4",
+      "column_name": "定鼎門街東第四街（長夏門之西街）",
+      "slot": 6,
+      "position_text": "定鼎門街東第四街（長夏門之西街）・南から第6（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3161",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北擇善坊。",
+          "link": "../../唐兩京城坊考/index.html#L3161"
+        }
+      ],
+      "source_text": "次北擇善坊。",
+      "link": "../../唐兩京城坊考/index.html#L3161",
+      "description": "次北擇善坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第四街（長夏門之西街）」と、材料の記載順（行番号順）から南から第6のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1573.5,
+        "y": 1639.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        1794.0,
+        1860.0
+      ]
+    },
+    {
+      "id": "tang-fang-026",
+      "name": "道德坊",
+      "category": "fang",
+      "column_id": "col-e4",
+      "column_name": "定鼎門街東第四街（長夏門之西街）",
+      "slot": 7,
+      "position_text": "定鼎門街東第四街（長夏門之西街）・南から第7（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3167",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "====次北道德坊。====v",
+          "link": "../../唐兩京城坊考/index.html#L3167"
+        }
+      ],
+      "source_text": "====次北道德坊。====v",
+      "link": "../../唐兩京城坊考/index.html#L3167",
+      "description": "====次北道德坊。====v",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街東第四街（長夏門之西街）」と、材料の記載順（行番号順）から南から第7のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1573.5,
+        "y": 1159.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        1794.0,
+        1380.0
+      ]
+    },
+    {
+      "id": "tang-fang-027",
+      "name": "仁和坊",
+      "category": "fang",
+      "column_id": "col-cx1",
+      "column_name": "長夏門之東第一街",
+      "slot": 1,
+      "position_text": "長夏門之東第一街・南から第1（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3177",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "從南第一曰仁和坊。",
+          "link": "../../唐兩京城坊考/index.html#L3177"
+        }
+      ],
+      "source_text": "從南第一曰仁和坊。",
+      "link": "../../唐兩京城坊考/index.html#L3177",
+      "description": "從南第一曰仁和坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第一街」と、材料の記載順（行番号順）から南から第1のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2073.5,
+        "y": 4039.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2294.0,
+        4260.0
+      ]
+    },
+    {
+      "id": "tang-fang-028",
+      "name": "正俗坊",
+      "category": "fang",
+      "column_id": "col-cx1",
+      "column_name": "長夏門之東第一街",
+      "slot": 2,
+      "position_text": "長夏門之東第一街・南から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3187",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北正俗坊。",
+          "link": "../../唐兩京城坊考/index.html#L3187"
+        }
+      ],
+      "source_text": "次北正俗坊。",
+      "link": "../../唐兩京城坊考/index.html#L3187",
+      "description": "次北正俗坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第一街」と、材料の記載順（行番号順）から南から第2のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2073.5,
+        "y": 3559.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2294.0,
+        3780.0
+      ]
+    },
+    {
+      "id": "tang-fang-029",
+      "name": "永豐坊",
+      "category": "fang",
+      "column_id": "col-cx1",
+      "column_name": "長夏門之東第一街",
+      "slot": 3,
+      "position_text": "長夏門之東第一街・南から第3（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3191",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北永豐坊。",
+          "link": "../../唐兩京城坊考/index.html#L3191"
+        }
+      ],
+      "source_text": "次北永豐坊。",
+      "link": "../../唐兩京城坊考/index.html#L3191",
+      "description": "次北永豐坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第一街」と、材料の記載順（行番号順）から南から第3のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2073.5,
+        "y": 3079.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2294.0,
+        3300.0
+      ]
+    },
+    {
+      "id": "tang-fang-030",
+      "name": "修善坊",
+      "category": "fang",
+      "column_id": "col-cx1",
+      "column_name": "長夏門之東第一街",
+      "slot": 4,
+      "position_text": "長夏門之東第一街・南から第4（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3198",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北修善坊。",
+          "link": "../../唐兩京城坊考/index.html#L3198"
+        }
+      ],
+      "source_text": "次北修善坊。",
+      "link": "../../唐兩京城坊考/index.html#L3198",
+      "description": "次北修善坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第一街」と、材料の記載順（行番号順）から南から第4のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2073.5,
+        "y": 2599.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2294.0,
+        2820.0
+      ]
+    },
+    {
+      "id": "tang-fang-031",
+      "name": "思順坊",
+      "category": "fang",
+      "column_id": "col-cx1",
+      "column_name": "長夏門之東第一街",
+      "slot": 5,
+      "position_text": "長夏門之東第一街・南から第5（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3202",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北思順坊。",
+          "link": "../../唐兩京城坊考/index.html#L3202"
+        }
+      ],
+      "source_text": "次北思順坊。",
+      "link": "../../唐兩京城坊考/index.html#L3202",
+      "description": "次北思順坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第一街」と、材料の記載順（行番号順）から南から第5のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2073.5,
+        "y": 2119.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2294.0,
+        2340.0
+      ]
+    },
+    {
+      "id": "tang-fang-032",
+      "name": "福善坊",
+      "category": "fang",
+      "column_id": "col-cx1",
+      "column_name": "長夏門之東第一街",
+      "slot": 6,
+      "position_text": "長夏門之東第一街・南から第6（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3206",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北福善坊。",
+          "link": "../../唐兩京城坊考/index.html#L3206"
+        }
+      ],
+      "source_text": "次北福善坊。",
+      "link": "../../唐兩京城坊考/index.html#L3206",
+      "description": "次北福善坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第一街」と、材料の記載順（行番号順）から南から第6のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2073.5,
+        "y": 1639.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2294.0,
+        1860.0
+      ]
+    },
+    {
+      "id": "tang-fang-033",
+      "name": "惠和坊",
+      "category": "fang",
+      "column_id": "col-cx1",
+      "column_name": "長夏門之東第一街",
+      "slot": 7,
+      "position_text": "長夏門之東第一街・南から第7（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3208",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北惠和坊。",
+          "link": "../../唐兩京城坊考/index.html#L3208"
+        }
+      ],
+      "source_text": "次北惠和坊。",
+      "link": "../../唐兩京城坊考/index.html#L3208",
+      "description": "次北惠和坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第一街」と、材料の記載順（行番号順）から南から第7のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2073.5,
+        "y": 1159.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2294.0,
+        1380.0
+      ]
+    },
+    {
+      "id": "tang-fang-034",
+      "name": "安眾坊",
+      "category": "fang",
+      "column_id": "col-cx1",
+      "column_name": "長夏門之東第一街",
+      "slot": 8,
+      "position_text": "長夏門之東第一街・南から第8（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3212",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北安眾坊。",
+          "link": "../../唐兩京城坊考/index.html#L3212"
+        }
+      ],
+      "source_text": "次北安眾坊。",
+      "link": "../../唐兩京城坊考/index.html#L3212",
+      "description": "次北安眾坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第一街」と、材料の記載順（行番号順）から南から第8のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2073.5,
+        "y": 679.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2294.0,
+        900.0
+      ]
+    },
+    {
+      "id": "tang-fang-035",
+      "name": "興教坊",
+      "category": "fang",
+      "column_id": "col-cx2",
+      "column_name": "長夏門之東第二街",
+      "slot": 1,
+      "position_text": "長夏門之東第二街・南から第1（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3221",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "長夏門之東第二街，從南第一曰興教坊。",
+          "link": "../../唐兩京城坊考/index.html#L3221"
+        }
+      ],
+      "source_text": "長夏門之東第二街，從南第一曰興教坊。",
+      "link": "../../唐兩京城坊考/index.html#L3221",
+      "description": "長夏門之東第二街，從南第一曰興教坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第二街」と、材料の記載順（行番号順）から南から第1のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2573.5,
+        "y": 4039.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2794.0,
+        4260.0
+      ]
+    },
+    {
+      "id": "tang-fang-036",
+      "name": "宣教坊",
+      "category": "fang",
+      "column_id": "col-cx2",
+      "column_name": "長夏門之東第二街",
+      "slot": 2,
+      "position_text": "長夏門之東第二街・南から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3227",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北宣教坊。",
+          "link": "../../唐兩京城坊考/index.html#L3227"
+        }
+      ],
+      "source_text": "次北宣教坊。",
+      "link": "../../唐兩京城坊考/index.html#L3227",
+      "description": "次北宣教坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第二街」と、材料の記載順（行番号順）から南から第2のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2573.5,
+        "y": 3559.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2794.0,
+        3780.0
+      ]
+    },
+    {
+      "id": "tang-fang-037",
+      "name": "陶化坊",
+      "category": "fang",
+      "column_id": "col-cx2",
+      "column_name": "長夏門之東第二街",
+      "slot": 3,
+      "position_text": "長夏門之東第二街・南から第3（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3239",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北陶化坊。",
+          "link": "../../唐兩京城坊考/index.html#L3239"
+        }
+      ],
+      "source_text": "次北陶化坊。",
+      "link": "../../唐兩京城坊考/index.html#L3239",
+      "description": "次北陶化坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第二街」と、材料の記載順（行番号順）から南から第3のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2573.5,
+        "y": 3079.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2794.0,
+        3300.0
+      ]
+    },
+    {
+      "id": "tang-fang-038",
+      "name": "嘉善坊",
+      "category": "fang",
+      "column_id": "col-cx2",
+      "column_name": "長夏門之東第二街",
+      "slot": 4,
+      "position_text": "長夏門之東第二街・南から第4（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3249",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北嘉善坊。",
+          "link": "../../唐兩京城坊考/index.html#L3249"
+        }
+      ],
+      "source_text": "次北嘉善坊。",
+      "link": "../../唐兩京城坊考/index.html#L3249",
+      "description": "次北嘉善坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第二街」と、材料の記載順（行番号順）から南から第4のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2573.5,
+        "y": 2599.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2794.0,
+        2820.0
+      ]
+    },
+    {
+      "id": "tang-fang-039",
+      "name": "通利坊",
+      "category": "fang",
+      "column_id": "col-cx2",
+      "column_name": "長夏門之東第二街",
+      "slot": 6,
+      "position_text": "長夏門之東第二街・南から第6（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3259",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北通利坊。",
+          "link": "../../唐兩京城坊考/index.html#L3259"
+        }
+      ],
+      "source_text": "次北通利坊。",
+      "link": "../../唐兩京城坊考/index.html#L3259",
+      "description": "次北通利坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第二街」と、材料の記載順（行番号順）から南から第6のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2573.5,
+        "y": 1639.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2794.0,
+        1860.0
+      ]
+    },
+    {
+      "id": "tang-fang-040",
+      "name": "慈惠坊",
+      "category": "fang",
+      "column_id": "col-cx2",
+      "column_name": "長夏門之東第二街",
+      "slot": 7,
+      "position_text": "長夏門之東第二街・南から第7（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3266",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北慈惠坊。",
+          "link": "../../唐兩京城坊考/index.html#L3266"
+        }
+      ],
+      "source_text": "次北慈惠坊。",
+      "link": "../../唐兩京城坊考/index.html#L3266",
+      "description": "次北慈惠坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第二街」と、材料の記載順（行番号順）から南から第7のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2573.5,
+        "y": 1159.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2794.0,
+        1380.0
+      ]
+    },
+    {
+      "id": "tang-fang-041",
+      "name": "嘉慶坊",
+      "category": "fang",
+      "column_id": "col-cx3",
+      "column_name": "長夏門之東第三街",
+      "slot": 1,
+      "position_text": "長夏門之東第三街・南から第1（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3275",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "從南第一曰嘉慶坊。",
+          "link": "../../唐兩京城坊考/index.html#L3275"
+        }
+      ],
+      "source_text": "從南第一曰嘉慶坊。",
+      "link": "../../唐兩京城坊考/index.html#L3275",
+      "description": "從南第一曰嘉慶坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第三街」と、材料の記載順（行番号順）から南から第1のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3073.5,
+        "y": 4039.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3294.0,
+        4260.0
+      ]
+    },
+    {
+      "id": "tang-fang-042",
+      "name": "集賢坊",
+      "category": "fang",
+      "column_id": "col-cx3",
+      "column_name": "長夏門之東第三街",
+      "slot": 2,
+      "position_text": "長夏門之東第三街・南から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3277",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北集賢坊。",
+          "link": "../../唐兩京城坊考/index.html#L3277"
+        }
+      ],
+      "source_text": "次北集賢坊。",
+      "link": "../../唐兩京城坊考/index.html#L3277",
+      "description": "次北集賢坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第三街」と、材料の記載順（行番号順）から南から第2のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3073.5,
+        "y": 3559.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3294.0,
+        3780.0
+      ]
+    },
+    {
+      "id": "tang-fang-043",
+      "name": "尊賢坊",
+      "category": "fang",
+      "column_id": "col-cx3",
+      "column_name": "長夏門之東第三街",
+      "slot": 3,
+      "position_text": "長夏門之東第三街・南から第3（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3283",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北尊賢坊。",
+          "link": "../../唐兩京城坊考/index.html#L3283"
+        }
+      ],
+      "source_text": "次北尊賢坊。",
+      "link": "../../唐兩京城坊考/index.html#L3283",
+      "description": "次北尊賢坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第三街」と、材料の記載順（行番号順）から南から第3のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3073.5,
+        "y": 3079.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3294.0,
+        3300.0
+      ]
+    },
+    {
+      "id": "tang-fang-044",
+      "name": "章善坊",
+      "category": "fang",
+      "column_id": "col-cx3",
+      "column_name": "長夏門之東第三街",
+      "slot": 4,
+      "position_text": "長夏門之東第三街・南から第4（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3290",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北章善坊。",
+          "link": "../../唐兩京城坊考/index.html#L3290"
+        }
+      ],
+      "source_text": "次北章善坊。",
+      "link": "../../唐兩京城坊考/index.html#L3290",
+      "description": "次北章善坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第三街」と、材料の記載順（行番号順）から南から第4のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3073.5,
+        "y": 2599.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3294.0,
+        2820.0
+      ]
+    },
+    {
+      "id": "tang-fang-045",
+      "name": "永泰坊",
+      "category": "fang",
+      "column_id": "col-cx3",
+      "column_name": "長夏門之東第三街",
+      "slot": 5,
+      "position_text": "長夏門之東第三街・南から第5（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3295",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北永泰坊。",
+          "link": "../../唐兩京城坊考/index.html#L3295"
+        }
+      ],
+      "source_text": "次北永泰坊。",
+      "link": "../../唐兩京城坊考/index.html#L3295",
+      "description": "次北永泰坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第三街」と、材料の記載順（行番号順）から南から第5のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3073.5,
+        "y": 2119.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3294.0,
+        2340.0
+      ]
+    },
+    {
+      "id": "tang-fang-046",
+      "name": "臨闐坊",
+      "category": "fang",
+      "column_id": "col-cx3",
+      "column_name": "長夏門之東第三街",
+      "slot": 6,
+      "position_text": "長夏門之東第三街・南から第6（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3301",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北臨闐坊。",
+          "link": "../../唐兩京城坊考/index.html#L3301"
+        }
+      ],
+      "source_text": "次北臨闐坊。",
+      "link": "../../唐兩京城坊考/index.html#L3301",
+      "description": "次北臨闐坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第三街」と、材料の記載順（行番号順）から南から第6のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3073.5,
+        "y": 1639.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3294.0,
+        1860.0
+      ]
+    },
+    {
+      "id": "tang-fang-047",
+      "name": "廷福坊",
+      "category": "fang",
+      "column_id": "col-cx3",
+      "column_name": "長夏門之東第三街",
+      "slot": 7,
+      "position_text": "長夏門之東第三街・南から第7（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3302",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北廷福坊。",
+          "link": "../../唐兩京城坊考/index.html#L3302"
+        }
+      ],
+      "source_text": "次北廷福坊。",
+      "link": "../../唐兩京城坊考/index.html#L3302",
+      "description": "次北廷福坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第三街」と、材料の記載順（行番号順）から南から第7のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3073.5,
+        "y": 1159.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3294.0,
+        1380.0
+      ]
+    },
+    {
+      "id": "tang-fang-048",
+      "name": "富教坊",
+      "category": "fang",
+      "column_id": "col-cx3",
+      "column_name": "長夏門之東第三街",
+      "slot": 8,
+      "position_text": "長夏門之東第三街・南から第8（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3305",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北富教坊。",
+          "link": "../../唐兩京城坊考/index.html#L3305"
+        }
+      ],
+      "source_text": "次北富教坊。",
+      "link": "../../唐兩京城坊考/index.html#L3305",
+      "description": "次北富教坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第三街」と、材料の記載順（行番号順）から南から第8のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3073.5,
+        "y": 679.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3294.0,
+        900.0
+      ]
+    },
+    {
+      "id": "tang-fang-049",
+      "name": "詢善坊",
+      "category": "fang",
+      "column_id": "col-cx3",
+      "column_name": "長夏門之東第三街",
+      "slot": 9,
+      "position_text": "長夏門之東第三街・南から第9（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3306",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北詢善坊。",
+          "link": "../../唐兩京城坊考/index.html#L3306"
+        }
+      ],
+      "source_text": "次北詢善坊。",
+      "link": "../../唐兩京城坊考/index.html#L3306",
+      "description": "次北詢善坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第三街」と、材料の記載順（行番号順）から南から第9のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3073.5,
+        "y": 199.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3294.0,
+        420.0
+      ]
+    },
+    {
+      "id": "tang-fang-050",
+      "name": "崇讓坊",
+      "category": "fang",
+      "column_id": "col-cx4",
+      "column_name": "長夏門之東第四街",
+      "slot": 1,
+      "position_text": "長夏門之東第四街・南から第1（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3311",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "長夏門之東第四街，從南第一曰崇讓坊。",
+          "link": "../../唐兩京城坊考/index.html#L3311"
+        }
+      ],
+      "source_text": "長夏門之東第四街，從南第一曰崇讓坊。",
+      "link": "../../唐兩京城坊考/index.html#L3311",
+      "description": "長夏門之東第四街，從南第一曰崇讓坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第四街」と、材料の記載順（行番号順）から南から第1のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3573.5,
+        "y": 4039.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3794.0,
+        4260.0
+      ]
+    },
+    {
+      "id": "tang-fang-051",
+      "name": "履道坊",
+      "category": "fang",
+      "column_id": "col-cx4",
+      "column_name": "長夏門之東第四街",
+      "slot": 2,
+      "position_text": "長夏門之東第四街・南から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3324",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北履道坊。",
+          "link": "../../唐兩京城坊考/index.html#L3324"
+        }
+      ],
+      "source_text": "次北履道坊。",
+      "link": "../../唐兩京城坊考/index.html#L3324",
+      "description": "次北履道坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第四街」と、材料の記載順（行番号順）から南から第2のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3573.5,
+        "y": 3559.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3794.0,
+        3780.0
+      ]
+    },
+    {
+      "id": "tang-fang-052",
+      "name": "履信坊",
+      "category": "fang",
+      "column_id": "col-cx4",
+      "column_name": "長夏門之東第四街",
+      "slot": 3,
+      "position_text": "長夏門之東第四街・南から第3（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3333",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北履信坊。",
+          "link": "../../唐兩京城坊考/index.html#L3333"
+        }
+      ],
+      "source_text": "次北履信坊。",
+      "link": "../../唐兩京城坊考/index.html#L3333",
+      "description": "次北履信坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第四街」と、材料の記載順（行番号順）から南から第3のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3573.5,
+        "y": 3079.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3794.0,
+        3300.0
+      ]
+    },
+    {
+      "id": "tang-fang-053",
+      "name": "會節坊",
+      "category": "fang",
+      "column_id": "col-cx4",
+      "column_name": "長夏門之東第四街",
+      "slot": 4,
+      "position_text": "長夏門之東第四街・南から第4（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3353",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北會節坊。",
+          "link": "../../唐兩京城坊考/index.html#L3353"
+        }
+      ],
+      "source_text": "次北會節坊。",
+      "link": "../../唐兩京城坊考/index.html#L3353",
+      "description": "次北會節坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第四街」と、材料の記載順（行番号順）から南から第4のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3573.5,
+        "y": 2599.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3794.0,
+        2820.0
+      ]
+    },
+    {
+      "id": "tang-fang-054",
+      "name": "綏福坊",
+      "category": "fang",
+      "column_id": "col-cx4",
+      "column_name": "長夏門之東第四街",
+      "slot": 5,
+      "position_text": "長夏門之東第四街・南から第5（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3358",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北綏福坊。",
+          "link": "../../唐兩京城坊考/index.html#L3358"
+        }
+      ],
+      "source_text": "次北綏福坊。",
+      "link": "../../唐兩京城坊考/index.html#L3358",
+      "description": "次北綏福坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第四街」と、材料の記載順（行番号順）から南から第5のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3573.5,
+        "y": 2119.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3794.0,
+        2340.0
+      ]
+    },
+    {
+      "id": "tang-fang-055",
+      "name": "從善坊",
+      "category": "fang",
+      "column_id": "col-cx4",
+      "column_name": "長夏門之東第四街",
+      "slot": 6,
+      "position_text": "長夏門之東第四街・南から第6（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3361",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北從善坊。",
+          "link": "../../唐兩京城坊考/index.html#L3361"
+        }
+      ],
+      "source_text": "次北從善坊。",
+      "link": "../../唐兩京城坊考/index.html#L3361",
+      "description": "次北從善坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第四街」と、材料の記載順（行番号順）から南から第6のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3573.5,
+        "y": 1639.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3794.0,
+        1860.0
+      ]
+    },
+    {
+      "id": "tang-fang-056",
+      "name": "睦仁坊",
+      "category": "fang",
+      "column_id": "col-cx4",
+      "column_name": "長夏門之東第四街",
+      "slot": 7,
+      "position_text": "長夏門之東第四街・南から第7（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3373",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北睦仁坊。",
+          "link": "../../唐兩京城坊考/index.html#L3373"
+        }
+      ],
+      "source_text": "次北睦仁坊。",
+      "link": "../../唐兩京城坊考/index.html#L3373",
+      "description": "次北睦仁坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第四街」と、材料の記載順（行番号順）から南から第7のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3573.5,
+        "y": 1159.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3794.0,
+        1380.0
+      ]
+    },
+    {
+      "id": "tang-fang-057",
+      "name": "嘉猷坊",
+      "category": "fang",
+      "column_id": "col-cx4",
+      "column_name": "長夏門之東第四街",
+      "slot": 8,
+      "position_text": "長夏門之東第四街・南から第8（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3375",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北嘉猷坊。",
+          "link": "../../唐兩京城坊考/index.html#L3375"
+        }
+      ],
+      "source_text": "次北嘉猷坊。",
+      "link": "../../唐兩京城坊考/index.html#L3375",
+      "description": "次北嘉猷坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第四街」と、材料の記載順（行番号順）から南から第8のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3573.5,
+        "y": 679.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3794.0,
+        900.0
+      ]
+    },
+    {
+      "id": "tang-fang-058",
+      "name": "里仁坊",
+      "category": "fang",
+      "column_id": "col-cx5",
+      "column_name": "長夏門之東第五街",
+      "slot": 1,
+      "position_text": "長夏門之東第五街・南から第1（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3378",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "長夏門之東第五街，從南第一曰里仁坊。",
+          "link": "../../唐兩京城坊考/index.html#L3378"
+        }
+      ],
+      "source_text": "長夏門之東第五街，從南第一曰里仁坊。",
+      "link": "../../唐兩京城坊考/index.html#L3378",
+      "description": "長夏門之東第五街，從南第一曰里仁坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第五街」と、材料の記載順（行番号順）から南から第1のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 4073.5,
+        "y": 4039.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        4294.0,
+        4260.0
+      ]
+    },
+    {
+      "id": "tang-fang-059",
+      "name": "永通坊",
+      "category": "fang",
+      "column_id": "col-cx5",
+      "column_name": "長夏門之東第五街",
+      "slot": 2,
+      "position_text": "長夏門之東第五街・南から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3379",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北永通坊。",
+          "link": "../../唐兩京城坊考/index.html#L3379"
+        }
+      ],
+      "source_text": "次北永通坊。",
+      "link": "../../唐兩京城坊考/index.html#L3379",
+      "description": "次北永通坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第五街」と、材料の記載順（行番号順）から南から第2のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 4073.5,
+        "y": 3559.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        4294.0,
+        3780.0
+      ]
+    },
+    {
+      "id": "tang-fang-060",
+      "name": "利仁坊",
+      "category": "fang",
+      "column_id": "col-cx5",
+      "column_name": "長夏門之東第五街",
+      "slot": 3,
+      "position_text": "長夏門之東第五街・南から第3（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3383",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北利仁坊。",
+          "link": "../../唐兩京城坊考/index.html#L3383"
+        }
+      ],
+      "source_text": "次北利仁坊。",
+      "link": "../../唐兩京城坊考/index.html#L3383",
+      "description": "次北利仁坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第五街」と、材料の記載順（行番号順）から南から第3のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 4073.5,
+        "y": 3079.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        4294.0,
+        3300.0
+      ]
+    },
+    {
+      "id": "tang-fang-061",
+      "name": "歸仁坊",
+      "category": "fang",
+      "column_id": "col-cx5",
+      "column_name": "長夏門之東第五街",
+      "slot": 4,
+      "position_text": "長夏門之東第五街・南から第4（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3386",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北歸仁坊。",
+          "link": "../../唐兩京城坊考/index.html#L3386"
+        }
+      ],
+      "source_text": "次北歸仁坊。",
+      "link": "../../唐兩京城坊考/index.html#L3386",
+      "description": "次北歸仁坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第五街」と、材料の記載順（行番号順）から南から第4のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 4073.5,
+        "y": 2599.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        4294.0,
+        2820.0
+      ]
+    },
+    {
+      "id": "tang-fang-062",
+      "name": "懷仁坊",
+      "category": "fang",
+      "column_id": "col-cx5",
+      "column_name": "長夏門之東第五街",
+      "slot": 5,
+      "position_text": "長夏門之東第五街・南から第5（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3391",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北懷仁坊。",
+          "link": "../../唐兩京城坊考/index.html#L3391"
+        }
+      ],
+      "source_text": "次北懷仁坊。",
+      "link": "../../唐兩京城坊考/index.html#L3391",
+      "description": "次北懷仁坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第五街」と、材料の記載順（行番号順）から南から第5のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 4073.5,
+        "y": 2119.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        4294.0,
+        2340.0
+      ]
+    },
+    {
+      "id": "tang-fang-063",
+      "name": "仁風坊",
+      "category": "fang",
+      "column_id": "col-cx5",
+      "column_name": "長夏門之東第五街",
+      "slot": 6,
+      "position_text": "長夏門之東第五街・南から第6（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3395",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北仁風坊。",
+          "link": "../../唐兩京城坊考/index.html#L3395"
+        }
+      ],
+      "source_text": "次北仁風坊。",
+      "link": "../../唐兩京城坊考/index.html#L3395",
+      "description": "次北仁風坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第五街」と、材料の記載順（行番号順）から南から第6のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 4073.5,
+        "y": 1639.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        4294.0,
+        1860.0
+      ]
+    },
+    {
+      "id": "tang-fang-064",
+      "name": "靜仁坊",
+      "category": "fang",
+      "column_id": "col-cx5",
+      "column_name": "長夏門之東第五街",
+      "slot": 7,
+      "position_text": "長夏門之東第五街・南から第7（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3400",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北靜仁坊。",
+          "link": "../../唐兩京城坊考/index.html#L3400"
+        }
+      ],
+      "source_text": "次北靜仁坊。",
+      "link": "../../唐兩京城坊考/index.html#L3400",
+      "description": "次北靜仁坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第五街」と、材料の記載順（行番号順）から南から第7のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 4073.5,
+        "y": 1159.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        4294.0,
+        1380.0
+      ]
+    },
+    {
+      "id": "tang-fang-065",
+      "name": "廷慶坊",
+      "category": "fang",
+      "column_id": "col-cx5",
+      "column_name": "長夏門之東第五街",
+      "slot": 8,
+      "position_text": "長夏門之東第五街・南から第8（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3402",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北廷慶坊。",
+          "link": "../../唐兩京城坊考/index.html#L3402"
+        }
+      ],
+      "source_text": "次北廷慶坊。",
+      "link": "../../唐兩京城坊考/index.html#L3402",
+      "description": "次北廷慶坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「長夏門之東第五街」と、材料の記載順（行番号順）から南から第8のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 4073.5,
+        "y": 679.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        4294.0,
+        900.0
+      ]
+    },
+    {
+      "id": "tang-fang-066",
+      "name": "寧人坊",
+      "category": "fang",
+      "column_id": "col-w1",
+      "column_name": "定鼎門街西第一街",
+      "slot": 1,
+      "position_text": "定鼎門街西第一街・南から第1（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3405",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "定鼎門街西，從南第一曰寧人坊。",
+          "link": "../../唐兩京城坊考/index.html#L3405"
+        }
+      ],
+      "source_text": "定鼎門街西，從南第一曰寧人坊。",
+      "link": "../../唐兩京城坊考/index.html#L3405",
+      "description": "定鼎門街西，從南第一曰寧人坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街西第一街」と、材料の記載順（行番号順）から南から第1のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": -514.5,
+        "y": 4039.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        -294.0,
+        4260.0
+      ]
+    },
+    {
+      "id": "tang-fang-067",
+      "name": "寬政坊",
+      "category": "fang",
+      "column_id": "col-w1",
+      "column_name": "定鼎門街西第一街",
+      "slot": 2,
+      "position_text": "定鼎門街西第一街・南から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3411",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北寬政坊。",
+          "link": "../../唐兩京城坊考/index.html#L3411"
+        }
+      ],
+      "source_text": "次北寬政坊。",
+      "link": "../../唐兩京城坊考/index.html#L3411",
+      "description": "次北寬政坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街西第一街」と、材料の記載順（行番号順）から南から第2のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": -514.5,
+        "y": 3559.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        -294.0,
+        3780.0
+      ]
+    },
+    {
+      "id": "tang-fang-068",
+      "name": "淳風坊",
+      "category": "fang",
+      "column_id": "col-w1",
+      "column_name": "定鼎門街西第一街",
+      "slot": 3,
+      "position_text": "定鼎門街西第一街・南から第3（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3419",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北淳風坊。",
+          "link": "../../唐兩京城坊考/index.html#L3419"
+        }
+      ],
+      "source_text": "次北淳風坊。",
+      "link": "../../唐兩京城坊考/index.html#L3419",
+      "description": "次北淳風坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街西第一街」と、材料の記載順（行番号順）から南から第3のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": -514.5,
+        "y": 3079.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        -294.0,
+        3300.0
+      ]
+    },
+    {
+      "id": "tang-fang-069",
+      "name": "宣風坊",
+      "category": "fang",
+      "column_id": "col-w1",
+      "column_name": "定鼎門街西第一街",
+      "slot": 4,
+      "position_text": "定鼎門街西第一街・南から第4（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3423",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北宣風坊。",
+          "link": "../../唐兩京城坊考/index.html#L3423"
+        }
+      ],
+      "source_text": "次北宣風坊。",
+      "link": "../../唐兩京城坊考/index.html#L3423",
+      "description": "次北宣風坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街西第一街」と、材料の記載順（行番号順）から南から第4のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": -514.5,
+        "y": 2599.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        -294.0,
+        2820.0
+      ]
+    },
+    {
+      "id": "tang-fang-070",
+      "name": "觀德坊",
+      "category": "fang",
+      "column_id": "col-w1",
+      "column_name": "定鼎門街西第一街",
+      "slot": 5,
+      "position_text": "定鼎門街西第一街・南から第5（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3429",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北觀德坊。",
+          "link": "../../唐兩京城坊考/index.html#L3429"
+        }
+      ],
+      "source_text": "次北觀德坊。",
+      "link": "../../唐兩京城坊考/index.html#L3429",
+      "description": "次北觀德坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街西第一街」と、材料の記載順（行番号順）から南から第5のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": -514.5,
+        "y": 2119.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        -294.0,
+        2340.0
+      ]
+    },
+    {
+      "id": "tang-fang-071",
+      "name": "積善坊",
+      "category": "fang",
+      "column_id": "col-w1",
+      "column_name": "定鼎門街西第一街",
+      "slot": 6,
+      "position_text": "定鼎門街西第一街・南から第6（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3433",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北積善坊。",
+          "link": "../../唐兩京城坊考/index.html#L3433"
+        }
+      ],
+      "source_text": "次北積善坊。",
+      "link": "../../唐兩京城坊考/index.html#L3433",
+      "description": "次北積善坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街西第一街」と、材料の記載順（行番号順）から南から第6のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": -514.5,
+        "y": 1639.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        -294.0,
+        1860.0
+      ]
+    },
+    {
+      "id": "tang-fang-072",
+      "name": "從政坊",
+      "category": "fang",
+      "column_id": "col-w2",
+      "column_name": "定鼎門街西第二街",
+      "slot": 1,
+      "position_text": "定鼎門街西第二街・南から第1（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3451",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "從南第一曰從政坊。",
+          "link": "../../唐兩京城坊考/index.html#L3451"
+        }
+      ],
+      "source_text": "從南第一曰從政坊。",
+      "link": "../../唐兩京城坊考/index.html#L3451",
+      "description": "從南第一曰從政坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街西第二街」と、材料の記載順（行番号順）から南から第1のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": -1014.5,
+        "y": 4039.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        -794.0,
+        4260.0
+      ]
+    },
+    {
+      "id": "tang-fang-073",
+      "name": "大同坊",
+      "category": "fang",
+      "column_id": "col-w2",
+      "column_name": "定鼎門街西第二街",
+      "slot": 2,
+      "position_text": "定鼎門街西第二街・南から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3453",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北大同坊。",
+          "link": "../../唐兩京城坊考/index.html#L3453"
+        }
+      ],
+      "source_text": "次北大同坊。",
+      "link": "../../唐兩京城坊考/index.html#L3453",
+      "description": "次北大同坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街西第二街」と、材料の記載順（行番号順）から南から第2のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": -1014.5,
+        "y": 3559.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        -794.0,
+        3780.0
+      ]
+    },
+    {
+      "id": "tang-fang-074",
+      "name": "承義坊",
+      "category": "fang",
+      "column_id": "col-w2",
+      "column_name": "定鼎門街西第二街",
+      "slot": 3,
+      "position_text": "定鼎門街西第二街・南から第3（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3457",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北承義坊。",
+          "link": "../../唐兩京城坊考/index.html#L3457"
+        }
+      ],
+      "source_text": "次北承義坊。",
+      "link": "../../唐兩京城坊考/index.html#L3457",
+      "description": "次北承義坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街西第二街」と、材料の記載順（行番号順）から南から第3のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": -1014.5,
+        "y": 3079.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        -794.0,
+        3300.0
+      ]
+    },
+    {
+      "id": "tang-fang-075",
+      "name": "明義坊",
+      "category": "fang",
+      "column_id": "col-w2",
+      "column_name": "定鼎門街西第二街",
+      "slot": 4,
+      "position_text": "定鼎門街西第二街・南から第4（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3463",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北明義坊。",
+          "link": "../../唐兩京城坊考/index.html#L3463"
+        }
+      ],
+      "source_text": "次北明義坊。",
+      "link": "../../唐兩京城坊考/index.html#L3463",
+      "description": "次北明義坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街西第二街」と、材料の記載順（行番号順）から南から第4のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": -1014.5,
+        "y": 2599.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        -794.0,
+        2820.0
+      ]
+    },
+    {
+      "id": "tang-fang-076",
+      "name": "教義坊",
+      "category": "fang",
+      "column_id": "col-w2",
+      "column_name": "定鼎門街西第二街",
+      "slot": 5,
+      "position_text": "定鼎門街西第二街・南から第5（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3467",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北教義坊。",
+          "link": "../../唐兩京城坊考/index.html#L3467"
+        }
+      ],
+      "source_text": "次北教義坊。",
+      "link": "../../唐兩京城坊考/index.html#L3467",
+      "description": "次北教義坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街西第二街」と、材料の記載順（行番号順）から南から第5のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": -1014.5,
+        "y": 2119.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        -794.0,
+        2340.0
+      ]
+    },
+    {
+      "id": "tang-fang-077",
+      "name": "洛濱坊",
+      "category": "fang",
+      "column_id": "col-w2",
+      "column_name": "定鼎門街西第二街",
+      "slot": 6,
+      "position_text": "定鼎門街西第二街・南から第6（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3470",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北洛濱坊。",
+          "link": "../../唐兩京城坊考/index.html#L3470"
+        }
+      ],
+      "source_text": "次北洛濱坊。",
+      "link": "../../唐兩京城坊考/index.html#L3470",
+      "description": "次北洛濱坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街西第二街」と、材料の記載順（行番号順）から南から第6のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": -1014.5,
+        "y": 1639.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        -794.0,
+        1860.0
+      ]
+    },
+    {
+      "id": "tang-fang-078",
+      "name": "本固本坊",
+      "category": "fang",
+      "column_id": "col-w3",
+      "column_name": "定鼎門街西第三街（厚載門第一街）",
+      "slot": null,
+      "status": "参考（西市旧名・独立坊は要確認）",
+      "alias_of": "西市",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "張穆校補",
+      "source_refs": [
+        {
+          "ref": "L3474",
+          "volume": "卷五",
+          "source_layer": "張穆校補",
+          "source_text": "〈《河南志》引韋述記曰：厚載門第一街，街西本固本坊，又改西市。隋有眺辨宅、甲弩坊，天經宮乃文帝寢廟。《朝野俞載》：則天磔閻知微于西市按唐以隋之東市為南市，故不置東市，而於隋南市之西置西市。〉",
+          "link": "../../唐兩京城坊考/index.html#L3474"
+        }
+      ],
+      "source_text": "〈《河南志》引韋述記曰：厚載門第一街，街西本固本坊，又改西市。隋有眺辨宅、甲弩坊，天經宮乃文帝寢廟。《朝野俞載》：則天磔閻知微于西市按唐以隋之東市為南市，故不置東市，而於隋南市之西置西市。〉",
+      "link": "../../唐兩京城坊考/index.html#L3474",
+      "description": "〈《河南志》引韋述記曰：厚載門第一街，街西本固本坊，又改西市。隋有眺辨宅、甲弩坊，天經宮乃文帝寢廟。《朝野俞載》：則天磔閻知微于西市按唐以隋之東市為南市，故不置東市，而於隋南市之西置西市。〉",
+      "name_note": "L3474 張穆校補は「厚載門第一街，街西本固本坊，又改西市」。先頭の「本」を「もと」と読めば坊名は「固本坊」の可能性があり、材料名「本固本坊」は西市の旧名を指す独立坊でない可能性が高い（要確認）。",
+      "basis": "L3474 張穆校補に「厚載門第一街，街西本固本坊，又改西市」とあり、本固本坊は西市の旧名と見られる。材料は坊の1件として数えるが、西第三街は「一坊及西市」（L3479）で、独立坊は廣利坊の1坊。要確認。",
+      "note": "L3474 張穆校補に「厚載門第一街，街西本固本坊，又改西市」とあり、本固本坊は西市の旧名と見られる。材料は坊の1件として数えるが、西第三街は「一坊及西市」（L3479）で、独立坊は廣利坊の1坊。要確認。",
+      "rect": null,
+      "center": null
+    },
+    {
+      "id": "tang-fang-079",
+      "name": "廣利坊",
+      "category": "fang",
+      "column_id": "col-w3",
+      "column_name": "定鼎門街西第三街（厚載門第一街）",
+      "slot": 2,
+      "position_text": "定鼎門街西第三街（厚載門第一街）・南から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3477",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北廣利坊。",
+          "link": "../../唐兩京城坊考/index.html#L3477"
+        }
+      ],
+      "source_text": "次北廣利坊。",
+      "link": "../../唐兩京城坊考/index.html#L3477",
+      "description": "次北廣利坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街西第三街（厚載門第一街）」と、材料の記載順（行番号順）から南から第2のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": -1514.5,
+        "y": 3559.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        -1294.0,
+        3780.0
+      ]
+    },
+    {
+      "id": "tang-fang-080",
+      "name": "通濟坊",
+      "category": "fang",
+      "column_id": "col-w4",
+      "column_name": "定鼎門街西第四街（厚載門第二街）",
+      "slot": 1,
+      "position_text": "定鼎門街西第四街（厚載門第二街）・南から第1（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3480",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "定鼎門街之西第四街，即厚載門第二街，從南第一曰通濟坊。",
+          "link": "../../唐兩京城坊考/index.html#L3480"
+        }
+      ],
+      "source_text": "定鼎門街之西第四街，即厚載門第二街，從南第一曰通濟坊。",
+      "link": "../../唐兩京城坊考/index.html#L3480",
+      "description": "定鼎門街之西第四街，即厚載門第二街，從南第一曰通濟坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街西第四街（厚載門第二街）」と、材料の記載順（行番号順）から南から第1のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": -2014.5,
+        "y": 4039.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        -1794.0,
+        4260.0
+      ]
+    },
+    {
+      "id": "tang-fang-081",
+      "name": "淳和坊",
+      "category": "fang",
+      "column_id": "col-w4",
+      "column_name": "定鼎門街西第四街（厚載門第二街）",
+      "slot": 2,
+      "position_text": "定鼎門街西第四街（厚載門第二街）・南から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3482",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北淳和坊。",
+          "link": "../../唐兩京城坊考/index.html#L3482"
+        }
+      ],
+      "source_text": "次北淳和坊。",
+      "link": "../../唐兩京城坊考/index.html#L3482",
+      "description": "次北淳和坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「定鼎門街西第四街（厚載門第二街）」と、材料の記載順（行番号順）から南から第2のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": -2014.5,
+        "y": 3559.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        -1794.0,
+        3780.0
+      ]
+    },
+    {
+      "id": "tang-fang-082",
+      "name": "玉雞坊",
+      "category": "fang",
+      "column_id": "col-chengfu",
+      "column_name": "雒水之北・東城之南・承福門の東（雒北漕南五坊）",
+      "slot": 2,
+      "position_text": "雒水之北・東城之南・承福門の東（雒北漕南五坊）・西から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3491",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次東玉雞坊。",
+          "link": "../../唐兩京城坊考/index.html#L3491"
+        }
+      ],
+      "source_text": "次東玉雞坊。",
+      "link": "../../唐兩京城坊考/index.html#L3491",
+      "description": "次東玉雞坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「雒水之北・東城之南・承福門の東（雒北漕南五坊）」と、材料の記載順（行番号順）から南から第2のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1279.5,
+        "y": -500.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        1500.0,
+        -280.0
+      ]
+    },
+    {
+      "id": "tang-fang-083",
+      "name": "銅駝坊",
+      "category": "fang",
+      "column_id": "col-chengfu",
+      "column_name": "雒水之北・東城之南・承福門の東（雒北漕南五坊）",
+      "slot": 3,
+      "position_text": "雒水之北・東城之南・承福門の東（雒北漕南五坊）・西から第3（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3493",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次東銅駝坊。",
+          "link": "../../唐兩京城坊考/index.html#L3493"
+        }
+      ],
+      "source_text": "次東銅駝坊。",
+      "link": "../../唐兩京城坊考/index.html#L3493",
+      "description": "次東銅駝坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「雒水之北・東城之南・承福門の東（雒北漕南五坊）」と、材料の記載順（行番号順）から南から第3のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1779.5,
+        "y": -500.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2000.0,
+        -280.0
+      ]
+    },
+    {
+      "id": "tang-fang-084",
+      "name": "上林坊",
+      "category": "fang",
+      "column_id": "col-chengfu",
+      "column_name": "雒水之北・東城之南・承福門の東（雒北漕南五坊）",
+      "slot": 4,
+      "position_text": "雒水之北・東城之南・承福門の東（雒北漕南五坊）・西から第4（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3495",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次東上林坊。",
+          "link": "../../唐兩京城坊考/index.html#L3495"
+        }
+      ],
+      "source_text": "次東上林坊。",
+      "link": "../../唐兩京城坊考/index.html#L3495",
+      "description": "次東上林坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「雒水之北・東城之南・承福門の東（雒北漕南五坊）」と、材料の記載順（行番号順）から南から第4のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2279.5,
+        "y": -500.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2500.0,
+        -280.0
+      ]
+    },
+    {
+      "id": "tang-fang-085",
+      "name": "溫雒坊",
+      "category": "fang",
+      "column_id": "col-chengfu",
+      "column_name": "雒水之北・東城之南・承福門の東（雒北漕南五坊）",
+      "slot": 5,
+      "position_text": "雒水之北・東城之南・承福門の東（雒北漕南五坊）・西から第5（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3496",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次東溫雒坊。",
+          "link": "../../唐兩京城坊考/index.html#L3496"
+        }
+      ],
+      "source_text": "次東溫雒坊。",
+      "link": "../../唐兩京城坊考/index.html#L3496",
+      "description": "次東溫雒坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「雒水之北・東城之南・承福門の東（雒北漕南五坊）」と、材料の記載順（行番号順）から南から第5のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2779.5,
+        "y": -500.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3000.0,
+        -280.0
+      ]
+    },
+    {
+      "id": "tang-fang-086",
+      "name": "立德坊",
+      "category": "fang",
+      "column_id": "col-dc1",
+      "column_name": "東城之東第一南北街（徽安門西街）",
+      "slot": 1,
+      "position_text": "東城之東第一南北街（徽安門西街）・南から第1（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3498",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "雒水之北，東城之東，第一南北街，北當徽安門西街，承福坊之北，從南第一曰立德坊。",
+          "link": "../../唐兩京城坊考/index.html#L3498"
+        }
+      ],
+      "source_text": "雒水之北，東城之東，第一南北街，北當徽安門西街，承福坊之北，從南第一曰立德坊。",
+      "link": "../../唐兩京城坊考/index.html#L3498",
+      "description": "雒水之北，東城之東，第一南北街，北當徽安門西街，承福坊之北，從南第一曰立德坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第一南北街（徽安門西街）」と、材料の記載順（行番号順）から南から第1のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1379.5,
+        "y": -980.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        1600.0,
+        -760.0
+      ]
+    },
+    {
+      "id": "tang-fang-087",
+      "name": "清化坊",
+      "category": "fang",
+      "column_id": "col-dc1",
+      "column_name": "東城之東第一南北街（徽安門西街）",
+      "slot": 2,
+      "position_text": "東城之東第一南北街（徽安門西街）・南から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3510",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北清化坊。",
+          "link": "../../唐兩京城坊考/index.html#L3510"
+        }
+      ],
+      "source_text": "次北清化坊。",
+      "link": "../../唐兩京城坊考/index.html#L3510",
+      "description": "次北清化坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第一南北街（徽安門西街）」と、材料の記載順（行番号順）から南から第2のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1379.5,
+        "y": -1460.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        1600.0,
+        -1240.0
+      ]
+    },
+    {
+      "id": "tang-fang-088",
+      "name": "道光坊",
+      "category": "fang",
+      "column_id": "col-dc1",
+      "column_name": "東城之東第一南北街（徽安門西街）",
+      "slot": 3,
+      "position_text": "東城之東第一南北街（徽安門西街）・南から第3（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3523",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北道光坊。",
+          "link": "../../唐兩京城坊考/index.html#L3523"
+        }
+      ],
+      "source_text": "次北道光坊。",
+      "link": "../../唐兩京城坊考/index.html#L3523",
+      "description": "次北道光坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第一南北街（徽安門西街）」と、材料の記載順（行番号順）から南から第3のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1379.5,
+        "y": -1940.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        1600.0,
+        -1720.0
+      ]
+    },
+    {
+      "id": "tang-fang-089",
+      "name": "道政坊",
+      "category": "fang",
+      "column_id": "col-dc1",
+      "column_name": "東城之東第一南北街（徽安門西街）",
+      "slot": 4,
+      "position_text": "東城之東第一南北街（徽安門西街）・南から第4（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3529",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北道政坊。",
+          "link": "../../唐兩京城坊考/index.html#L3529"
+        }
+      ],
+      "source_text": "次北道政坊。",
+      "link": "../../唐兩京城坊考/index.html#L3529",
+      "description": "次北道政坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第一南北街（徽安門西街）」と、材料の記載順（行番号順）から南から第4のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1379.5,
+        "y": -2420.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        1600.0,
+        -2200.0
+      ]
+    },
+    {
+      "id": "tang-fang-090",
+      "name": "歸義坊",
+      "category": "fang",
+      "column_id": "col-dc2",
+      "column_name": "東城之東第二南北街（徽安門東街）",
+      "slot": 1,
+      "position_text": "東城之東第二南北街（徽安門東街）・南から第1（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3534",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "東城之東，第二南北街，北當徽安門東街，從南第一曰歸義坊。",
+          "link": "../../唐兩京城坊考/index.html#L3534"
+        }
+      ],
+      "source_text": "東城之東，第二南北街，北當徽安門東街，從南第一曰歸義坊。",
+      "link": "../../唐兩京城坊考/index.html#L3534",
+      "description": "東城之東，第二南北街，北當徽安門東街，從南第一曰歸義坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第二南北街（徽安門東街）」と、材料の記載順（行番号順）から南から第1のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1879.5,
+        "y": -980.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2100.0,
+        -760.0
+      ]
+    },
+    {
+      "id": "tang-fang-091",
+      "name": "思恭坊",
+      "category": "fang",
+      "column_id": "col-dc2",
+      "column_name": "東城之東第二南北街（徽安門東街）",
+      "slot": 2,
+      "position_text": "東城之東第二南北街（徽安門東街）・南から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3542",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北思恭坊。",
+          "link": "../../唐兩京城坊考/index.html#L3542"
+        }
+      ],
+      "source_text": "次北思恭坊。",
+      "link": "../../唐兩京城坊考/index.html#L3542",
+      "description": "次北思恭坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第二南北街（徽安門東街）」と、材料の記載順（行番号順）から南から第2のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1879.5,
+        "y": -1460.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2100.0,
+        -1240.0
+      ]
+    },
+    {
+      "id": "tang-fang-092",
+      "name": "履順坊",
+      "category": "fang",
+      "column_id": "col-dc2",
+      "column_name": "東城之東第二南北街（徽安門東街）",
+      "slot": 3,
+      "position_text": "東城之東第二南北街（徽安門東街）・南から第3（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3552",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北履順坊。",
+          "link": "../../唐兩京城坊考/index.html#L3552"
+        }
+      ],
+      "source_text": "次北履順坊。",
+      "link": "../../唐兩京城坊考/index.html#L3552",
+      "description": "次北履順坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第二南北街（徽安門東街）」と、材料の記載順（行番号順）から南から第3のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1879.5,
+        "y": -1940.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2100.0,
+        -1720.0
+      ]
+    },
+    {
+      "id": "tang-fang-093",
+      "name": "進德坊",
+      "category": "fang",
+      "column_id": "col-dc2",
+      "column_name": "東城之東第二南北街（徽安門東街）",
+      "slot": 4,
+      "position_text": "東城之東第二南北街（徽安門東街）・南から第4（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3555",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北進德坊。",
+          "link": "../../唐兩京城坊考/index.html#L3555"
+        }
+      ],
+      "source_text": "次北進德坊。",
+      "link": "../../唐兩京城坊考/index.html#L3555",
+      "description": "次北進德坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第二南北街（徽安門東街）」と、材料の記載順（行番号順）から南から第4のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 1879.5,
+        "y": -2420.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2100.0,
+        -2200.0
+      ]
+    },
+    {
+      "id": "tang-fang-094",
+      "name": "景行坊",
+      "category": "fang",
+      "column_id": "col-dc3",
+      "column_name": "東城之東第三南北街（安喜門西街）",
+      "slot": 1,
+      "position_text": "東城之東第三南北街（安喜門西街）・南から第1（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3560",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "東城之東，第三南北街，北當安喜門西街，從南第一曰景行坊。",
+          "link": "../../唐兩京城坊考/index.html#L3560"
+        }
+      ],
+      "source_text": "東城之東，第三南北街，北當安喜門西街，從南第一曰景行坊。",
+      "link": "../../唐兩京城坊考/index.html#L3560",
+      "description": "東城之東，第三南北街，北當安喜門西街，從南第一曰景行坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第三南北街（安喜門西街）」と、材料の記載順（行番号順）から南から第1のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2379.5,
+        "y": -980.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2600.0,
+        -760.0
+      ]
+    },
+    {
+      "id": "tang-fang-095",
+      "name": "敦厚坊",
+      "category": "fang",
+      "column_id": "col-dc3",
+      "column_name": "東城之東第三南北街（安喜門西街）",
+      "slot": 3,
+      "position_text": "東城之東第三南北街（安喜門西街）・南から第3（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3567",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北敦厚坊。",
+          "link": "../../唐兩京城坊考/index.html#L3567"
+        }
+      ],
+      "source_text": "次北敦厚坊。",
+      "link": "../../唐兩京城坊考/index.html#L3567",
+      "description": "次北敦厚坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第三南北街（安喜門西街）」と、材料の記載順（行番号順）から南から第3のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2379.5,
+        "y": -1940.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2600.0,
+        -1720.0
+      ]
+    },
+    {
+      "id": "tang-fang-096",
+      "name": "修義坊",
+      "category": "fang",
+      "column_id": "col-dc3",
+      "column_name": "東城之東第三南北街（安喜門西街）",
+      "slot": 4,
+      "position_text": "東城之東第三南北街（安喜門西街）・南から第4（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3571",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北修義坊。",
+          "link": "../../唐兩京城坊考/index.html#L3571"
+        }
+      ],
+      "source_text": "次北修義坊。",
+      "link": "../../唐兩京城坊考/index.html#L3571",
+      "description": "次北修義坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第三南北街（安喜門西街）」と、材料の記載順（行番号順）から南から第4のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2379.5,
+        "y": -2420.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2600.0,
+        -2200.0
+      ]
+    },
+    {
+      "id": "tang-fang-097",
+      "name": "時泰坊",
+      "category": "fang",
+      "column_id": "col-dc4",
+      "column_name": "東城之東第四南北街（安喜門東街）",
+      "slot": 1,
+      "position_text": "東城之東第四南北街（安喜門東街）・南から第1（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3575",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "東城之東，第四南北街，北當安喜門東街，從南第一曰時泰坊。",
+          "link": "../../唐兩京城坊考/index.html#L3575"
+        }
+      ],
+      "source_text": "東城之東，第四南北街，北當安喜門東街，從南第一曰時泰坊。",
+      "link": "../../唐兩京城坊考/index.html#L3575",
+      "description": "東城之東，第四南北街，北當安喜門東街，從南第一曰時泰坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第四南北街（安喜門東街）」と、材料の記載順（行番号順）から南から第1のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2879.5,
+        "y": -980.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3100.0,
+        -760.0
+      ]
+    },
+    {
+      "id": "tang-fang-098",
+      "name": "立行坊",
+      "category": "fang",
+      "column_id": "col-dc4",
+      "column_name": "東城之東第四南北街（安喜門東街）",
+      "slot": 2,
+      "position_text": "東城之東第四南北街（安喜門東街）・南から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3587",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北立行坊。",
+          "link": "../../唐兩京城坊考/index.html#L3587"
+        }
+      ],
+      "source_text": "次北立行坊。",
+      "link": "../../唐兩京城坊考/index.html#L3587",
+      "description": "次北立行坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第四南北街（安喜門東街）」と、材料の記載順（行番号順）から南から第2のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2879.5,
+        "y": -1460.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3100.0,
+        -1240.0
+      ]
+    },
+    {
+      "id": "tang-fang-099",
+      "name": "殖業坊",
+      "category": "fang",
+      "column_id": "col-dc4",
+      "column_name": "東城之東第四南北街（安喜門東街）",
+      "slot": 3,
+      "position_text": "東城之東第四南北街（安喜門東街）・南から第3（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3591",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北殖業坊。",
+          "link": "../../唐兩京城坊考/index.html#L3591"
+        }
+      ],
+      "source_text": "次北殖業坊。",
+      "link": "../../唐兩京城坊考/index.html#L3591",
+      "description": "次北殖業坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第四南北街（安喜門東街）」と、材料の記載順（行番号順）から南から第3のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2879.5,
+        "y": -1940.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3100.0,
+        -1720.0
+      ]
+    },
+    {
+      "id": "tang-fang-100",
+      "name": "豐財坊",
+      "category": "fang",
+      "column_id": "col-dc4",
+      "column_name": "東城之東第四南北街（安喜門東街）",
+      "slot": 4,
+      "position_text": "東城之東第四南北街（安喜門東街）・南から第4（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3601",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北豐財坊。",
+          "link": "../../唐兩京城坊考/index.html#L3601"
+        }
+      ],
+      "source_text": "次北豐財坊。",
+      "link": "../../唐兩京城坊考/index.html#L3601",
+      "description": "次北豐財坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第四南北街（安喜門東街）」と、材料の記載順（行番号順）から南から第4のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 2879.5,
+        "y": -2420.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3100.0,
+        -2200.0
+      ]
+    },
+    {
+      "id": "tang-fang-101",
+      "name": "毓材坊",
+      "category": "fang",
+      "column_id": "col-dc5",
+      "column_name": "東城之東第五南北街",
+      "slot": 1,
+      "position_text": "東城之東第五南北街・南から第1（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3606",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "東城之東，第五南北街，從南第一曰毓材坊。",
+          "link": "../../唐兩京城坊考/index.html#L3606"
+        }
+      ],
+      "source_text": "東城之東，第五南北街，從南第一曰毓材坊。",
+      "link": "../../唐兩京城坊考/index.html#L3606",
+      "description": "東城之東，第五南北街，從南第一曰毓材坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第五南北街」と、材料の記載順（行番号順）から南から第1のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3379.5,
+        "y": -980.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3600.0,
+        -760.0
+      ]
+    },
+    {
+      "id": "tang-fang-102",
+      "name": "德懋坊",
+      "category": "fang",
+      "column_id": "col-dc5",
+      "column_name": "東城之東第五南北街",
+      "slot": 2,
+      "position_text": "東城之東第五南北街・南から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3618",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北德懋坊。",
+          "link": "../../唐兩京城坊考/index.html#L3618"
+        }
+      ],
+      "source_text": "次北德懋坊。",
+      "link": "../../唐兩京城坊考/index.html#L3618",
+      "description": "次北德懋坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第五南北街」と、材料の記載順（行番号順）から南から第2のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3379.5,
+        "y": -1460.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3600.0,
+        -1240.0
+      ]
+    },
+    {
+      "id": "tang-fang-103",
+      "name": "毓德坊",
+      "category": "fang",
+      "column_id": "col-dc5",
+      "column_name": "東城之東第五南北街",
+      "slot": 3,
+      "position_text": "東城之東第五南北街・南から第3（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3619",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北毓德坊。",
+          "link": "../../唐兩京城坊考/index.html#L3619"
+        }
+      ],
+      "source_text": "次北毓德坊。",
+      "link": "../../唐兩京城坊考/index.html#L3619",
+      "description": "次北毓德坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第五南北街」と、材料の記載順（行番号順）から南から第3のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3379.5,
+        "y": -1940.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3600.0,
+        -1720.0
+      ]
+    },
+    {
+      "id": "tang-fang-104",
+      "name": "審教坊",
+      "category": "fang",
+      "column_id": "col-dc5",
+      "column_name": "東城之東第五南北街",
+      "slot": 4,
+      "position_text": "東城之東第五南北街・南から第4（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3626",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北審教坊。",
+          "link": "../../唐兩京城坊考/index.html#L3626"
+        }
+      ],
+      "source_text": "次北審教坊。",
+      "link": "../../唐兩京城坊考/index.html#L3626",
+      "description": "次北審教坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第五南北街」と、材料の記載順（行番号順）から南から第4のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3379.5,
+        "y": -2420.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        3600.0,
+        -2200.0
+      ]
+    },
+    {
+      "id": "tang-fang-105",
+      "name": "積德坊",
+      "category": "fang",
+      "column_id": "col-dc6",
+      "column_name": "東城之東第六南北街",
+      "slot": 1,
+      "position_text": "東城之東第六南北街・南から第1（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3633",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "東城之東，第六南北街，從南第一曰積德坊。",
+          "link": "../../唐兩京城坊考/index.html#L3633"
+        }
+      ],
+      "source_text": "東城之東，第六南北街，從南第一曰積德坊。",
+      "link": "../../唐兩京城坊考/index.html#L3633",
+      "description": "東城之東，第六南北街，從南第一曰積德坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第六南北街」と、材料の記載順（行番号順）から南から第1のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3879.5,
+        "y": -980.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        4100.0,
+        -760.0
+      ]
+    },
+    {
+      "id": "tang-fang-106",
+      "name": "教業坊",
+      "category": "fang",
+      "column_id": "col-dc6",
+      "column_name": "東城之東第六南北街",
+      "slot": 2,
+      "position_text": "東城之東第六南北街・南から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3638",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北教業坊。",
+          "link": "../../唐兩京城坊考/index.html#L3638"
+        }
+      ],
+      "source_text": "次北教業坊。",
+      "link": "../../唐兩京城坊考/index.html#L3638",
+      "description": "次北教業坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第六南北街」と、材料の記載順（行番号順）から南から第2のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3879.5,
+        "y": -1460.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        4100.0,
+        -1240.0
+      ]
+    },
+    {
+      "id": "tang-fang-107",
+      "name": "興藝坊",
+      "category": "fang",
+      "column_id": "col-dc6",
+      "column_name": "東城之東第六南北街",
+      "slot": 3,
+      "position_text": "東城之東第六南北街・南から第3（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3644",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北興藝坊。",
+          "link": "../../唐兩京城坊考/index.html#L3644"
+        }
+      ],
+      "source_text": "次北興藝坊。",
+      "link": "../../唐兩京城坊考/index.html#L3644",
+      "description": "次北興藝坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第六南北街」と、材料の記載順（行番号順）から南から第3のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3879.5,
+        "y": -1940.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        4100.0,
+        -1720.0
+      ]
+    },
+    {
+      "id": "tang-fang-108",
+      "name": "通遠坊",
+      "category": "fang",
+      "column_id": "col-dc6",
+      "column_name": "東城之東第六南北街",
+      "slot": 4,
+      "position_text": "東城之東第六南北街・南から第4（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文",
+      "source_refs": [
+        {
+          "ref": "L3648",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北通遠坊。",
+          "link": "../../唐兩京城坊考/index.html#L3648"
+        }
+      ],
+      "source_text": "次北通遠坊。",
+      "link": "../../唐兩京城坊考/index.html#L3648",
+      "description": "次北通遠坊。",
+      "name_note": "",
+      "basis": "『唐兩京城坊考』巻五の列見出し「東城之東第六南北街」と、材料の記載順（行番号順）から南から第4のセルに模式配置。位置・範囲は要確認。",
+      "note": "原文表記のまま。配置は独自座標系の模式（確度 低）。推定配置・同定は要確認。",
+      "rect": {
+        "x": 3879.5,
+        "y": -2420.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        4100.0,
+        -2200.0
+      ]
+    }
+  ],
+  "markets": [
+    {
+      "id": "tang-market-nan",
+      "name": "南市",
+      "category": "market",
+      "column_id": "col-cx2",
+      "column_name": "長夏門之東第二街",
+      "slot": 5,
+      "position_text": "長夏門之東第二街・南から第5（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文・張穆校補",
+      "source_refs": [
+        {
+          "ref": "L2971",
+          "volume": "卷五",
+          "source_layer": "張穆校補",
+          "source_text": "〈在定鼎門東五里。廣明庚子，汝州召募軍李巡光等一千五百人，自雁門回，掠東都南市，焚長夏們而去。蓋南市與長夏門惟隔四坊也。〉",
+          "link": "../../唐兩京城坊考/index.html#L2971"
+        },
+        {
+          "ref": "L3253",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北南市。",
+          "link": "../../唐兩京城坊考/index.html#L3253"
+        },
+        {
+          "ref": "L3254",
+          "volume": "卷五",
+          "source_layer": "張穆校補",
+          "source_text": "〈隋曰豐都市，東西南北居二坊之地，其內一百二十行，三千餘肆，四壁有四百餘店，貨賄山積。貞觀九年促半坊。《通鑑》：李密以孟讓為總管，讓夜帥步騎三千入東都外郭，燒掠豐都市。又曰：越王侗運回洛倉米入城，遣兵五千屯豐都市，五千屯上春門，五千屯北邙山。按豐都市隋之東市，唐以其在雒水南，故曰南市。〉",
+          "link": "../../唐兩京城坊考/index.html#L3254"
+        },
+        {
+          "ref": "L3258",
+          "volume": "卷五",
+          "source_layer": "張穆校補",
+          "source_text": "〈呂溫《上官昭容書樓歌》：君不見洛陽南市賣書肆，有人買得《研神記》。紙上香多蠹不成，昭容題處猶分明。詩注云：貞元十四年，友人崔仁亮於東都買得《研神記》一卷，有昭容列名害縫處。〉",
+          "link": "../../唐兩京城坊考/index.html#L3258"
+        },
+        {
+          "ref": "L3272",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "右長夏門之東第二街，六坊及南市。",
+          "link": "../../唐兩京城坊考/index.html#L3272"
+        },
+        {
+          "ref": "L3296",
+          "volume": "卷五",
+          "source_layer": "張穆校補",
+          "source_text": "〈貞觀九年柝南市置。〉",
+          "link": "../../唐兩京城坊考/index.html#L3296"
+        },
+        {
+          "ref": "L3474",
+          "volume": "卷五",
+          "source_layer": "張穆校補",
+          "source_text": "〈《河南志》引韋述記曰：厚載門第一街，街西本固本坊，又改西市。隋有眺辨宅、甲弩坊，天經宮乃文帝寢廟。《朝野俞載》：則天磔閻知微于西市按唐以隋之東市為南市，故不置東市，而於隋南市之西置西市。〉",
+          "link": "../../唐兩京城坊考/index.html#L3474"
+        },
+        {
+          "ref": "L3667",
+          "volume": "卷五",
+          "source_layer": "張穆校補",
+          "source_text": "〈隋造，名利涉橋，北抵通逮市南壁之西偏門。王世充平，橋市俱廢。顯慶中復置，南當南市之北壁東偏門，北當北郭之安喜門。乾封中又廢，後乃私造，以舟為梁。〉",
+          "link": "../../唐兩京城坊考/index.html#L3667"
+        },
+        {
+          "ref": "L3684",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "運渠，自都城之東，西北流至外郭之東南隅，屈而北流，經永通、建春門外，又屈而西流入城，經仁風坊南，又西經從善坊南，分為二流，屈曲至臨閩坊南而合，至南市北，有福先寺永磴，又北流經延福、富教、詢善坊西入雒。〉",
+          "link": "../../唐兩京城坊考/index.html#L3684"
+        }
+      ],
+      "source_text": "〈在定鼎門東五里。廣明庚子，汝州召募軍李巡光等一千五百人，自雁門回，掠東都南市，焚長夏們而去。蓋南市與長夏門惟隔四坊也。〉",
+      "link": "../../唐兩京城坊考/index.html#L2971",
+      "description": "",
+      "basis": "隋曰豐都市。唐は雒水南にあるため南市という（L3254）。東西南北二坊之地、のち半坊に促す（L3254）。唐洛陽の三市の一。位置・範囲は模式・要確認。",
+      "note": "隋曰豐都市。唐は雒水南にあるため南市という（L3254）。東西南北二坊之地、のち半坊に促す（L3254）。唐洛陽の三市の一。位置・範囲は模式・要確認。",
+      "rect": {
+        "x": 2573.5,
+        "y": 2119.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2794.0,
+        2340.0
+      ]
+    },
+    {
+      "id": "tang-market-xi",
+      "name": "西市",
+      "category": "market",
+      "column_id": "col-w3",
+      "column_name": "定鼎門街西第三街（厚載門第一街）",
+      "slot": 1,
+      "position_text": "定鼎門街西第三街（厚載門第一街）・南から第1（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文・張穆校補",
+      "source_refs": [
+        {
+          "ref": "L2987",
+          "volume": "卷五",
+          "source_layer": "張穆校補",
+          "source_text": "〈隋曰里一百三，市三。唐改曰坊。《河南志》引韋述《記》曰：每坊東西南北各廣三百步，開十字街，四出趨門。《通鑑》：魏景明二年，司州牧廣陽王嘉請築洛陽三百二十三坊，各方三百步，詔發畿內夫五萬人築之，四旬而罷。按唐時坊一百十三，則魏時坊或兼城外數之，或字誤也。又按唐之三市，皆非墮三市之舊，隋無西市，唐無東市。〉",
+          "link": "../../唐兩京城坊考/index.html#L2987"
+        },
+        {
+          "ref": "L3473",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "定鼎門街之西第三街，即厚裁門第一街，從南第一曰西市。",
+          "link": "../../唐兩京城坊考/index.html#L3473"
+        },
+        {
+          "ref": "L3474",
+          "volume": "卷五",
+          "source_layer": "張穆校補",
+          "source_text": "〈《河南志》引韋述記曰：厚載門第一街，街西本固本坊，又改西市。隋有眺辨宅、甲弩坊，天經宮乃文帝寢廟。《朝野俞載》：則天磔閻知微于西市按唐以隋之東市為南市，故不置東市，而於隋南市之西置西市。〉",
+          "link": "../../唐兩京城坊考/index.html#L3474"
+        },
+        {
+          "ref": "L3479",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "右定鼎門街西第三街，一坊及西市。",
+          "link": "../../唐兩京城坊考/index.html#L3479"
+        },
+        {
+          "ref": "L3670",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "通濟渠，自苑內支分穀、雒水，流經都城通濟坊之南，故以名渠焉。過通濟坊，又東北流經西市，東折而東流至河南縣之西，又北流至寬政坊之西北隅，東流過天門街，經宜人、正乎坊，北流至崇政坊西，過河南府、宣範、恭安坊西北，又東北抵擇善坊西北，東流經道德、惠和、通利、",
+          "link": "../../唐兩京城坊考/index.html#L3670"
+        }
+      ],
+      "source_text": "〈隋曰里一百三，市三。唐改曰坊。《河南志》引韋述《記》曰：每坊東西南北各廣三百步，開十字街，四出趨門。《通鑑》：魏景明二年，司州牧廣陽王嘉請築洛陽三百二十三坊，各方三百步，詔發畿內夫五萬人築之，四旬而罷。按唐時坊一百十三，則魏時坊或兼城外數之，或字誤也。又按唐之三市，皆非墮三市之舊，隋無西市，唐無東市。〉",
+      "link": "../../唐兩京城坊考/index.html#L2987",
+      "description": "",
+      "basis": "定鼎門街西第三街（厚載門第一街）從南第一曰西市（L3473）。隋の南市の西に置く（L3474）。本固本坊はその旧名と見られる（要確認）。唐洛陽の三市の一。位置・範囲は模式・要確認。",
+      "note": "定鼎門街西第三街（厚載門第一街）從南第一曰西市（L3473）。隋の南市の西に置く（L3474）。本固本坊はその旧名と見られる（要確認）。唐洛陽の三市の一。位置・範囲は模式・要確認。",
+      "rect": {
+        "x": -1514.5,
+        "y": 4039.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        -1294.0,
+        4260.0
+      ]
+    },
+    {
+      "id": "tang-market-bei",
+      "name": "北市",
+      "category": "market",
+      "column_id": "col-dc3",
+      "column_name": "東城之東第三南北街（安喜門西街）",
+      "slot": 2,
+      "position_text": "東城之東第三南北街（安喜門西街）・南から第2（模式）",
+      "status": "配置",
+      "confidence": "低",
+      "source_layer": "唐兩京城坊考・巻五（清・徐松の考証）",
+      "original_layer": "徐松原文・張穆校補",
+      "source_refs": [
+        {
+          "ref": "L3565",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "次北北市。",
+          "link": "../../唐兩京城坊考/index.html#L3565"
+        },
+        {
+          "ref": "L3566",
+          "volume": "卷五",
+          "source_layer": "張穆校補",
+          "source_text": "〈本臨德坊，顯慶中立為北市。《廣異記》：張仁壹幼時貧乏，恒在東都北市寓居。〉",
+          "link": "../../唐兩京城坊考/index.html#L3566"
+        },
+        {
+          "ref": "L3573",
+          "volume": "卷五",
+          "source_layer": "徐松原文",
+          "source_text": "右安喜門西街，三坊及北市。",
+          "link": "../../唐兩京城坊考/index.html#L3573"
+        },
+        {
+          "ref": "L3574",
+          "volume": "卷五",
+          "source_layer": "張穆校補",
+          "source_text": "〈隋北市曰通遠，見《通鑑注》，蓋亦自通遠移于此也。〉",
+          "link": "../../唐兩京城坊考/index.html#L3574"
+        }
+      ],
+      "source_text": "次北北市。",
+      "link": "../../唐兩京城坊考/index.html#L3565",
+      "description": "",
+      "basis": "本は臨德坊、顕慶中に北市と立つ（L3566）。安喜門西街の三坊及北市（L3573）。唐洛陽の三市の一。位置・範囲は模式・要確認。",
+      "note": "本は臨德坊、顕慶中に北市と立つ（L3566）。安喜門西街の三坊及北市（L3573）。唐洛陽の三市の一。位置・範囲は模式・要確認。",
+      "rect": {
+        "x": 2379.5,
+        "y": -1460.5,
+        "w": 441.0,
+        "h": 441.0
+      },
+      "center": [
+        2600.0,
+        -1240.0
+      ]
+    }
+  ],
+  "gaps": {
+    "text_total_fangs": 113,
+    "material_fangs": 108,
+    "difference": 5,
+    "headline": "本文記載は113坊＋3市（L2986「凡坊一百十三，市三」）。材料の機械抽出は108坊（うち本固本坊1件は西市の旧名と見られ独立坊は要確認）で、差5件は要確認。実坊107件＋欠落6件＝本文113坊として整合する。",
+    "reconciliation": {
+      "text_total_fangs": 113,
+      "material_entries": 108,
+      "material_alias_entries": 1,
+      "material_placed_fangs": 107,
+      "missing_fangs": 6,
+      "formula": "材料108件 − 本文113坊 = −5件。材料108件のうち本固本坊1件は西市旧名の参考（独立坊は要確認）で、配置した実坊は107件。配置107件＋欠落6件（内訳: gap-01=1, gap-02=2, gap-03=1, gap-04=1, gap-05=1）＝本文113坊。",
+      "note": "差5件は『材料の機械抽出108』と『本文113坊』の差。欠落6件と本固本坊（西市旧名）1件の相殺によるもので、全件を要確認として記録する。"
+    },
+    "items": [
+      {
+        "id": "gap-01",
+        "title": "定鼎門街東第三街：末尾「八坊」に対し抽出7坊（1坊欠・坊名不明）",
+        "note": "L3109「右定鼎門街東第三街，八坊。」材料は尚賢・敦行・崇改・宣範・恭安・勸善・惠訓の7坊のみ。欠1坊は坊名不明（要確認）。",
+        "source_refs": [
+          {
+            "ref": "L3109",
+            "volume": "卷五",
+            "source_layer": "徐松原文",
+            "source_text": "右定鼎門街東第三街，八坊。",
+            "link": "../../唐兩京城坊考/index.html#L3109"
+          }
+        ]
+      },
+      {
+        "id": "gap-02",
+        "title": "定鼎門街西第二街：末尾「八坊」に対し抽出6坊（2坊欠・坊名不明）",
+        "note": "L3472「右定鼎門街西第二街上八坊。」材料は從政・大同・承義・明義・教義・洛濱の6坊のみ。欠2坊は坊名不明（要確認）。",
+        "source_refs": [
+          {
+            "ref": "L3472",
+            "volume": "卷五",
+            "source_layer": "徐松原文",
+            "source_text": "右定鼎門街西第二街上八坊。",
+            "link": "../../唐兩京城坊考/index.html#L3472"
+          }
+        ]
+      },
+      {
+        "id": "gap-03",
+        "title": "定鼎門街西第四街：末尾「三坊」に対し抽出2坊（1坊欠）",
+        "note": "L3488「右定鼎門街西第四街，三坊。」材料は通濟・淳和の2坊のみ。L3485「次北北里」を坊に含めるか、別の1坊かは要確認。",
+        "source_refs": [
+          {
+            "ref": "L3488",
+            "volume": "卷五",
+            "source_layer": "徐松原文",
+            "source_text": "右定鼎門街西第四街，三坊。",
+            "link": "../../唐兩京城坊考/index.html#L3488"
+          },
+          {
+            "ref": "L3485",
+            "volume": "卷五",
+            "source_layer": "徐松原文",
+            "source_text": "次北北里。",
+            "link": "../../唐兩京城坊考/index.html#L3485"
+          }
+        ]
+      },
+      {
+        "id": "gap-04",
+        "title": "雒北漕南五坊：末尾「五坊」に対し抽出4坊（承福坊が抽出漏れ）",
+        "note": "L3497「右雒北、漕南二水之閒，五坊。」L3489 に承福坊が見えるが、材料の坊一覧に承福坊が無く、玉雞・銅駝・上林・溫雒の4坊のみ（要確認）。",
+        "source_refs": [
+          {
+            "ref": "L3489",
+            "volume": "卷五",
+            "source_layer": "徐松原文",
+            "source_text": "雒水之北，東城之南，承福門之東，從西第一曰承福坊。",
+            "link": "../../唐兩京城坊考/index.html#L3489"
+          },
+          {
+            "ref": "L3497",
+            "volume": "卷五",
+            "source_layer": "徐松原文",
+            "source_text": "右雒北、漕南二水之閒，五坊。",
+            "link": "../../唐兩京城坊考/index.html#L3497"
+          }
+        ]
+      },
+      {
+        "id": "gap-05",
+        "title": "安喜門東街：末尾「五坊」に対し抽出4坊（時邕坊が抽出漏れの可能性）",
+        "note": "L3605「右安喜門東街，五坊。」材料は時泰・立行・殖業・豐財の4坊のみ。L3579「其東時邕坊」が5坊目の可能性（要確認）。",
+        "source_refs": [
+          {
+            "ref": "L3579",
+            "volume": "卷五",
+            "source_layer": "徐松原文",
+            "source_text": "其東時邕坊。",
+            "link": "../../唐兩京城坊考/index.html#L3579"
+          },
+          {
+            "ref": "L3605",
+            "volume": "卷五",
+            "source_layer": "徐松原文",
+            "source_text": "右安喜門東街，五坊。",
+            "link": "../../唐兩京城坊考/index.html#L3605"
+          }
+        ]
+      },
+      {
+        "id": "gap-06",
+        "title": "本固本坊は西市の旧名と見られる（独立坊は要確認）",
+        "note": "L3474 張穆校補「厚載門第一街，街西本固本坊，又改西市」、L3479「右定鼎門街西第三街，一坊及西市」。材料は本固本坊を坊として数えるが、独立坊は廣利坊の1坊。差5件の内訳は、この重複1件と上記の欠落（1+2+1+1+1=6）が相殺したものと見られる（要確認）。",
+        "source_refs": [
+          {
+            "ref": "L3473",
+            "volume": "卷五",
+            "source_layer": "徐松原文",
+            "source_text": "定鼎門街之西第三街，即厚裁門第一街，從南第一曰西市。",
+            "link": "../../唐兩京城坊考/index.html#L3473"
+          },
+          {
+            "ref": "L3474",
+            "volume": "卷五",
+            "source_layer": "張穆校補",
+            "source_text": "〈《河南志》引韋述記曰：厚載門第一街，街西本固本坊，又改西市。隋有眺辨宅、甲弩坊，天經宮乃文帝寢廟。《朝野俞載》：則天磔閻知微于西市按唐以隋之東市為南市，故不置東市，而於隋南市之西置西市。〉",
+            "link": "../../唐兩京城坊考/index.html#L3474"
+          },
+          {
+            "ref": "L3479",
+            "volume": "卷五",
+            "source_layer": "徐松原文",
+            "source_text": "右定鼎門街西第三街，一坊及西市。",
+            "link": "../../唐兩京城坊考/index.html#L3479"
+          }
+        ]
+      }
+    ]
+  },
+  "crosswalk": [
+    {
+      "tang_name": "歸德坊",
+      "beiwei_name": "歸德里",
+      "beiwei_id": "fang-024",
+      "relation": "参考対応（同名）",
+      "confidence": "低",
+      "note": "要確認: 唐洛陽と北魏洛陽は時代・城域・坊制が異なる。同名でも同一位置・同一範囲とは限らない。",
+      "beiwei_link": "index.html#fang-024"
+    }
+  ],
+  "notes": {
+    "work_note": "『唐兩京城坊考』は清・徐松の考証。唐洛陽（東京）の坊・市・街路を記す。北魏レイヤー（『洛陽伽藍記』547年）とは時代・城域・坊制が異なるため、直接対応させず参照対応も別表示とする。",
+    "fang_name_policy": "坊名は材料の表記をそのまま用いる（原文の文字を書き換えない）。「旌善口坊」「崇改坊」等のOCR疑義・異同は要確認。",
+    "status_note": "材料整理（材料JSON）を基に、独自座標系の模式グリッドへ配置したもの。位置・範囲・確度はすべて模式・要確認（確度 低）。"
+  }
+}

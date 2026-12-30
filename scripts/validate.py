@@ -627,9 +627,9 @@ expected_ftp = set([
     "assets/favicon.svg", "assets/ogp.png",
     "assets/screenshots/phase1_overview.png", "assets/screenshots/phase2_overview.png", "assets/screenshots/phase2_facility_card.png",
     "assets/screenshots/phase3_overview.png", "assets/screenshots/phase3_guide.png",
-] + [f"js/public_data/{n}" for n in ["areas.json", "fang.json", "places.json", "episodes.json", "streets.json", "water.json"]])
+] + [f"js/public_data/{n}" for n in ["areas.json", "fang.json", "places.json", "episodes.json", "streets.json", "water.json", "tang.json"]])
 check(set(uploaded) == expected_ftp, f"FTPホワイトリストの一覧が想定と一致しない: 差分={sorted(set(uploaded) ^ expected_ftp)}")
-check(len(uploaded) == len(expected_ftp) == 20, f"FTP対象ファイル数が20でない: {len(uploaded)}")
+check(len(uploaded) == len(expected_ftp) == 21, f"FTP対象ファイル数が21でない: {len(uploaded)}")
 for u in uploaded:
     check(not (u.startswith("data/") or u.startswith("scripts/") or u.startswith("../") or u in ("README.md", "TASKS.md", "AGENTS.md", "DESIGN.md") or "/." in u), f"FTP対象に公開してはいけないファイルが含まれる: {u}")
     check((ROOT / u).is_file(), f"FTP対象ファイルが実在しない: {u}")
@@ -639,7 +639,7 @@ check(len(re.findall(r"\[UPLOAD\]", ftp_out)) == len(expected_ftp), "dry-run の
 # README・報告書・スクリーンショット（Phase 3）
 for s in ["Phase 3", "T3-1", "T3-2", "T3-3", "guide.html", "LICENSE", "OGP", "canonical", "FTP", "dry-run", "js/public_data",
           "街路15", "水系5", "phase3_overview.png", "phase3_guide.png", "assets/ogp.png", "scripts/build_public.py",
-          "scripts/ftp_upload.py", "scripts/generate_linear.py", "20ファイル"]:
+          "scripts/ftp_upload.py", "scripts/generate_linear.py", "21ファイル"]:
     check(s in readme, f"README.md に Phase 3 の記載が無い: {s}")
 for s in ["Phase 3", "T3-1", "T3-2", "T3-3", "街路15", "水系5", "銅駝街", "guide.html", "FTP"]:
     check(s in report, f"data/volumes.md に Phase 3 の記載が無い: {s}")
@@ -680,12 +680,203 @@ if shot5.is_file():
     b = shot5.read_bytes()
     check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, "docs/issue5_facility_card.png がPNGでないか小さすぎる")
 
+after_i5 = checks
+
+# ---------- 11. Issue #6 唐洛陽レイヤー（『唐兩京城坊考』巻五） ----------
+TANG = ROOT.parent.parent / "唐兩京城坊考"
+t6_required = [
+    "data/tang_spec.json", "scripts/generate_tang.py", "data/tang.json", "js/public_data/tang.json",
+    "docs/issue6_tang_layer.png", "docs/issue6_tang_ward_card.png",
+]
+for f in t6_required:
+    check((ROOT / f).is_file(), f"Issue #6 必須ファイルが無い: {f}")
+
+tg = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "generate_tang.py"), "--check"],
+                    capture_output=True, text=True, encoding="utf-8", errors="replace")
+check(tg.returncode == 0, f"generate_tang.py --check 失敗: {(tg.stdout or '') + (tg.stderr or '')}")
+bp6 = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "build_public.py"), "--check"],
+                     capture_output=True, text=True, encoding="utf-8", errors="replace")
+check(bp6.returncode == 0, f"build_public.py --check（唐追加後）失敗: {(bp6.stdout or '') + (bp6.stderr or '')}")
+check((ROOT / "data" / "tang.json").read_bytes() == (ROOT / "js" / "public_data" / "tang.json").read_bytes(), "js/public_data/tang.json が data/tang.json とバイト一致しない")
+
+tj = load(ROOT / "data" / "tang.json")
+tsum = tj["summary"]
+for k, v in [("fang_records", 108), ("fang_placed", 107), ("fang_alias_unplaced", 1), ("markets_total", 3),
+             ("areas_total", 4), ("linears_total", 2), ("columns_total", 20), ("placed_cells", 110),
+             ("by_confidence", {"高": 0, "中": 0, "低": 108}), ("gaps_difference", 5), ("gap_items", 6),
+             ("missing_fangs", 6), ("name_notes", 3), ("crosswalk_items", 1)]:
+    check(tsum.get(k) == v, f"tang.json summary {k} が想定外: {tsum.get(k)} != {v}")
+check(tj["generator"] == "scripts/generate_tang.py", "tang.json generator 不正")
+check(tj["source"]["work"] == "唐兩京城坊考" and tj["source"]["author"] == "清・徐松" and "卷五" in tj["source"]["volume"], f"tang.json source 基本情報が不正: {tj['source']}")
+check("清・徐松の考証" in tj["source"]["source_layer_label"], "tang.json source_layer_label に「清・徐松の考証」が無い")
+check(tj["source"]["link_base"] == "../../唐兩京城坊考/index.html", f"tang.json link_base が想定外: {tj['source']['link_base']}")
+check(tj["source"]["material"] == "../../唐兩京城坊考/解説/洛陽唐レイヤー材料.json" and "北魏参考対応" in tj["source"]["crosswalk"], "tang.json 材料パスが想定外")
+cs6 = tj["coordinate_system"]
+check("定鼎門街" in cs6["origin"] and "洛水" in cs6["origin"], f"唐レイヤー原点が定鼎門街×洛水でない: {cs6['origin']}")
+check(cs6["confidence"] == "低" and "模式" in cs6["mode"], "唐レイヤーの確度/模式表記が不正")
+check(cs6["x"].startswith("東") and cs6["y"].startswith("南"), "唐レイヤーの座標軸が x東・y南でない")
+check(abs(cs6["cell_m"] - 441.0) < 1e-6 and abs(cs6["pitch_x_m"] - 500.0) < 1e-6 and abs(cs6["pitch_y_m"] - 480.0) < 1e-6, "唐レイヤーの模式セル寸法が想定外")
+check(cs6["origin"] != fs["coordinate_system"]["origin"], "唐レイヤーが北魏と同じ原点を名乗っている（独自座標系でない）")
+t_ext = tj["extent"]
+check(t_ext["x0"] < t_ext["x1"] and t_ext["y0"] < t_ext["y1"], "tang.json extent 不正")
+
+# 材料・原文・和訳アンカーとの照合（親フォルダは読み取り専用）
+tm6 = load(TANG / "解説" / "洛陽唐レイヤー材料.json")
+tx6 = load(TANG / "解説" / "北魏参考対応.json")
+tht6 = load(TANG / "原文" / "行対応表.json")["rows"]
+trow6 = {r["line_id"]: r for r in tht6}
+tanchors6 = set(re.findall(r'id="(L\d+)"', (TANG / "和訳" / "index.html").read_text(encoding="utf-8-sig")))
+check(len(tm6["fangs"]) == 108, f"唐材料の坊が108件でない: {len(tm6['fangs'])}")
+check([f["name"] for f in tj["fangs"]] == [f["name"] for f in tm6["fangs"]], "tang.json の坊名・順序が材料と一致しない（原文表記を保持）")
+check([m["name"] for m in tj["markets"]] == [m["name"] for m in tm6["markets"]] == ["南市", "西市", "北市"], f"tang.json の市が南市・西市・北市と一致しない: {[m['name'] for m in tj['markets']]}")
+check([m["name"] for m in tj["markets"]] == ["南市", "西市", "北市"], "唐三市の顔ぶれが想定外")
+
+def tang_ref_ok(ref_obj, lab):
+    lid = ref_obj.get("ref", "")
+    row = trow6.get(lid)
+    check(row is not None, f"{lab}: 行ID {lid} が行対応表に無い")
+    if row:
+        check(row.get("volume") == "卷五", f"{lab}: {lid} が卷五でない")
+        check(ref_obj.get("source_text") == row.get("text"), f"{lab}: {lid} の原文句が行対応表と不一致")
+        check(ref_obj.get("source_layer") == row.get("source_layer"), f"{lab}: {lid} の source_layer が行対応表と不一致")
+        check(ref_obj.get("volume") == "卷五", f"{lab}: {lid} の volume 表記が想定外")
+        check(ref_obj.get("link") == f"../../唐兩京城坊考/index.html#{lid}", f"{lab}: {lid} のリンクが想定外 {ref_obj.get('link')}")
+        check(lid in tanchors6, f"{lab}: 和訳ページにアンカー id=\"{lid}\" が無い")
+        check(ref_obj.get("source_layer") in ("徐松原文", "張穆校補", "程鴻詔校補記"), f"{lab}: {lid} の source_layer 不正")
+
+tang_ids = [x["id"] for x in tj["fangs"]] + [x["id"] for x in tj["markets"]] + [x["id"] for x in tj["areas"]] + [x["id"] for x in tj["linears"]]
+check(len(tang_ids) == len(set(tang_ids)), "tang.json: id重複")
+tang_placed = []
+for f in tj["fangs"]:
+    lab = f"tang.json {f['id']}({f['name']})"
+    check(f["category"] == "fang", f"{lab}: category 不正")
+    check(f["confidence"] == "低", f"{lab}: confidence が低でない")
+    check("清・徐松の考証" in f["source_layer"], f"{lab}: source_layer に清・徐松の考証が無い")
+    check(bool(f["basis"]) and "要確認" in f["basis"], f"{lab}: basis に要確認が無い")
+    check("要確認" in f["note"], f"{lab}: note に要確認が無い")
+    check(len(f["source_refs"]) >= 1, f"{lab}: source_refs が空")
+    for r in f["source_refs"]:
+        tang_ref_ok(r, lab)
+    if f["source_refs"]:
+        check(f["source_text"] == f["source_refs"][0]["source_text"], f"{lab}: source_text が先頭 ref と不一致")
+        check(f["link"] == f["source_refs"][0]["link"], f"{lab}: link が先頭 ref と不一致")
+    if f["rect"]:
+        check(f["status"] == "配置", f"{lab}: rect ありだが status が配置でない")
+        rr = f["rect"]
+        check(abs(rr["w"] - 441.0) < 1e-6 and abs(rr["h"] - 441.0) < 1e-6, f"{lab}: 模式セルが441m四方でない")
+        check(t_ext["x0"] <= rr["x"] and rr["x"] + rr["w"] <= t_ext["x1"] and t_ext["y0"] <= rr["y"] and rr["y"] + rr["h"] <= t_ext["y1"], f"{lab}: rect が extent 外")
+        check(abs(f["center"][0] - (rr["x"] + rr["w"] / 2)) < 0.11 and abs(f["center"][1] - (rr["y"] + rr["h"] / 2)) < 0.11, f"{lab}: center 不一致")
+        check(bool(f["position_text"]) and "模式" in f["position_text"], f"{lab}: position_text に模式表記が無い")
+        tang_placed.append((f["name"], rr))
+    else:
+        check(f["name"] == "本固本坊" and f["status"].startswith("参考"), f"{lab}: 未配置は本固本坊（参考）のみのはず")
+        check("西市" in f["basis"] and "要確認" in f["basis"], f"{lab}: 本固本坊の西市旧名・要確認注記が無い")
+check(len(tang_placed) == 107, f"唐レイヤー配置済み坊が107でない: {len(tang_placed)}")
+check([f["name"] for f in tj["fangs"] if not f["rect"]] == ["本固本坊"], "未配置の唐坊が本固本坊のみでない")
+check(len(tj["crosswalk"]) == 1 and tj["crosswalk"][0]["tang_name"] == "歸德坊" and tj["crosswalk"][0]["beiwei_id"] == "fang-024", f"北魏参考対応が想定外: {tj['crosswalk']}")
+check(tx6["count"] == 1 and tx6["same_name_candidates"][0]["tang_name"] == "歸德坊" and tx6["same_name_candidates"][0]["beiwei_id"] == "fang-024", "親フォルダの北魏参考対応と不一致")
+for xw in tj["crosswalk"]:
+    check(xw["confidence"] == "低" and "要確認" in xw["note"] and "参考対応" in xw["relation"], f"北魏参考対応 {xw['tang_name']}: 確度低・要確認・参考対応の注記が無い")
+    check(xw["beiwei_id"] in [f["id"] for f in fj["fang"]], f"北魏参考対応 {xw['tang_name']}: beiwei_id が北魏里坊に無い")
+
+for m in tj["markets"]:
+    lab = f"tang.json {m['id']}({m['name']})"
+    check(m["category"] == "market" and m["confidence"] == "低", f"{lab}: 種別/確度不正")
+    check("清・徐松の考証" in m["source_layer"], f"{lab}: source_layer に清・徐松の考証が無い")
+    check("要確認" in (m["basis"] + m["note"]), f"{lab}: 要確認が無い")
+    check(len(m["source_refs"]) >= 1, f"{lab}: source_refs が空")
+    for r in m["source_refs"]:
+        tang_ref_ok(r, lab)
+    rr = m["rect"]
+    check(abs(rr["w"] - 441.0) < 1e-6 and abs(rr["h"] - 441.0) < 1e-6, f"{lab}: 模式セルが441m四方でない")
+    check(t_ext["x0"] <= rr["x"] and rr["x"] + rr["w"] <= t_ext["x1"] and t_ext["y0"] <= rr["y"] <= t_ext["y1"] and rr["y"] + rr["h"] <= t_ext["y1"], f"{lab}: rect が extent 外")
+    tang_placed.append((m["name"], rr))
+check(len(tang_placed) == 110, f"唐レイヤー配置セル（坊107＋市3）が110でない: {len(tang_placed)}")
+for i in range(len(tang_placed)):
+    for j in range(i + 1, len(tang_placed)):
+        n1, a = tang_placed[i]
+        n2, b = tang_placed[j]
+        ov = not (a["x"] + a["w"] <= b["x"] + 1e-6 or b["x"] + b["w"] <= a["x"] + 1e-6 or a["y"] + a["h"] <= b["y"] + 1e-6 or b["y"] + b["h"] <= a["y"] + 1e-6)
+        check(not ov, f"唐レイヤーの矩形が重なる: {n1} と {n2}")
+
+for a in tj["areas"]:
+    lab = f"tang.json {a['id']}({a['name']})"
+    check(a["category"] == "area" and a["confidence"] == "低", f"{lab}: 種別/確度不正")
+    check("清・徐松の考証" in a["source_layer"], f"{lab}: source_layer に清・徐松の考証が無い")
+    check("要確認" in a["basis"] + a["note"], f"{lab}: 要確認が無い")
+    check(len(a["source_refs"]) >= 1, f"{lab}: source_refs が空")
+    for r in a["source_refs"]:
+        tang_ref_ok(r, lab)
+    rr = a["rect"]
+    check(t_ext["x0"] <= rr["x"] and rr["x"] + rr["w"] <= t_ext["x1"] and t_ext["y0"] <= rr["y"] and rr["y"] + rr["h"] <= t_ext["y1"], f"{lab}: rect が extent 外")
+for w in tj["linears"]:
+    lab = f"tang.json {w['id']}({w['name']})"
+    check(w["category"] == "linear" and w["confidence"] == "低", f"{lab}: 種別/確度不正")
+    check("清・徐松の考証" in w["source_layer"], f"{lab}: source_layer に清・徐松の考証が無い")
+    check("要確認" in w["basis"] + w["note"], f"{lab}: 要確認が無い")
+    check(len(w["source_refs"]) >= 1, f"{lab}: source_refs が空")
+    for r in w["source_refs"]:
+        tang_ref_ok(r, lab)
+check([w["name"] for w in tj["linears"]] == ["洛水（原文表記「雒水」）", "定鼎門街（定鼎街）"], f"唐レイヤーの線状が洛水・定鼎門街でない: {[w['name'] for w in tj['linears']]}")
+check([g["name"] for g in tj["gates"]] == ["定鼎門", "長夏門", "厚載門", "安喜門", "徽安門"], f"唐レイヤーの城門が想定外: {[g['name'] for g in tj['gates']]}")
+
+# 列と差分（本文113坊＋3市／材料108坊、差5件の整合）
+check(len(tj["columns"]) == 20 and sum(c["expected_fangs"] for c in tj["columns"]) == 113, f"唐レイヤー列の期待坊数合計が113でない: {sum(c['expected_fangs'] for c in tj['columns'])}")
+check(sum(c["extracted_fangs"] for c in tj["columns"]) == 107, f"唐レイヤー列の抽出坊数合計が107でない: {sum(c['extracted_fangs'] for c in tj['columns'])}")
+check(sum(c["gap"] for c in tj["columns"]) == 6, f"唐レイヤー列の欠落合計が6でない: {sum(c['gap'] for c in tj['columns'])}")
+g6 = tj["gaps"]
+check(g6["text_total_fangs"] == 113 and g6["material_fangs"] == 108 and g6["difference"] == 5, "唐レイヤー差5件（113坊/108坊）が未記録")
+check("113" in g6["headline"] and "108" in g6["headline"] and "要確認" in g6["headline"], "唐レイヤー差5件の見出しに件数・要確認が無い")
+rec6 = g6["reconciliation"]
+check(rec6.get("material_entries") == 108 and rec6.get("material_alias_entries") == 1 and rec6.get("material_placed_fangs") == 107 and rec6.get("missing_fangs") == 6, f"差5件の件数整合が不正: {rec6}")
+check(rec6["material_placed_fangs"] + rec6["missing_fangs"] == rec6["text_total_fangs"] == 113, "唐レイヤー 配置107＋欠落6＝113 が不成立")
+check(rec6["material_entries"] - rec6["text_total_fangs"] == -5, "材料108−本文113＝−5 が不成立")
+check(len(g6["items"]) == 6 and [x["id"] for x in g6["items"]] == [f"gap-{i:02d}" for i in range(1, 7)], "唐レイヤー gap 項目が6件（gap-01〜06）でない")
+for it in g6["items"]:
+    check("要確認" in (it["title"] + it["note"]), f"唐レイヤー {it['id']}: 要確認が無い")
+    check(len(it["source_refs"]) >= 1, f"唐レイヤー {it['id']}: source_refs が空")
+    for r in it["source_refs"]:
+        tang_ref_ok(r, f"tang gaps {it['id']}")
+name_note_names = sorted(f["name"] for f in tj["fangs"] if f.get("name_note"))
+check(name_note_names == sorted(["本固本坊", "崇改坊", "旌善口坊"]), f"坊名の要確認注記が想定3件でない: {name_note_names}")
+for f in tj["fangs"]:
+    if f.get("name_note"):
+        check("要確認" in f["name_note"], f"tang.json {f['name']}: name_note に要確認が無い")
+        check(f["name"] in f["name_note"] or f["name"] == "本固本坊", f"tang.json {f['name']}: name_note の対象表記が不明")
+
+# UI 配線（唐レイヤー）
+for tok in ['id="toggle-tang"', 'id="tang-legend"', 'id="tang-legend-note"', 'id="tang-gaps-btn"', '唐洛陽レイヤー', '清・徐松の考証',
+            '独自座標系', '113坊', '差5件', '要確認', 'tang.json', '北魏参考対応', '北魏レイヤーとは直接重ねません']:
+    check(tok in ih, f"index.html に Issue #6 要素 {tok} が無い")
+for tok in [".tang-fang", ".tang-market", ".tang-fang-label", ".tang-crosswalk", ".tang-gaps-btn", ".sw-tang-fang", ".tang-layer-badge"]:
+    check(tok in css, f"style.css に Issue #6 クラス {tok} が無い")
+for tok in ["fetch('js/public_data/tang.json'", "renderTang", "updateTangLabels", "showTangFang", "showTangMarket", "showTangArea",
+            "showTangLinear", "showTangGaps", "toggle-tang", "setLayer", "tang.json", "清・徐松の考証", "source_layer", "要確認",
+            "tangCrosswalkHTML", "crosswalk", "独自座標系", "openWeiFang", "renderTangSearch", "tang-gaps-btn"]:
+    check(tok in js, f"app.js に Issue #6 機能 {tok} が無い")
+check("if (isTang) renderTang();" in js and "else render();" in js, "app.js が唐/北魏の排他切替（別座標系）になっていない")
+check("fetch('data/" not in js, "app.js に公開されない data/ への fetch が残っている（Issue #6 後）")
+
+# README・報告書・スクリーンショット（Issue #6）
+for s in ["Issue #6", "唐洛陽レイヤー", "唐兩京城坊考", "清・徐松の考証", "坊108", "市3", "独自座標系", "差5件",
+          "北魏参考対応", "source_layer", "js/public_data/tang.json", "21ファイル", "data/tang.json", "scripts/generate_tang.py",
+          "docs/issue6_tang_layer.png", "docs/issue6_tang_ward_card.png", "北魏レイヤー", "方眼"]:
+    check(s in readme, f"README.md に Issue #6 の記載が無い: {s}")
+for s in ["Issue #6", "唐洛陽レイヤー", "唐兩京城坊考", "清・徐松の考証", "坊108", "市3", "差5件", "要確認"]:
+    check(s in report, f"data/volumes.md に Issue #6 の記載が無い: {s}")
+for name in ["issue6_tang_layer.png", "issue6_tang_ward_card.png"]:
+    sp6 = ROOT / "docs" / name
+    if sp6.is_file():
+        b = sp6.read_bytes()
+        check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/{name} がPNGでないか小さすぎる: {len(b)} bytes")
+
 # ---------- 出力 ----------
 p1_checks = after_p1 - p0_checks
 p2_checks = after_p2 - after_p1
 p3_checks = after_p3 - after_p2
-p4_checks = checks - after_p3
-print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression)")
+p4_checks = after_i5 - after_p3
+p6_checks = checks - after_i5
+print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression + Issue #6 Tang layer)")
 print(f"  Phase 0: checks {p0_checks} / errors {p0_errors}")
 print(f"  Phase 1: checks {p1_checks}")
 print(f"  fang: total {fj['summary']['total']} (里{fj['summary']['ri']}/坊{fj['summary']['fang']}) placed {fj['summary']['placed']} unplaced {fj['summary']['unplaced']} conf {fj['summary']['by_confidence']}")
@@ -701,7 +892,11 @@ print(f"  streets: {sts['total']} {sts['by_confidence']} total_length {sts['tota
 print(f"  water: {wts['total']} {wts['by_confidence']} {wts['by_kind']}")
 print(f"  FTP dry-run: {len(uploaded)} files / {sum((ROOT / u).stat().st_size for u in uploaded) / (1024 * 1024):.2f} MB")
 print(f"  Issue #5 regression: checks {p4_checks}")
-print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks}) / errors: {len(errors)}")
+print(f"  Issue #6 Tang layer: checks {p6_checks}")
+print(f"  Tang: fangs {tsum['fang_records']} entries (placed {tsum['fang_placed']} + reference {tsum['fang_alias_unplaced']}) markets {tsum['markets_total']} areas {tsum['areas_total']} linears {tsum['linears_total']} columns {tsum['columns_total']}")
+print(f"        gaps: text {tj['gaps']['text_total_fangs']} fangs + 3 markets / material {tj['gaps']['material_fangs']} fangs = diff {tj['gaps']['difference']} (items {len(tj['gaps']['items'])}; placed 107 + missing 6 = 113)")
+print(f"        crosswalk {tsum['crosswalk_items']} (要確認) / public data {len((ROOT / 'js' / 'public_data' / 'tang.json').read_bytes())} bytes")
+print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks}) / errors: {len(errors)}")
 if errors:
     for e in errors:
         print("  ERROR:", e)

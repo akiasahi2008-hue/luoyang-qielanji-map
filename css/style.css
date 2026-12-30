@@ -766,3 +766,195 @@ html, body {
   .legend-notes { display: none; }
   .info { max-height: calc(100% - 250px); width: min(300px, calc(100vw - 74px)); }
 }
+
+/* ---- Issue #6: 唐洛陽レイヤー（『唐兩京城坊考』巻五・清・徐松の考証） ---- */
+#tang-legend[hidden], #wei-legend[hidden] { display: none !important; }
+.legend-tang {
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(150, 130, 100, 0.3);
+  pointer-events: auto;
+}
+.tang-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+  font-weight: 700;
+  color: #3f4b2f;
+}
+.tang-toggle-label input { margin: 0; accent-color: #4f6b3a; cursor: pointer; }
+#tang-legend-note { white-space: normal; max-width: 650px; }
+.legend.tang-active #tang-legend-note { display: none; }
+.tang-legend-full {
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(150, 130, 100, 0.3);
+  pointer-events: auto;
+}
+.tang-legend-full .legend-note { white-space: normal; max-width: 540px; }
+.tang-legend-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 6px;
+  font-size: 10px;
+}
+.tang-gaps-btn {
+  padding: 3px 8px;
+  border: 1px solid #a08a6d;
+  border-radius: 5px;
+  background: #fff7e7;
+  color: #5a3a1f;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tang-gaps-btn:hover { background: #fff; border-color: #7e5d36; }
+.tang-gaps-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tang-legend-actions a { color: #7a3d17; }
+
+.sw-tang-fang { background: #fbf7ea; border-color: #8f9a7e; }
+.sw-tang-market { background: #f3d8a2; border-color: #9b6a2b; }
+.sw-tang-palace { background: #dcc4a0; border-color: #6d5137; }
+.sw-tang-wall { background: #e9e0c9; border-color: #3a3127; }
+.sw-tang-water { background: transparent; border: 0; border-top: 3px dashed #2f6f8f; height: 0; border-radius: 0; }
+.sw-tang-street { background: #c2a878; border-color: #7a6a52; border-radius: 0; }
+.sw-tang-low { background: #fbf7ea; border: 1px dotted #8f9a7e; }
+
+.tang-outer-base { fill: #e9e0c9; stroke: none; pointer-events: none; }
+.tang-outer-wall {
+  fill: none;
+  stroke: #3a3127;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.tang-area-outer { fill: #e9e0c9; fill-opacity: 0.22; stroke: none; }
+.tang-area-palace { fill: #dcc4a0; fill-opacity: 0.9; stroke: #6d5137; stroke-width: 2px; }
+.tang-area-imperial { fill: #e2d0b1; fill-opacity: 0.88; stroke: #7c6449; stroke-width: 1.8px; }
+.tang-area-dongcheng { fill: #d5d9c2; fill-opacity: 0.9; stroke: #5f6b4d; stroke-width: 1.6px; }
+.tang-area-label { fill: #3f3224; }
+.tang-fang { fill: #fbf7ea; fill-opacity: 0.96; stroke: #8f9a7e; stroke-width: 1.2px; }
+.tang-fang:hover { fill: #f3e4bb; }
+.tang-fang.conf-low { stroke: #8b977d; stroke-dasharray: 2 5; }
+.tang-fang.selected { fill: #f5cf7c; stroke: #8e451b; stroke-width: 2.6px; }
+.tang-fang-label { fill: #27311f; font-size: 100px; stroke-width: 7px; }
+.tang-fang-label.conf-low { fill: #33402b; }
+.tang-fang-label.selected { fill: #5e2b0d; }
+.tang-market { fill: #f3d8a2; fill-opacity: 0.96; stroke: #9b6a2b; stroke-width: 1.8px; }
+.tang-market.conf-low { stroke: #9b6a2b; stroke-dasharray: 4 4; }
+.tang-market:hover { fill: #f8e3b8; }
+.tang-market.selected { fill: #efc46f; stroke: #8e451b; stroke-width: 2.8px; }
+.tang-market-label {
+  fill: #5a3510;
+  font-family: var(--cjk-serif);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgba(255, 250, 240, 0.86);
+  stroke-width: 7px;
+  font-size: 105px;
+}
+.tang-market-label.selected { fill: #5e2b0d; }
+.tang-water { pointer-events: visiblePainted; cursor: pointer; }
+.tang-street { pointer-events: visiblePainted; cursor: pointer; }
+.tang-gate-mark { fill: #3a3127; pointer-events: none; }
+.tang-gate-label {
+  fill: #3a3127;
+  font-family: var(--cjk-serif);
+  font-size: 100px;
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgba(255, 250, 240, 0.9);
+  stroke-width: 8px;
+}
+.tang-banner-title {
+  fill: #314026;
+  font-family: var(--cjk-serif);
+  font-size: 178px;
+  font-weight: 700;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgba(255, 250, 240, 0.9);
+  stroke-width: 14px;
+}
+.tang-banner-sub {
+  fill: #5a4b37;
+  font-family: var(--cjk-sans);
+  font-size: 108px;
+  font-weight: 600;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgba(255, 250, 240, 0.9);
+  stroke-width: 10px;
+}
+.tang-origin-label { fill: #7d2a16; font-size: 76px; }
+.tang-column-guide {
+  stroke: #9b8d77;
+  stroke-width: 1px;
+  stroke-opacity: 0.35;
+  stroke-dasharray: 6 8;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* 唐レイヤーの情報カード */
+.info-badge.tang-layer { background: #e6ecd8; color: #3b4f2a; border-color: #b7c69c; }
+.info-badge.tang-uncertain { background: #f6ded6; color: #7c3421; border-color: #e0b3a3; }
+.tang-layer-badge {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #e9eedc;
+  color: #3b4f2a;
+  border: 1px solid #b7c69c;
+  font-size: 10px;
+  font-weight: 700;
+}
+.tang-layer-badge.orig-xusong { background: #eef2e4; color: #344a26; }
+.tang-layer-badge.orig-zhangmu { background: #f4ecd6; color: #654b17; }
+.tang-layer-badge.orig-cheng { background: #ece4f2; color: #513265; }
+.tang-source-ref { border-left: 2px solid #b7c69c; padding-left: 6px; margin-bottom: 6px; }
+.tang-source-ref .source-text { display: block; font-family: var(--cjk-serif); font-size: 12.5px; color: #2e2419; margin-top: 1px; }
+.tang-source-ref .src-meta a { word-break: break-all; }
+.tang-crosswalk {
+  margin-top: 9px;
+  padding: 7px 8px;
+  border: 1px dashed #c9a37a;
+  border-radius: 6px;
+  background: rgba(255, 247, 231, 0.7);
+}
+.tang-crosswalk h3 {
+  margin: 0 0 4px;
+  font-family: var(--cjk-serif);
+  font-size: 13px;
+  color: #623b1b;
+}
+.tang-crosswalk p { margin: 0 0 5px; }
+.tang-crosswalk-btn {
+  padding: 2px 8px;
+  border: 1px solid #a08a6d;
+  border-radius: 5px;
+  background: #fff7e7;
+  color: #5a3a1f;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.tang-crosswalk-btn:hover { background: #fff; }
+.tang-gap-list { margin: 4px 0 0; padding-left: 1.2em; }
+.tang-gap-list li { margin-bottom: 7px; }
+.tang-gap-title { font-weight: 700; color: #5e2b0d; }
+.tang-gap-note { display: block; color: #4d4336; }
+.tang-default-actions { margin-top: 6px; }
+
+/* 唐レイヤー表示中は凡例が北魏より低い位置にあるため、情報カードを広く使える */
+#stage.tang-active .info { width: min(400px, calc(100vw - 90px)); max-height: calc(100% - 275px); }

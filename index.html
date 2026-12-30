@@ -3,22 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>洛陽ミクロGIS — 北魏洛陽 区域・里坊・施設180・街路・水系（『洛陽伽藍記』）</title>
-  <meta name="description" content="北魏・楊衒之『洛陽伽藍記』をもとに、北魏洛陽の区域13・里坊45・施設180（寺83〈立条44・傍及25・郭外14〉・宮殿・台閣・官署・礼制・邸宅・門・池園・橋・水利など）・主要街路15・水系5を、宮前閶闔門を原点とする城内ローカル座標（メートル）で描く模式ミクロGIS。施設カード（原文句・和訳リンク・確度・人物逸話24）と異体字吸収検索、ズーム連動のマーカー間引き、街路・水系レイヤーを備える。">
+  <title>洛陽ミクロGIS — 北魏洛陽（『洛陽伽藍記』）＋唐洛陽レイヤー（『唐兩京城坊考』巻五）</title>
+  <meta name="description" content="北魏・楊衒之『洛陽伽藍記』による北魏洛陽（区域13・里坊45・施設180・街路15・水系5）と、清・徐松『唐兩京城坊考』巻五による唐洛陽レイヤー（坊108・市3、独自座標系・要確認）を切替表示する模式ミクロGIS。施設カード（原文句・和訳リンク・確度・人物逸話24）、異体字吸収検索、時代レイヤー切替を備える。">
   <link rel="canonical" href="https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/index.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:site_name" content="洛陽ミクロGIS">
-  <meta property="og:title" content="洛陽ミクロGIS — 北魏洛陽 区域・里坊・施設180・街路・水系（『洛陽伽藍記』）">
-  <meta property="og:description" content="北魏・楊衒之『洛陽伽藍記』をもとに、北魏洛陽の区域13・里坊45・施設180・主要街路15・水系5を城内ローカル座標（メートル）で描く模式ミクロGIS。原文句・和訳リンク・確度・人物逸話24・異体字吸収検索つき。">
+  <meta property="og:title" content="洛陽ミクロGIS — 北魏洛陽（『洛陽伽藍記』）＋唐洛陽レイヤー（『唐兩京城坊考』巻五）">
+  <meta property="og:description" content="北魏・楊衒之『洛陽伽藍記』による北魏洛陽（区域13・里坊45・施設180・街路15・水系5）と、清・徐松『唐兩京城坊考』巻五による唐洛陽レイヤー（坊108条目・市3、独自座標系・要確認）をトグルで切替表示する模式ミクロGIS。原文句・和訳リンク・確度・人物逸話24・異体字吸収検索つき。">
   <meta property="og:url" content="https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/index.html">
   <meta property="og:image" content="https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/assets/ogp.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="洛陽ミクロGISの地図画面。北魏洛陽の外郭・内城・宮城・里坊・主要街路・水系・施設マーカーを描いた全体図">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="洛陽ミクロGIS — 北魏洛陽 区域・里坊・施設180・街路・水系（『洛陽伽藍記』）">
-  <meta name="twitter:description" content="北魏・楊衒之『洛陽伽藍記』をもとに、区域13・里坊45・施設180（寺83）・主要街路15・水系5を確度付きで読む北魏洛陽のミクロGIS。人物逸話24・異体字吸収検索つき。">
+  <meta name="twitter:title" content="洛陽ミクロGIS — 北魏洛陽＋唐洛陽レイヤー（『唐兩京城坊考』巻五）">
+  <meta name="twitter:description" content="北魏洛陽（『洛陽伽藍記』）と唐洛陽（清・徐松『唐兩京城坊考』巻五・独自座標系・要確認）を切替表示するミクロGIS。坊108条目・市3、原文句・和訳リンク・確度・異体字吸収検索つき。">
   <meta name="twitter:image" content="https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/assets/ogp.png">
   <meta name="theme-color" content="#2c261f">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -29,7 +29,7 @@
     <header id="topbar">
       <div class="brand">
         <h1>洛陽ミクロGIS</h1>
-        <p class="subtitle">『洛陽伽藍記』による北魏洛陽城 区域・里坊・施設 ／ 施設180（配置163・未配置3・郭外14）・人物逸話24</p>
+        <p class="subtitle">『洛陽伽藍記』による北魏洛陽（区域13・里坊45・施設180）＋『唐兩京城坊考』巻五による唐洛陽レイヤー（坊108・市3・独自座標系）</p>
       </div>
       <div class="search-wrap" role="search">
         <input id="search-input" type="search" autocomplete="off" spellcheck="false"
@@ -73,6 +73,7 @@
       </div>
 
       <div id="legend" class="legend" aria-label="凡例">
+        <div id="wei-legend">
         <div class="legend-cols">
           <div>
             <div class="legend-row"><span class="swatch sw-fang"></span>里坊（45）</div>
@@ -98,13 +99,40 @@
           <div id="kind-legend" class="kind-legend"></div>
           <div class="legend-note">マーカー色＝種別、白文字＝種別アイコン。線の実線/破線/点線＝確度 高/中/低。人物・逸話24件は独立マーカーを置かず施設カード内に表示（郭外14は「不在數限」として地図外）。<br>街路15（高1・中13・低1）は採用幅の帯、水系5（中2・低3）は推定経路の破線。『銅駝街』は原文に無い通称として注記。</div>
         </div>
-        <div class="legend-layers" aria-label="レイヤー表示切替">
-          <span class="legend-heading">レイヤー</span>
+        <div class="legend-layers" aria-label="北魏レイヤー表示切替">
+          <span class="legend-heading">北魏レイヤー</span>
           <label><input type="checkbox" id="toggle-grid" checked> 1里方眼</label>
           <label><input type="checkbox" id="toggle-areas" checked> 区域</label>
           <label><input type="checkbox" id="toggle-streets" checked> 街路</label>
           <label><input type="checkbox" id="toggle-water" checked> 水系</label>
           <label><input type="checkbox" id="toggle-places" checked> 施設</label>
+        </div>
+        </div>
+        <div class="legend-tang" aria-label="時代レイヤー切替">
+          <label class="tang-toggle-label"><input type="checkbox" id="toggle-tang"> 唐洛陽レイヤー（『唐兩京城坊考』巻五・清・徐松の考証）</label>
+          <div id="tang-legend-note" class="legend-note">唐洛陽は独自座標系・模式図（原点＝定鼎門街×洛水）／坊108条目（配置107・参考1）＋市3・区域4・線状2・確度 低／本文113坊＋3市との差5件は要確認。北魏レイヤーとは直接重ねません。</div>
+        </div>
+        <div id="tang-legend" class="tang-legend-full" hidden>
+          <div class="legend-cols">
+            <div>
+              <div class="legend-row"><span class="swatch sw-tang-fang"></span>唐洛陽 坊（材料108条目：配置107・参考1）</div>
+              <div class="legend-row"><span class="swatch sw-tang-market"></span>唐洛陽 市（3：南市・西市・北市）</div>
+              <div class="legend-row"><span class="swatch sw-tang-palace"></span>宮城（紫微城）・皇城（太微城）</div>
+              <div class="legend-row"><span class="swatch sw-tang-wall"></span>外郭（模式）・東城</div>
+              <div class="legend-row"><span class="swatch sw-tang-water"></span>洛水（原文表記「雒水」・模式）</div>
+              <div class="legend-row"><span class="swatch sw-tang-street"></span>定鼎門街（模式）・門</div>
+              <div class="legend-row"><span class="swatch sw-tang-low"></span>確度 低（点線・要確認）</div>
+            </div>
+            <div class="legend-notes">
+              <div class="legend-heading">唐洛陽レイヤー（清・徐松の考証）</div>
+              <div class="legend-note">独自座標系：原点＝定鼎門街×洛水<br>1坊＝441m（300歩・模式）／街路間隔 東西500m・南北480m（模式）<br>定鼎門街幅＝147m（廣百歩・模式換算）<br>位置・範囲・同定はすべて模式・要確認（確度 低）。<br>北魏グリッドへ直接重ねず、トグルで切替表示します。<br>北魏参考対応（別表示・要確認）1件：歸德坊 ↔ 歸德里（fang-024）</div>
+            </div>
+          </div>
+          <div class="tang-legend-actions">
+            <button type="button" id="tang-gaps-btn" class="tang-gaps-btn">本文113坊＋3市との差5件（要確認）を表示</button>
+            <a href="../../唐兩京城坊考/index.html" target="_blank" rel="noopener">『唐兩京城坊考』巻五 原文・和訳</a>
+            <span>出典層: 唐兩京城坊考・巻五（清・徐松の考証）</span>
+          </div>
         </div>
         <div class="legend-zoom" id="zoom-legend">区域13・里坊45（配置43・未配置2）・施設163・街路15・水系5</div>
       </div>
@@ -112,7 +140,7 @@
   </div>
 
   <noscript>
-    <p class="noscript">この地図の表示には JavaScript が必要です。データは js/public_data/ 配下の JSON にあります（areas.json＝区域13、fang.json＝里坊45〈里43・坊2／配置43・未配置2〉、places.json＝施設180〈寺83：立条44・傍及25・郭外14／宮殿9・台閣11・官署23・礼制5・邸宅11・門20・池園10・橋4・水利1・その他3／配置163・未配置3・郭外14〉、episodes.json＝人物・逸話24、streets.json＝主要街路15、water.json＝水系5）。北魏・楊衒之『洛陽伽藍記』の原文と復原研究をもとにした模式図であり、位置・線形は推定です。原文に無い用語（外郭・内城・宮城・銅駝街など）は注記して使用しています。使い方と出典は <a href="guide.html">guide.html（はじめに）</a> を参照してください。</p>
+    <p class="noscript">この地図の表示には JavaScript が必要です。データは js/public_data/ 配下の JSON にあります（北魏レイヤー: areas.json＝区域13、fang.json＝里坊45〈里43・坊2／配置43・未配置2〉、places.json＝施設180〈寺83：立条44・傍及25・郭外14／配置163・未配置3・郭外14〉、episodes.json＝人物・逸話24、streets.json＝主要街路15、water.json＝水系5。唐洛陽レイヤー: tang.json＝『唐兩京城坊考』巻五・清・徐松の考証による坊108（配置107・参考1）・市3・区域4・線状2、独自座標系・要確認）。北魏・楊衒之『洛陽伽藍記』および清・徐松『唐兩京城坊考』の原文をもとにした模式図であり、位置・線形は推定です。原文に無い用語（外郭・内城・宮城・銅駝街など）は注記して使用しています。使い方と出典は <a href="guide.html">guide.html（はじめに）</a> を参照してください。</p>
   </noscript>
   <script src="js/search_norm.js"></script>
   <script src="js/app.js"></script>

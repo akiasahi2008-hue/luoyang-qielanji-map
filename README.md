@@ -2,14 +2,15 @@
 
 ## 概要
 
-北魏・楊衒之『洛陽伽藍記』（全5巻、武定五年＝547年）の記述をもとに、北魏洛陽の城郭・里坊・伽藍（寺院）を地図上に再構成するプロジェクトです。唐長安ミクロGIS（`../長安志/map/`）と同じ型（ローカルメートル座標、区域・坊ポリゴン、施設マーカー＋確度、検索、凡例、guide）で作り、将来『唐兩京城坊考』の唐洛陽レイヤーを重ねられる設計にします。
+北魏・楊衒之『洛陽伽藍記』（全5巻、武定五年＝547年）の記述をもとに、北魏洛陽の城郭・里坊・伽藍（寺院）を地図上に再構成するプロジェクトです。唐長安ミクロGIS（`../長安志/map/`）と同じ型（ローカルメートル座標、区域・坊ポリゴン、施設マーカー＋確度、検索、凡例、guide）で作り、Issue #6 で清・徐松『唐兩京城坊考』巻五による**唐洛陽レイヤー**を独自座標系のトグル切替として追加しました（北魏グリッドへ直接重ねません）。
 
 - 設計方針: [DESIGN.md](DESIGN.md)
 - 段階タスク: [TASKS.md](TASKS.md)
 - 作業ルール: [AGENTS.md](AGENTS.md)
-- **現在の状態: Phase 3（T3-1〜T3-3）完了・公開済み（commit `2c6918a`）。Issue #5（クリックで情報カードが出ない不具合）の修正も、Issue #5 の公開指示（所有者承認済み）により commit・push・FTP再アップロード済み（ハッシュ・リモートサイズ照合・公開URL確認は Issue #5 報告参照）。公開ページは修正済み `js/app.js` を配信。**
+- **現在の状態: Phase 3（T3-1〜T3-3）完了・公開済み（commit `2c6918a`）。Issue #5（クリックで情報カードが出ない不具合）の修正も、Issue #5 の公開指示（所有者承認済み）により commit・push・FTP再アップロード済み（ハッシュ・リモートサイズ照合・公開URL確認は Issue #5 報告参照）。Issue #6（唐洛陽レイヤー追加）はローカル実装・検証完了（commit/push・FTPアップロードは所有者指示待ち）。**
 - Issue #5 修正: `js/app.js` のドラッグ処理で `setPointerCapture` を即時呼び出しから**移動量3px超のドラッグ開始時**へ遅延。`suppressClick` によりドラッグ直後の click を無視し、次タスクで解除。回帰チェックを `scripts/validate.py` に追加（14チェック）。
-- Git: 初回 commit `fc12559`（指示ファイル3件）。Phase 0 成果物は Issue #2 の指示により commit・push 済み（`80f3f08`）。Phase 1 成果物は Issue #3 の指示により commit・push 済み（`cae5aae`）。Phase 2 成果物は Issue #4 の指示により commit・push 済み（`7200398`）。Phase 3 成果物は Issue #4 の公開指示により commit・push 済み。公開先: `https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/index.html`（FTP: `/public_html/hobby/史書/洛陽伽藍記/map`、ホワイトリスト20ファイル）。
+- Issue #6 唐洛陽レイヤー: 『唐兩京城坊考』巻五（清・徐松の考証）の材料 坊108条目・市3を、**独自座標系**（原点＝定鼎門街×洛水、1坊441m模式）の模式グリッドとして追加。北魏レイヤー（区域13・里坊45・施設180・街路15・水系5）は変更せず、トグル切替。坊・市カードに原文句・和訳行アンカー（`../../唐兩京城坊考/index.html#L####`）・`source_layer`・「清・徐松の考証」・要確認を表示し、北魏参考対応は別表示。本文113坊＋3市と材料108坊の差5件を要確認として記録。
+- Git: 初回 commit `fc12559`（指示ファイル3件）。Phase 0 成果物は Issue #2 の指示により commit・push 済み（`80f3f08`）。Phase 1 成果物は Issue #3 の指示により commit・push 済み（`cae5aae`）。Phase 2 成果物は Issue #4 の指示により commit・push 済み（`7200398`）。Phase 3 成果物は Issue #4 の公開指示により commit・push 済み。公開先: `https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/index.html`（FTP: `/public_html/hobby/史書/洛陽伽藍記/map`、ホワイトリスト21ファイル・唐レイヤー追加後の予定）。
 - 正本: 親フォルダ `../原文/`・`../和訳/`・`../解説/` は読み取り専用。原文の文字・名前は書き換えない。
 
 ## Phase 0 の確認値（2026-12-30 時点）
@@ -66,9 +67,12 @@
 | `data/streets_spec.json` / `data/streets.json` | Phase 3（T3-1）主要街路の編集元スペック／生成物（15件：高1・中13・低1、合計40,439.2m） |
 | `data/water_spec.json` / `data/water.json` | Phase 3（T3-1）水系の編集元スペック／生成物（5件：洛水・穀水・陽渠・張方溝・翟泉〈蒼龍海〉、中2・低3） |
 | `scripts/generate_linear.py` | 街路・水系スペックを原文と照合し `data/streets.json`・`data/water.json` を生成（`--check`） |
-| `js/public_data/` | 公開用ランタイム JSON 6ファイル（areas・fang・places・episodes・streets・water）。`scripts/build_public.py` が `data/` からバイト単位で複製（手編集禁止、FTP公開対象） |
+| `data/tang_spec.json` / `data/tang.json` | Issue #6 唐洛陽レイヤーの編集元スペック／生成物（『唐兩京城坊考』巻五・清・徐松の考証。坊108条目〈配置107・参考1〉・市3・区域4・線状2・列20・差5件の要確認6項目・北魏参考対応1） |
+| `scripts/generate_tang.py` | 唐材料・行対応表・和訳アンカーとスペックを照合し `data/tang.json` を生成（`--check`）。独自座標系の模式グリッドを構築 |
+| `js/public_data/` | 公開用ランタイム JSON 7ファイル（areas・fang・places・episodes・streets・water・tang）。`scripts/build_public.py` が `data/` からバイト単位で複製（手編集禁止、FTP公開対象） |
 | `scripts/build_public.py` | `data/` → `js/public_data/` の複製と `--check` によるバイト一致検査 |
-| `scripts/ftp_upload.py` | FTPアップロード（ホワイトリスト方式）。宛先 `/public_html/hobby/史書/洛陽伽藍記/map`、`--dry-run` は接続せず20ファイル・4.07MBを一覧表示。実行は所有者指示後（環境変数 FTP_HOST/FTP_USER/FTP_PASS のみ） |
+| `scripts/ftp_upload.py` | FTPアップロード（ホワイトリスト方式）。宛先 `/public_html/hobby/史書/洛陽伽藍記/map`、`--dry-run` は接続せず21ファイル・4.29MBを一覧表示。実行は所有者指示後（環境変数 FTP_HOST/FTP_USER/FTP_PASS のみ） |
+| `docs/issue6_tang_layer.png` / `docs/issue6_tang_ward_card.png` | Issue #6 検証スクリーンショット（唐レイヤー表示・歸德坊カード。非公開 docs/） |
 | `guide.html` / `css/guide.css` | T3-2 はじめに・使い方ガイド（唐長安ミクロGISのguideと同形式）。確定値・操作・画面・確度・原文に無い用語・見どころ・出典。OGP/Twitter/canonical/noscript、ポータル・和訳・LICENSEリンク |
 | `LICENSE` | MITライセンス＋出典表記（『洛陽伽藍記』原文・和訳、外部研究S1〜S9、検索正規化、公開ホワイトリスト） |
 | `assets/ogp.png` | OGP/Twitter画像（1200×630、全体スクリーンショットから作成） |
@@ -210,10 +214,10 @@ Issue #2 の所有者回答を反映: ①原文に無い用語（外郭・内城
 
 ### T3-3 検証拡張・公開データ・FTPスクリプト（dry-runまで）
 
-- **公開データ**: `scripts/build_public.py` が `data/` のランタイム JSON 6ファイル（areas・fang・places・episodes・streets・water）を `js/public_data/` へバイト単位で複製。`js/app.js` は `js/public_data/*.json` を fetch する（`data/` は非公開）。`--check` で6ファイルのバイト一致を確認（224,447 bytes）。
+- **公開データ**: `scripts/build_public.py` が `data/` のランタイム JSON 7ファイル（areas・fang・places・episodes・streets・water・tang）を `js/public_data/` へバイト単位で複製。`js/app.js` は `js/public_data/*.json` を fetch する（`data/` は非公開）。`--check` で7ファイルのバイト一致を確認（416,934 bytes）。
 - **FTPスクリプト**: `scripts/ftp_upload.py`（ホワイトリスト方式、宛先 `/public_html/hobby/史書/洛陽伽藍記/map`、`--dry-run` 対応）。認証情報は環境変数 `FTP_HOST`/`FTP_USER`/`FTP_PASS`（`FTP_PORT` 任意）のみ。**実アップロードは未実行**。
-- **--dry-run 結果（2026-12-30、接続なし）**: **20ファイル・4.07MB**。内訳は ルート3（index.html・guide.html・LICENSE）、`css/` 2（style.css・guide.css）、`js/` 8（app.js・search_norm.js・public_data/ 6）、`assets/` 7（favicon.svg・ogp.png・screenshots 5）。`data/`・`scripts/`・Markdown（README/TASKS/AGENTS/DESIGN）・`.gitkeep` は一覧に含まれない。
-- **validate.py 拡張**: 街路15・水系5の件数/確度/原文照合/幅/座標、銅駝街が正式名に無いこと、canonical/OGP/Twitter/theme-color/favicon/noscript（index・guide）、guide の確定値・用語注記・ポータル/和訳/Licenseリンク、LICENSE の出典表記、`js/public_data` バイト一致、FTPホワイトリスト20ファイルと宛先、`--dry-run` 出力、旧数値（過去の検証総数）の不在、FTP認証情報の直書きが無いことを検査。
+- **--dry-run 結果（2026-12-30、接続なし）**: **21ファイル・4.29MB**（Issue #6 の `js/public_data/tang.json` 追加後）。内訳は ルート3（index.html・guide.html・LICENSE）、`css/` 2（style.css・guide.css）、`js/` 9（app.js・search_norm.js・public_data/ 7）、`assets/` 7（favicon.svg・ogp.png・screenshots 5）。`data/`・`scripts/`・Markdown（README/TASKS/AGENTS/DESIGN）・`.gitkeep` は一覧に含まれない。
+- **validate.py 拡張**: 街路15・水系5の件数/確度/原文照合/幅/座標、銅駝街が正式名に無いこと、canonical/OGP/Twitter/theme-color/favicon/noscript（index・guide）、guide の確定値・用語注記・ポータル/和訳/Licenseリンク、LICENSE の出典表記、`js/public_data` バイト一致、FTPホワイトリスト21ファイルと宛先、`--dry-run` 出力、旧数値（過去の検証総数）の不在、FTP認証情報の直書きが無いことを検査。
 
 ### 検証結果とエラー数（Phase 3 追加後）
 
@@ -228,6 +232,31 @@ Issue #2 の所有者回答を反映: ①原文に無い用語（外郭・内城
 4. guide の記述・外部研究 S1〜S9 は Web公開資料の参考値であり、一次資料・発掘報告との最終照合は今後の課題。
 5. ポータル（`../../史書.html`）への掲載は未実施（ポータルは読み取り専用。所有者/Muse側の作業）。
 6. Issue #4 の公開指示（所有者承認済み）により、Phase 3 成果物を commit・push し、ホワイトリスト20ファイルを FTP 公開済み（リモートサイズ照合・公開URL確認の結果は Issue #4 報告参照）。ポータル掲載は所有者/Muse側の作業で、ポータル・親フォルダは編集していない。
+
+## Issue #6（唐洛陽レイヤー追加）— ローカル実装・検証済み（commit/push・FTP待ち）
+
+### 実施内容
+
+- **材料**: `../../唐兩京城坊考/解説/洛陽唐レイヤー材料.json`（坊108条目・市3〈南市・西市・北市〉）、`../../唐兩京城坊考/解説/北魏参考対応.json`（同名参考1件）、`../../唐兩京城坊考/原文/行対応表.json`、`../../唐兩京城坊考/和訳/index.html` の `id="L####"` アンカーを照合。いずれも読み取り専用で変更していない。
+- **北魏レイヤー不変**: 区域13・里坊45（里43・坊2／配置43・未配置2）・施設180（寺83：立条44・傍及25・郭外14／配置163・未配置3・郭外14）・人物逸話24・街路15・水系5。唐レイヤーは別データ `data/tang.json`・別座標系で、北魏グリッドへ直接重ねていない。
+- **独自座標系（模式）**: 原点＝定鼎門街×洛水（天津橋付近）、x東・y南。1坊＝441m（300歩・模式）、街路間隔 東西500m・南北480m、定鼎門街幅147m（廣百歩・模式換算）。宮城（紫微城）・皇城（太微城）・東城・外郭・洛水・定鼎門街・5門を模式配置。確度はすべて低、位置・範囲・同定はすべて要確認。
+- **件数**: 坊**108条目**（配置107・参考1＝本固本坊）＋市3＋区域4＋線状2＋列20。本文は**113坊＋3市**（L2986「凡坊一百十三，市三」）で、材料108との**差5件**を要確認として記録。材料108件のうち本固本坊1件は西市の旧名と見られ独立坊は要確認のため、実配置107件＋欠落6件（定鼎門街東第三街1・西第二街2・西第四街1・雒北漕南5坊の承福坊1・安喜門東街の時邕坊1）＝113坊として整合する（107＋6＝113、108−113＝−5）。
+- **カード**: 坊・市・区域・線状のカードに、原文句（『唐兩京城坊考』巻五）・和訳行アンカー `../../唐兩京城坊考/index.html#L####`・`source_layer`（唐兩京城坊考・巻五（清・徐松の考証）／原文行の層：徐松原文・張穆校補・程鴻詔校補記）・「清・徐松の考証」・確度 低・模式・要確認を表示。坊名の異同（旌善口坊・崇改坊・本固本坊）は原文表記を保持して要確認注記。
+- **北魏参考対応（別表示）**: 歸德坊 ↔ 北魏 歸德里（fang-024）1件のみ。カード内の独立した「北魏参考対応（別表示・要確認）」節に表示し、ボタンで北魏レイヤーの歸德里カードへ切替表示できる。同一位置・同一範囲を示すものではない旨を明記。
+- **UI**: 凡例の「唐洛陽レイヤー（『唐兩京城坊考』巻五・清・徐松の考証）」チェックボックスで北魏／唐を排他切替。唐表示時は専用凡例・差分要確認ボタン・独自座標系の注記・統計・検索（唐坊・市・区域・街路・水系）を切替。既存の検索・パン/ズーム・情報カード・Issue #5 のポインタキャプチャ遅延は維持。
+- **スクリーンショット**: `docs/issue6_tang_layer.png`（唐レイヤー表示・全体）、`docs/issue6_tang_ward_card.png`（歸德坊カード：原文句・和訳行アンカー・出典層・北魏参考対応）。いずれも非公開 `docs/` に保存（FTPホワイトリスト外）。
+- **検証**: `scripts/validate.py` に Issue #6 検証を追加（`generate_tang.py --check`、`build_public.py --check`、材料108坊名・市3・原文句・`source_layer`・行対応表・和訳アンカー・リンク形式・rect非重複・件数整合107＋6＝113・差分6項目・北魏参考対応・UI配線・README・スクリーンショットPNG）。**合計17,545チェック / エラー0件**。
+- **ブラウザ確認（ローカルHTTP・実ポインタ操作）**: コンソールエラー0。唐トグルで坊107セル・市3・区域4・線状2・ラベル107を描画、歸德坊カードで原文「即長夏門之西街，從南第一曰歸德坊。」・リンク `../../唐兩京城坊考/index.html#L3112`・出典層・北魏参考対応を確認。差5件ボタンで6項目表示、北魏参考対応ボタンで北魏レイヤー・歸德里カードへ切替、唐検索「南市」で坊1・市2表示、北魏復帰で従来の区域13・里坊43セルを確認。
+- **状態**: commit/push と FTPアップロードは所有者指示待ち（未実施）。FTP dry-run は唐の公開JSON追加により21ファイル・4.29MB（認証情報なし・接続なし）。
+
+### 未解決・確認事項（Issue #6）
+
+1. 唐レイヤーの位置・範囲・街路・川幅はすべて模式（確度 低）。発掘・実測との照合は今後の課題。
+2. 本文113坊に対し材料108条目。差5件の内訳は上記のとおり（実坊107＋欠落6、本固本坊は西市旧名の可能性）。欠落坊のうち坊名不明が3件（東第三街1・西第二街2）、北里の扱い1件、承福坊・時邕坊の抽出漏れ2件。北里を坊に含めるかは要確認。
+3. 坊名の異同: `旌善口坊`（L3057、L3066「旌善第」）、`崇改坊`（L3081、L3083「崇政里」）、`本固本坊`（L3474、坊名は固本坊の可能性）。原文・材料の表記を保持し、カードに要確認注記。
+4. 北魏参考対応は同名1件のみで低確度・要確認。唐洛陽と北魏洛陽は時代・城域・坊制が異なるため、直接の位置対応は行っていない。
+5. 唐兩京城坊考の公開URLは `../../唐兩京城坊考/index.html#L####`（Issue #6 指定）。リンク先アンカーはローカル `和訳/index.html` の `id="L####"` と照合済み。公開サイトでのアンカー移動は未確認（ローカルに唐プロジェクトのルート index.html は無いため）。
+6. commit/push・FTPアップロードは所有者指示待ち。実施時はホワイトリスト21ファイル（`js/public_data/tang.json` 追加）を対象とする。
 
 ## 未解決・確認してほしい点（Phase 0 時点・履歴）
 
