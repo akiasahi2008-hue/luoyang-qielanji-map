@@ -211,6 +211,10 @@ def build():
             return "tang-area-imperial", "皇城（太微城）"
         if 2836 <= line <= 2860:
             return "tang-area-dongcheng", "東城"
+        if 2861 <= line <= 2910:
+            return "tang-area-joyu", "上陽宮"
+        if 2911 <= line <= 2958:
+            return "tang-area-dongduyuan", "東都苑（神都苑）"
         return None, None
 
     def ref_record(lid: str):
@@ -270,12 +274,6 @@ def build():
             reason = "河渠・記述断片のため施設マーカー対象外（要確認）"
         elif is_generic_gate(raw) or is_generic_gate(name):
             reason = "抽出断片（門数・方位のみの記述・要確認）"
-        elif 2861 <= line <= 2910:
-            reason = "既存区域（外郭・宮城・皇城・東城）外の上陽宮内のため未配置（区域4は変更しない・要確認）"
-            location_name = "上陽宮（既存区域外）"
-        elif 2911 <= line <= 2958:
-            reason = "既存区域外の神都苑（苑内）のため未配置（区域4は変更しない・要確認）"
-            location_name = "神都苑（既存区域外）"
         elif 2959 <= line <= 2989:
             if name in outer_gate_names or any(nm in raw for nm in outer_gate_names):
                 reason = "既存の唐洛陽外郭門（tang.jsonのgates）と重複するため独立マーカーなし（要確認）"
@@ -437,6 +435,8 @@ def build():
                     f"『唐兩京城坊考』巻五の記載（{'・'.join(r['ref'] for r in rec['source_refs'])}）を基に、"
                     f"{rec['area_name']}内に抽出順で模式配置。位置・範囲は要確認。"
                 )
+                if rec["area_id"] in ("tang-area-joyu", "tang-area-dongduyuan"):
+                    basis += " 区域は Issue #8 で『河南志』唐城闕古跡の上陽宮・東都苑記事（元代重編本系統・二次編纂）を補助根拠に追加（要確認）。"
         else:
             basis = f"未配置: {rec['unplaced_reason']}"
             rec["position_text"] = f"未配置（{rec['unplaced_reason']}）"

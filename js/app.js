@@ -44,6 +44,10 @@
     water: null,
     tang: null,
     tangFacilities: null,
+    tangHenanzhi: null,
+    henanzhiFangById: {},
+    henanzhiFacilityById: {},
+    henanzhiAreaById: {},
     tangFacilityById: {},
     tangMarkers: {},
     tangLabels: [],
@@ -467,7 +471,9 @@
       'tang-area-outer': 'tang-area-outer',
       'tang-area-palace': 'tang-area-palace',
       'tang-area-imperial': 'tang-area-imperial',
-      'tang-area-dongcheng': 'tang-area-dongcheng'
+      'tang-area-dongcheng': 'tang-area-dongcheng',
+      'tang-area-joyu': 'tang-area-joyu',
+      'tang-area-dongduyuan': 'tang-area-dongduyuan'
     };
     t.areas.forEach(function (a) {
       var r = svgEl('rect', {
@@ -1031,9 +1037,10 @@
   }
 
   function tangRefHTML(r) {
-    return '<div class="source-ref tang-source-ref">' +
+    var work = r.work_label || '唐兩京城坊考 巻五';
+    return '<div class="source-ref tang-source-ref' + (r.work_label === '河南志' ? ' henanzhi-ref' : '') + '">' +
       '<span class="src-meta">原文行の層: ' + tangLayerBadge(r.source_layer) + ' ／ ' +
-      '<a href="' + esc(r.link) + '" target="_blank" rel="noopener">唐兩京城坊考 巻五 ' + esc(r.ref) + '（和訳行アンカー）</a></span>' +
+      '<a href="' + esc(r.link) + '" target="_blank" rel="noopener">' + esc(work) + ' ' + esc(r.ref) + '（和訳行アンカー）</a></span>' +
       '<span class="source-text">「' + esc(r.source_text) + '」</span></div>';
   }
 
@@ -1065,6 +1072,47 @@
       '<p>唐洛陽「' + esc(xw.tang_name) + '」 ↔ 北魏「' + esc(xw.beiwei_name) + '」（' + esc(xw.beiwei_id) + '）／' + esc(xw.relation) + '・確度 ' + esc(xw.confidence) + '</p>' +
       '<p class="muted">' + esc(xw.note) + ' 唐洛陽レイヤーとは別座標系・別データであり、位置や範囲の同一性を示すものではありません。</p>' +
       '<button type="button" class="tang-crosswalk-btn" data-open-wei-fang="' + esc(xw.beiwei_id) + '">北魏レイヤーへ切替えて「' + esc(xw.beiwei_name) + '」を表示</button></div>';
+  }
+
+  function henanzhiSourceHTML(kind, id) {
+    var hz = state.tangHenanzhi;
+    if (!hz) return '';
+    var html = '<div class="henanzhi-source">';
+    html += '<h3>『河南志』出典（元代重編本系統・二次編纂）</h3>';
+    html += '<p class="henanzhi-note">宋敏求の都城志の元代重編本系統（二次編纂）で、清・徐松『唐兩京城坊考』とは別系統の出典です。対応・同定はGIS対応表に基づき、推定同定は要確認。</p>';
+    if (kind === 'fang') {
+      var f = state.henanzhiFangById[id];
+      if (!f) {
+        html += '<p class="muted">『河南志』京城門坊街隅古跡の120坊に対応する坊名なし（唐のみの坊・要確認）。</p>';
+      } else {
+        html += '<p><span class="henanzhi-badge">' + esc(f.status) + '</span> <strong>河南志 ' + esc(f.henanzhi_no) + '：' + esc(f.henanzhi_name) + '</strong>（確度 ' + esc(f.confidence) + '）</p>';
+        html += '<p class="muted">' + esc(f.note) + '</p>';
+        html += tangRefsHTML(f.source_refs);
+      }
+    } else if (kind === 'area') {
+      var a = state.henanzhiAreaById[id];
+      if (a) {
+        html += '<p><strong>河南志「' + esc(a.title) + '」</strong></p>';
+        html += '<p class="muted">' + esc(a.note) + '</p>';
+        html += tangRefsHTML(a.source_refs);
+      } else {
+        html += '<p class="muted">この区域に対応する『河南志』唐城闕古跡の記事は登録されていません。</p>';
+      }
+    } else if (kind === 'facility') {
+      var arr = state.henanzhiFacilityById[id] || [];
+      if (!arr.length) {
+        html += '<p class="muted">『河南志』唐城闕古跡の抽出226施設に対応する記載なし（要確認）。</p>';
+      } else {
+        arr.forEach(function (m) {
+          html += '<div class="henanzhi-match"><p><span class="henanzhi-badge">' + esc(m.status) + '</span> <strong>河南志「' + esc(m.henanzhi_name) + '」</strong>（' + esc(m.category) + '・確度 ' + esc(m.confidence) + '）</p>';
+          html += '<p class="muted">' + esc(m.note) + '</p>';
+          html += tangRefsHTML(m.source_refs);
+          html += '</div>';
+        });
+      }
+    }
+    html += '</div>';
+    return html;
   }
 
   function tangCommonHead(item, categoryLabel) {
@@ -1106,6 +1154,7 @@
     if (fNote.indexOf('要確認') === -1) fNote += ' 推定配置・同定は要確認。';
     html += '<dt>注記</dt><dd>' + esc(fNote) + '</dd>';
     html += '</dl>';
+    html += henanzhiSourceHTML('fang', f.id);
     html += tangCrosswalkHTML(f.name);
     els.info.innerHTML = html;
   }
@@ -1141,6 +1190,7 @@
     html += '<dt>根拠</dt><dd>' + esc(a.basis) + ' <strong>要確認</strong></dd>';
     html += '<dt>注記</dt><dd>' + esc(a.note) + '</dd>';
     html += '</dl>';
+    html += henanzhiSourceHTML('area', a.id);
     els.info.innerHTML = html;
   }
 
@@ -1164,12 +1214,14 @@
   function showTangFacility(id) {
     var f = state.tangFacilityById[id];
     if (!f) return;
+    var isHz = f.source_work === '河南志';
     var html = '';
     html += '<h2 class="info-title">' + kindChipHTML(f.kind, 'chip-card') + esc(f.name) + '</h2>';
-    html += '<p class="info-subtitle">唐洛陽 施設（' + esc(f.kind) + '） ／ 唐兩京城坊考 巻五（清・徐松の考証） ／ ' + esc(f.id) + '</p>';
+    html += '<p class="info-subtitle">唐洛陽 施設（' + esc(f.kind) + '） ／ ' +
+      (isHz ? '河南志・唐城闕古跡（元代重編本系統・二次編纂）' : '唐兩京城坊考 巻五（清・徐松の考証）') + ' ／ ' + esc(f.id) + '</p>';
     html += '<div class="info-badges">' +
       badge('確度: ' + f.confidence, 'conf-' + confClass(f.confidence)) +
-      badge('清・徐松の考証', 'tang-layer') +
+      (isHz ? badge('河南志（元代重編本系統）', 'henanzhi-layer') + badge('二次編纂', 'term-absent') : badge('清・徐松の考証', 'tang-layer')) +
       badge('独自座標系・模式', 'term-absent') +
       (f.excavated ? badge('発掘確認済み', 'term-original') : badge('要確認', 'tang-uncertain')) +
       badge(f.status, f.status === '配置' ? 'term-original' : 'status-unplaced') +
@@ -1190,13 +1242,14 @@
       html += '<dt>材料の表記</dt><dd>' + esc(f.raw_name) + ' <span class="muted">（表示名は語頭整理。原文表記は保持）</span></dd>';
     }
     html += '<dt>出典層</dt><dd>' + tangSourceLayerHTML(f) + '</dd>';
-    html += '<dt>原文（清・徐松の考証）</dt><dd>' + tangRefsHTML(f.source_refs) + '</dd>';
+    html += '<dt>原文（' + (isHz ? '河南志・唐城闕古跡' : '清・徐松の考証') + '）</dt><dd>' + tangRefsHTML(f.source_refs) + '</dd>';
     if (f.description && f.description !== f.source_text) {
       html += '<dt>材料の記述</dt><dd class="source-text">' + esc(f.description) + '</dd>';
     }
     html += '<dt>配置根拠</dt><dd>' + esc(f.basis) + ' <strong>要確認</strong></dd>';
     html += '<dt>注記</dt><dd>' + esc(f.note || '—') + '</dd>';
     html += '</dl>';
+    if (!isHz) html += henanzhiSourceHTML('facility', f.id);
     var xw = state.tangCrosswalkByTang[f.name];
     if (xw) html += tangCrosswalkHTML(f.name);
     els.info.innerHTML = html;
@@ -1208,11 +1261,11 @@
     if (!d) return;
     var html = '';
     html += '<h2 class="info-title">唐洛陽 未配置施設一覧（' + d.unplaced.length + '件）</h2>';
-    html += '<p class="info-subtitle">唐兩京城坊考 巻五（清・徐松の考証） ／ 材料541件のうち配置できないもの</p>';
+    html += '<p class="info-subtitle">唐兩京城坊考 巻五（清・徐松の考証）＋河南志（元代重編本系統・二次編纂） ／ 全' + d.summary.total + '件のうち配置できないもの</p>';
     html += '<div class="info-badges">' + badge('全' + d.summary.total + '件', 'term-original') +
       badge('配置' + d.summary.placed, 'term-original') + badge('未配置' + d.summary.unplaced, 'status-unplaced') +
-      badge('清・徐松の考証', 'tang-layer') + badge('要確認', 'tang-uncertain') + '</div>';
-    html += '<p class="info-default">上陽宮・神都苑（既存区域外）、既存の外郭門との重複、抽出断片・河渠記事などを未配置として記録しています。カードは検索からも開けます。</p>';
+      badge('清・徐松の考証', 'tang-layer') + badge('河南志（二次編纂）', 'henanzhi-layer') + badge('要確認', 'tang-uncertain') + '</div>';
+    html += '<p class="info-default">既存の外郭門との重複、門数/方位の抽出断片、河渠記事、河南志の河渠線状などを未配置として記録しています。カードは検索からも開けます。</p>';
     html += '<ol class="tang-gap-list">';
     d.unplaced.forEach(function (u) {
       html += '<li><span class="tang-gap-title">' + esc(u.name) + '</span> <span class="muted">（' + esc(u.kind) + '／' + esc(u.location_name || '—') + '）</span>' +
@@ -1260,11 +1313,15 @@
     if (tf) {
       var fs = tf.summary;
       var kindTxt = tf.kinds.map(function (k) { return k.id + (fs.by_kind[k.id] || 0); }).join('・');
-      facHtml = '<p class="info-default" style="margin-top:4px"><strong>施設マーカー</strong>: 抽出' + fs.total + '件（寺観' + fs.source_categories['寺観'] + '・邸宅官署' + fs.source_categories['邸宅官署'] + '）を種別（' + esc(kindTxt) + '）に分類。配置' + fs.placed + '・未配置' + fs.unplaced +
-        '、確度 高' + fs.by_confidence['高'] + '・中' + fs.by_confidence['中'] + '・低' + fs.by_confidence['低'] + '。<br>全体表示では高＋中、拡大で低も表示します（清・徐松の考証／模式・要確認）。</p>' +
+      var hzAdd = fs.henanzhi_added || 0;
+      var baseTotal = fs.tangliangjing_total || fs.total;
+      facHtml = '<p class="info-default" style="margin-top:4px"><strong>施設マーカー</strong>: 唐兩京城坊考' + baseTotal + '件（寺観' + fs.source_categories['寺観'] + '・邸宅官署' + fs.source_categories['邸宅官署'] + '）' +
+        (hzAdd ? '＋河南志追加' + hzAdd + '件＝合計' + fs.total + '件' : '') + 'を種別（' + esc(kindTxt) + '）に分類。配置' + fs.placed + '・未配置' + fs.unplaced +
+        '、確度 高' + fs.by_confidence['高'] + '・中' + fs.by_confidence['中'] + '・低' + fs.by_confidence['低'] + '。<br>全体表示では高＋中、拡大で低も表示します。河南志は元代重編本系統（二次編纂）として清・徐松の考証と区別しています（模式・要確認）。</p>' +
         '<p class="info-default tang-default-actions"><button type="button" class="tang-gaps-btn tang-unplaced-link">未配置施設（' + fs.unplaced + '件）を一覧表示</button></p>';
     }
-    return '<p class="info-default"><strong>唐洛陽レイヤー</strong>（『唐兩京城坊考』巻五・<strong>清・徐松の考証</strong>）を表示中です。坊・市・施設マーカー・区域・洛水・定鼎門街をクリックすると、原文句・和訳行アンカー（<code>../../唐兩京城坊考/index.html#L####</code>）・出典層（source_layer）・確度・根拠を表示します。<br>' +
+    return '<p class="info-default"><strong>唐洛陽レイヤー</strong>（『唐兩京城坊考』巻五・<strong>清・徐松の考証</strong>）を表示中です。坊・市・施設マーカー・区域・洛水・定鼎門街をクリックすると、原文句・和訳行アンカー（『唐兩京城坊考』<code>../../唐兩京城坊考/index.html#L####</code>ほか）・出典層（source_layer）・確度・根拠を表示します。<br>' +
+      '<strong>『河南志』</strong>（宋敏求の都城志の<strong>元代重編本系統・二次編纂</strong>）の京城門坊街隅古跡・唐城闕古跡を、清・徐松の考証とは<strong>別系統の出典</strong>として追加しています（区域は上陽宮・東都苑を追加し6区域、区域カード・坊カード・施設カードに河南志出典節を表示）。<br>' +
       '<strong>模式図・独自座標系</strong>です（原点＝定鼎門街×洛水、1坊441m模式）。位置・範囲・同定はすべて<strong>要確認</strong>（確度 低）で、北魏レイヤーとは別座標系のため直接重ねていません。</p>' +
       '<p class="info-default" style="margin-top:5px"><strong>件数</strong>: 材料 坊' + s.fang_records + '条目（配置' + s.fang_placed + '・参考' + s.fang_alias_unplaced + '：本固本坊＝西市旧名の可能性）・市' + s.markets_total +
       '（南市・西市・北市）・区域' + s.areas_total + '・線状' + s.linears_total + '。本文は113坊＋3市（L2986「凡坊一百十三，市三」）で、<strong>差5件</strong>は要確認です。</p>' +
@@ -1993,6 +2050,47 @@
     els.loading.textContent = msg;
   }
 
+  function mergeTangHenanzhiFacilities() {
+    if (!state.tangFacilities || !state.tangHenanzhi) return;
+    var tf = state.tangFacilities;
+    var base = JSON.parse(JSON.stringify(tf.summary));
+    var originals = tf.facilities.slice();
+    var added = state.tangHenanzhi.new_facilities || [];
+    var all = originals.concat(added);
+    var byStatus = { '配置': 0, '未配置': 0 };
+    var byKind = {};
+    var placedByKind = {};
+    var byConf = { '高': 0, '中': 0, '低': 0 };
+    var placedByConf = { '高': 0, '中': 0, '低': 0 };
+    tf.kinds.forEach(function (k) { byKind[k.id] = 0; placedByKind[k.id] = 0; });
+    all.forEach(function (f) {
+      byStatus[f.status] = (byStatus[f.status] || 0) + 1;
+      byKind[f.kind] = (byKind[f.kind] || 0) + 1;
+      byConf[f.confidence] = (byConf[f.confidence] || 0) + 1;
+      if (f.status === '配置') {
+        placedByKind[f.kind] = (placedByKind[f.kind] || 0) + 1;
+        placedByConf[f.confidence] = (placedByConf[f.confidence] || 0) + 1;
+      }
+    });
+    tf.facilities = all;
+    tf.unplaced = (tf.unplaced || []).concat(state.tangHenanzhi.new_unplaced || []);
+    tf.summary = {
+      total: all.length,
+      tangliangjing_total: base.total,
+      henanzhi_added: added.length,
+      source_categories: base.source_categories,
+      placed: byStatus['配置'] || 0,
+      unplaced: byStatus['未配置'] || 0,
+      by_status: byStatus,
+      by_kind: byKind,
+      placed_by_kind: placedByKind,
+      by_confidence: byConf,
+      placed_by_confidence: placedByConf,
+      high_confidence: all.filter(function (f) { return f.confidence === '高'; }).length,
+      unplaced_total: byStatus['未配置'] || 0
+    };
+  }
+
   async function init() {
     els.svg = $('map');
     els.loading = $('loading');
@@ -2025,9 +2123,10 @@
         fetch('js/public_data/streets.json', { cache: 'no-cache' }),
         fetch('js/public_data/water.json', { cache: 'no-cache' }),
         fetch('js/public_data/tang.json', { cache: 'no-cache' }),
-        fetch('js/public_data/tang_facilities.json', { cache: 'no-cache' })
+        fetch('js/public_data/tang_facilities.json', { cache: 'no-cache' }),
+        fetch('js/public_data/tang_henanzhi.json', { cache: 'no-cache' })
       ]);
-      var urls = ['js/public_data/areas.json', 'js/public_data/fang.json', 'js/public_data/places.json', 'js/public_data/episodes.json', 'js/public_data/streets.json', 'js/public_data/water.json', 'js/public_data/tang.json', 'js/public_data/tang_facilities.json'];
+      var urls = ['js/public_data/areas.json', 'js/public_data/fang.json', 'js/public_data/places.json', 'js/public_data/episodes.json', 'js/public_data/streets.json', 'js/public_data/water.json', 'js/public_data/tang.json', 'js/public_data/tang_facilities.json', 'js/public_data/tang_henanzhi.json'];
       for (var i = 0; i < results.length; i++) {
         if (!results[i].ok) throw new Error(urls[i] + ' の読み込みに失敗（HTTP ' + results[i].status + '）');
       }
@@ -2039,6 +2138,8 @@
       state.water = await results[5].json();
       state.tang = await results[6].json();
       state.tangFacilities = await results[7].json();
+      state.tangHenanzhi = await results[8].json();
+      mergeTangHenanzhiFacilities();
     } catch (e) {
       showError('データを読み込めませんでした: ' + e.message);
       return;
@@ -2057,6 +2158,9 @@
     state.tang.areas.forEach(function (a) { state.tangAreaById[a.id] = a; });
     state.tangLinearById = {};
     state.tang.linears.forEach(function (w) { state.tangLinearById[w.id] = w; });
+    state.henanzhiFangById = state.tangHenanzhi.fang_links || {};
+    state.henanzhiFacilityById = state.tangHenanzhi.facility_links || {};
+    state.henanzhiAreaById = state.tangHenanzhi.area_links || {};
     state.tangFacilityById = {};
     (state.tangFacilities.facilities || []).forEach(function (f) { state.tangFacilityById[f.id] = f; });
     state.tangCrosswalkByTang = {};
