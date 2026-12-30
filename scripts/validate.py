@@ -870,13 +870,59 @@ for name in ["issue6_tang_layer.png", "issue6_tang_ward_card.png"]:
         b = sp6.read_bytes()
         check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/{name} がPNGでないか小さすぎる: {len(b)} bytes")
 
+after_i6 = checks
+
+# ---------- 12. 追加改善: 序の洛陽城門13の可視化 ----------
+gate13 = [p for p in places if p["kind"] == "門" and p["subtype"] == "城門"]
+check(len(gate13) == 13, f"序の城門13件が13でない: {len(gate13)}")
+inner_rect = amap["area-inner"]["rect"]
+inner_left = inner_rect["x"]
+inner_right = inner_rect["x"] + inner_rect["w"]
+inner_top = inner_rect["y"]
+inner_bottom = inner_rect["y"] + inner_rect["h"]
+gate_east = [p["name"] for p in gate13 if abs(p["x"] - inner_right) < 0.05]
+gate_south = [p["name"] for p in gate13 if abs(p["y"] - inner_bottom) < 0.05]
+gate_west = [p["name"] for p in gate13 if abs(p["x"] - inner_left) < 0.05]
+gate_north = [p["name"] for p in gate13 if abs(p["y"] - inner_top) < 0.05]
+check(gate_east == ["建春門", "東陽門", "青陽門"], f"東面3門が想定外: {gate_east}")
+check(gate_south == ["開陽門", "平昌門", "宣陽門", "津陽門"], f"南面4門が想定外: {gate_south}")
+check(gate_west == ["西明門", "西陽門", "閶闔門（城門）", "承明門"], f"西面4門が想定外: {gate_west}")
+check(gate_north == ["大夏門", "廣莫門"], f"北面2門が想定外: {gate_north}")
+check(len(gate_east) == 3 and len(gate_south) == 4 and len(gate_west) == 4 and len(gate_north) == 2 and len(gate13) == 13, "城門13の面別内訳（東3・南4・西4・北2）が一致しない")
+for p in gate13:
+    lab = f"city gate {p['id']}({p['name']})"
+    check(p["status"] == "配置" and p["confidence"] == "中", f"{lab}: 配置/確度中でない")
+    check(p["volume"] == "序" and p["row"] in (8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32), f"{lab}: 序の行・rowが想定外")
+    check(quote_ok(p["volume"], p["row"], p["source_text"]), f"{lab}: source_text が原文に無い")
+    on_east = abs(p["x"] - inner_right) < 0.05 and inner_top <= p["y"] <= inner_bottom
+    on_south = abs(p["y"] - inner_bottom) < 0.05 and inner_left <= p["x"] <= inner_right
+    on_west = abs(p["x"] - inner_left) < 0.05 and inner_top <= p["y"] <= inner_bottom
+    on_north = abs(p["y"] - inner_top) < 0.05 and inner_left <= p["x"] <= inner_right
+    check(on_east or on_south or on_west or on_north, f"{lab}: 内城壁上の座標でない ({p['x']}, {p['y']})")
+    check(p["area"] in ("内城（東壁）", "内城（南壁）", "内城（西壁）", "内城（北壁）"), f"{lab}: area が内城壁でない: {p['area']}")
+check("城門13" in ih and "内城壁上" in ih and "外郭の門ではありません" in ih and "sw-gate" in ih, "index.html に城門13の表示・内城壁上/外郭の門ではない注記が無い")
+for tok in [".city-gate", ".gate-label", ".gate-jamb", ".sw-gate"]:
+    check(tok in css, f"style.css に城門表示クラス {tok} が無い")
+for tok in ["city-gate", "gate-label", "gate-jamb", "gateSide", "gateFont", "全体表示でも名前が読めるよう城壁の外側へラベルを常時表示"]:
+    check(tok in js, f"app.js に城門13の可視化機能 {tok} が無い")
+check("洛陽城門13" in gh and "内城壁上" in gh, "guide.html に洛陽城門13の内城壁上注記が無い")
+for tok in ["城門13", "内城壁上", "外郭の門ではありません", "docs/city_gates_overview.png"]:
+    check(tok in readme, f"README.md に城門13の記載が無い: {tok}")
+for tok in ["城門13", "内城壁上", "docs/city_gates_overview.png"]:
+    check(tok in report, f"data/volumes.md に城門13の記載が無い: {tok}")
+gate_shot = ROOT / "docs" / "city_gates_overview.png"
+if gate_shot.is_file():
+    b = gate_shot.read_bytes()
+    check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/city_gates_overview.png がPNGでないか小さすぎる: {len(b)} bytes")
+
 # ---------- 出力 ----------
 p1_checks = after_p1 - p0_checks
 p2_checks = after_p2 - after_p1
 p3_checks = after_p3 - after_p2
 p4_checks = after_i5 - after_p3
-p6_checks = checks - after_i5
-print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression + Issue #6 Tang layer)")
+p6_checks = after_i6 - after_i5
+p7_checks = checks - after_i6
+print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression + Issue #6 Tang layer + city gates)")
 print(f"  Phase 0: checks {p0_checks} / errors {p0_errors}")
 print(f"  Phase 1: checks {p1_checks}")
 print(f"  fang: total {fj['summary']['total']} (里{fj['summary']['ri']}/坊{fj['summary']['fang']}) placed {fj['summary']['placed']} unplaced {fj['summary']['unplaced']} conf {fj['summary']['by_confidence']}")
@@ -896,7 +942,8 @@ print(f"  Issue #6 Tang layer: checks {p6_checks}")
 print(f"  Tang: fangs {tsum['fang_records']} entries (placed {tsum['fang_placed']} + reference {tsum['fang_alias_unplaced']}) markets {tsum['markets_total']} areas {tsum['areas_total']} linears {tsum['linears_total']} columns {tsum['columns_total']}")
 print(f"        gaps: text {tj['gaps']['text_total_fangs']} fangs + 3 markets / material {tj['gaps']['material_fangs']} fangs = diff {tj['gaps']['difference']} (items {len(tj['gaps']['items'])}; placed 107 + missing 6 = 113)")
 print(f"        crosswalk {tsum['crosswalk_items']} (要確認) / public data {len((ROOT / 'js' / 'public_data' / 'tang.json').read_bytes())} bytes")
-print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks}) / errors: {len(errors)}")
+print(f"  City gates layer: checks {p7_checks} / 13 gates (east {len(gate_east)} south {len(gate_south)} west {len(gate_west)} north {len(gate_north)}) on inner wall")
+print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks} + Gates {p7_checks}) / errors: {len(errors)}")
 if errors:
     for e in errors:
         print("  ERROR:", e)

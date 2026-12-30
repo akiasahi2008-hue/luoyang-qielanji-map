@@ -958,3 +958,26 @@ html, body {
 
 /* 唐レイヤー表示中は凡例が北魏より低い位置にあるため、情報カードを広く使える */
 #stage.tang-active .info { width: min(400px, calc(100vw - 90px)); max-height: calc(100% - 275px); }
+
+/* ---- 序の洛陽城門13（内城壁上）を全体表示でも明示 ---- */
+.city-gate .place-dot { fill: #4b3723; stroke: #fff7e6; stroke-width: 2px; }
+.city-gate:hover .place-dot { stroke: #1a140d; stroke-width: 2.6px; }
+.city-gate.selected .place-dot { stroke: #1a140d; stroke-width: 3px; }
+.city-gate .place-glyph { fill: #fff7e6; }
+.gate-jamb {
+  stroke: #3a3127;
+  stroke-width: 5px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.gate-label {
+  fill: #332919;
+  font-family: var(--cjk-serif);
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: rgba(255, 250, 240, 0.94);
+  stroke-width: 7px;
+  letter-spacing: 0.02em;
+}
+.sw-gate { background: #4b3723; border-color: #fff7e6; }

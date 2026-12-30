@@ -191,6 +191,7 @@
     var showAll = vw <= OVERVIEW_ALL_THRESHOLD;
     var showLabels = vw <= LABEL_THRESHOLD;
     var labelFont = clamp(vw * 0.015, 34, 64);
+    var gateFont = clamp(vw * 0.012, 38, 95);
     var byConf = { '高': 0, '中': 0, '低': 0 };
     var visible = 0;
     var candidates = [];
@@ -205,12 +206,27 @@
       visible++;
       byConf[m.conf] = (byConf[m.conf] || 0) + 1;
       m.hit.setAttribute('r', (r * 2.1).toFixed(1));
-      m.dot.setAttribute('r', r.toFixed(1));
-      m.glyph.setAttribute('font-size', (r * 1.12).toFixed(1));
-      m.label.setAttribute('x', m.x.toFixed(1));
-      m.label.setAttribute('y', (m.y + r + labelFont * 1.05).toFixed(1));
-      m.label.setAttribute('font-size', labelFont.toFixed(1));
-      if (showLabels) candidates.push(m);
+      m.dot.setAttribute('r', (m.isGate ? r * 1.08 : r).toFixed(1));
+      m.glyph.setAttribute('font-size', (r * (m.isGate ? 1.16 : 1.12)).toFixed(1));
+      if (m.isGate) {
+        // 序に列挙される13城門は、全体表示でも名前が読めるよう城壁の外側へラベルを常時表示する。
+        var gx = m.x, gy = m.y, anchor = 'middle';
+        if (m.gateSide === 'east') { gx = m.x + r + 52; gy = m.y + gateFont * 0.34; anchor = 'start'; }
+        else if (m.gateSide === 'west') { gx = m.x - r - 52; gy = m.y + gateFont * 0.34; anchor = 'end'; }
+        else if (m.gateSide === 'south') { gx = m.x; gy = m.y + r + gateFont * 0.98; anchor = 'middle'; }
+        else { gx = m.x; gy = m.y - r - gateFont * 0.12; anchor = 'middle'; }
+        m.label.setAttribute('x', gx.toFixed(1));
+        m.label.setAttribute('y', gy.toFixed(1));
+        m.label.setAttribute('text-anchor', anchor);
+        m.label.style.textAnchor = anchor;
+        m.label.setAttribute('font-size', gateFont.toFixed(1));
+        m.label.style.display = '';
+      } else {
+        m.label.setAttribute('x', m.x.toFixed(1));
+        m.label.setAttribute('y', (m.y + r + labelFont * 1.05).toFixed(1));
+        m.label.setAttribute('font-size', labelFont.toFixed(1));
+        if (showLabels) candidates.push(m);
+      }
     }
     // ラベルの重なりを間引く（高→中→低、寺を優先）
     if (candidates.length) {
@@ -333,23 +349,46 @@
     state.places.places.forEach(function (p) {
       if (p.status !== '配置' || p.x === null || p.y === null) return;
       var meta = kindMeta(p.kind);
+      var isGate = (p.kind === '門' && p.subtype === '城門');
+      var gateSide = '';
+      if (isGate) {
+        if (p.area && p.area.indexOf('東壁') !== -1) gateSide = 'east';
+        else if (p.area && p.area.indexOf('西壁') !== -1) gateSide = 'west';
+        else if (p.area && p.area.indexOf('南壁') !== -1) gateSide = 'south';
+        else if (p.area && p.area.indexOf('北壁') !== -1) gateSide = 'north';
+      }
       var gEl = svgEl('g', {
-        class: 'place-marker conf-' + confClass(p.confidence),
-        'data-type': 'facility', 'data-id': p.id, 'data-kind': p.kind, 'data-conf': p.confidence,
+        class: 'place-marker conf-' + confClass(p.confidence) + (isGate ? ' city-gate gate-' + gateSide : ''),
+        'data-type': 'facility', 'data-id': p.id, 'data-kind': p.kind, 'data-subtype': p.subtype, 'data-conf': p.confidence,
+        'data-gate-side': gateSide || null,
         tabindex: '0', role: 'button',
-        'aria-label': p.name + '（' + p.kind + '・' + p.subtype + '・確度' + p.confidence + '）'
+        'aria-label': p.name + '（' + p.kind + '・' + p.subtype + (isGate && p.area ? '・' + p.area : '') + '・確度' + p.confidence + '）'
       }, gPlaces);
       var hit = svgEl('circle', { cx: p.x, cy: p.y, r: 90, class: 'place-hit' }, gEl);
+      if (isGate) {
+        // 城壁上の門位置を示す短い袖石（門の両脇）を描く
+        if (gateSide === 'east' || gateSide === 'west') {
+          svgEl('line', { x1: p.x - 42, y1: p.y - 62, x2: p.x + 42, y2: p.y - 62, class: 'gate-jamb' }, gEl);
+          svgEl('line', { x1: p.x - 42, y1: p.y + 62, x2: p.x + 42, y2: p.y + 62, class: 'gate-jamb' }, gEl);
+        } else {
+          svgEl('line', { x1: p.x - 62, y1: p.y - 42, x2: p.x - 62, y2: p.y + 42, class: 'gate-jamb' }, gEl);
+          svgEl('line', { x1: p.x + 62, y1: p.y - 42, x2: p.x + 62, y2: p.y + 42, class: 'gate-jamb' }, gEl);
+        }
+      }
       var dot = svgEl('circle', { cx: p.x, cy: p.y, r: 42, class: 'place-dot', fill: meta.color }, gEl);
       var glyph = svgEl('text', { x: p.x, y: p.y, 'font-size': 46, class: 'place-glyph' }, gEl);
       glyph.textContent = meta.icon;
-      svgEl('title', null, gEl).textContent = p.name + '（' + p.kind + '・' + p.subtype + '・確度' + p.confidence + '）';
+      svgEl('title', null, gEl).textContent = p.name + '（' + p.kind + '・' + p.subtype + (isGate && p.area ? '・' + p.area : '') + '・確度' + p.confidence + '）';
       var label = svgEl('text', {
-        x: p.x, y: p.y, 'font-size': 40, class: 'place-label', 'data-label-id': p.id
+        x: p.x, y: p.y, 'font-size': 40, class: 'place-label' + (isGate ? ' gate-label' : ''), 'data-label-id': p.id
       }, gPlaceLabels);
       label.textContent = p.name;
       label.style.display = 'none';
-      state.markers[p.id] = { g: gEl, hit: hit, dot: dot, glyph: glyph, label: label, x: p.x, y: p.y, conf: p.confidence, kind: p.kind, name: p.name };
+      state.markers[p.id] = {
+        g: gEl, hit: hit, dot: dot, glyph: glyph, label: label, x: p.x, y: p.y,
+        conf: p.confidence, kind: p.kind, subtype: p.subtype, name: p.name,
+        isGate: isGate, gateSide: gateSide
+      };
     });
 
     // area labels
