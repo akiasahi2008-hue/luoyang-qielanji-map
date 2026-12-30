@@ -1104,3 +1104,38 @@ html, body {
   pointer-events: none;
   text-anchor: middle;
 }
+
+/* ---- Issue #10: 後漢・魏・晉 時代別レイヤー（漢魏洛陽故城・北魏と同座標系） ---- */
+#hanwei-legend[hidden] { display: none !important; }
+.legend.hanwei-active #tang-legend-note,
+.legend.hanwei-active #era-legend-note,
+.legend.hanwei-active #hanwei-legend-note,
+.legend.tang-active #hanwei-legend-note,
+.legend.era-active #hanwei-legend-note { display: none; }
+.hanwei-toggle-label { color: #6b3f1f; }
+.hanwei-toggle-label input { accent-color: #8a5a2b; }
+#stage.hanwei-active .info { width: min(400px, calc(100vw - 90px)); max-height: calc(100% - 275px); }
+.hw-outer-base { fill: #ece3cc; stroke: none; pointer-events: none; }
+.hw-outer-wall { fill: none; stroke: #3a3127; stroke-width: 4px; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.hw-inner-base { fill: #f3ead2; fill-opacity: 0.55; stroke: none; pointer-events: none; }
+.hw-inner-wall { fill: none; stroke: #5a4a36; stroke-width: 3px; stroke-dasharray: 10 6; vector-effect: non-scaling-stroke; pointer-events: none; }
+.hw-street-context { stroke: #c2a878; stroke-width: 14; stroke-opacity: 0.38; fill: none; pointer-events: none; }
+.hw-water-context { fill: none; stroke: #6f9aab; stroke-width: 34; stroke-opacity: 0.28; pointer-events: none; }
+.hanwei-area { stroke-width: 1.8px; cursor: pointer; vector-effect: non-scaling-stroke; }
+.hw-area-outer { fill: #e9e0c9; fill-opacity: 0.18; stroke: #6d604e; }
+.hw-area-inner { fill: #efe3c8; fill-opacity: 0.38; stroke: #6d604e; }
+.hw-area-palace { fill: #dcc4a0; fill-opacity: 0.88; stroke: #6d5137; stroke-width: 2.2px; }
+.hw-area-garden { fill: #d9e0c8; fill-opacity: 0.82; stroke: #5e7349; }
+.hw-area-outside { fill: #e6ddc6; fill-opacity: 0.55; stroke: #7a6a52; stroke-dasharray: 6 5; }
+.hanwei-area-label { fill: #3f3224; }
+.hanwei-facility-marker { pointer-events: visiblePainted; cursor: pointer; }
+.hanwei-facility-label {
+  fill: #2e2419;
+  font-family: var(--cjk-serif);
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: rgba(255, 250, 240, 0.9);
+  stroke-width: 7px;
+  pointer-events: none;
+  text-anchor: middle;
+}

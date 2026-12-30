@@ -21,6 +21,7 @@
     '門': { icon: '門', color: '#5b6b73' },
     '池園': { icon: '池', color: '#3f8f7a' },
     '橋': { icon: '橋', color: '#6b7f8c' },
+    '市場': { icon: '市', color: '#b8892b' },
     '水利': { icon: '水', color: '#2f6f8f' },
     'その他': { icon: '他', color: '#6f675c' }
   };
@@ -52,6 +53,12 @@
     eraMarkers: {},
     eraLabels: [],
     eraSearchIndexes: null,
+    hanweiLayers: null,
+    hanweiAreaById: { houhan: {}, wei: {}, jin: {} },
+    hanweiFacilityById: {},
+    hanweiMarkers: {},
+    hanweiLabels: [],
+    hanweiSearchIndexes: null,
     henanzhiFangById: {},
     henanzhiFacilityById: {},
     henanzhiAreaById: {},
@@ -135,6 +142,7 @@
     updateScale();
     if (state.layer === 'tang') updateTangLabels();
     else if (state.layer === 'sui' || state.layer === 'wudai' || state.layer === 'song') updateEraLabels();
+    else if (state.layer === 'houhan' || state.layer === 'wei' || state.layer === 'jin') updateHanWeiLabels();
     else updateMarkerScaleAndVisibility();
   }
 
@@ -994,6 +1002,331 @@
     return { fangs: group(idx.fangs, 12), facilities: group(idx.facilities, 14) };
   }
 
+  // ---------- 後漢・魏・晉 時代別レイヤー（Issue #10・漢魏洛陽故城・北魏と同座標系） ----------
+  function hwAreaClass(kind) {
+    if (kind === '宮城') return 'palace';
+    if (kind === '内城') return 'inner';
+    if (kind === '外郭') return 'outer';
+    if (kind === '苑囿') return 'garden';
+    if (kind === '城外') return 'outside';
+    return 'inner';
+  }
+
+  function renderHanWei(eraKey) {
+    var data = state.hanweiLayers.eras[eraKey];
+    var svg = els.svg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    state.hanweiMarkers = {};
+    state.hanweiLabels = [];
+    var gBase = svgEl('g', { id: 'hw-layer-base' }, svg);
+    var gContext = svgEl('g', { id: 'hw-layer-context' }, svg);
+    var gAreas = svgEl('g', { id: 'hw-layer-areas' }, svg);
+    var gFacilities = svgEl('g', { id: 'hw-layer-facilities', class: 'layer-places' }, svg);
+    var gAreaLabels = svgEl('g', { id: 'hw-layer-area-labels' }, svg);
+    var gFacilityLabels = svgEl('g', { id: 'hw-layer-facility-labels' }, svg);
+    var gOrigin = svgEl('g', { id: 'hw-layer-origin' }, svg);
+    var gBanner = svgEl('g', { id: 'hw-layer-banner' }, svg);
+
+    var outer = null, inner = null;
+    state.areas.areas.forEach(function (a) {
+      if (a.id === 'area-outer') outer = a.rect;
+      if (a.id === 'area-inner') inner = a.rect;
+    });
+    if (outer) {
+      svgEl('rect', { x: outer.x, y: outer.y, width: outer.w, height: outer.h, class: 'hw-outer-base' }, gBase);
+      svgEl('rect', { x: outer.x, y: outer.y, width: outer.w, height: outer.h, class: 'hw-outer-wall' }, gBase);
+    }
+    if (inner) {
+      svgEl('rect', { x: inner.x, y: inner.y, width: inner.w, height: inner.h, class: 'hw-inner-base' }, gBase);
+      svgEl('rect', { x: inner.x, y: inner.y, width: inner.w, height: inner.h, class: 'hw-inner-wall' }, gBase);
+    }
+    // 北魏レイヤーの街路・水系を座標土台として文脈表示（非クリック）
+    state.streets.streets.forEach(function (s) {
+      var g = s.geometry;
+      if (g.type === 'line') svgEl('line', { x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, class: 'hw-street-context' }, gContext);
+    });
+    state.water.water.forEach(function (w) {
+      var g = w.geometry;
+      if (g.type === 'polyline') {
+        svgEl('polyline', { points: g.points.map(function (p) { return p[0] + ',' + p[1]; }).join(' '), class: 'hw-water-context' }, gContext);
+      } else if (g.type === 'ellipse') {
+        svgEl('ellipse', { cx: g.cx, cy: g.cy, rx: g.rx, ry: g.ry, class: 'hw-water-context' }, gContext);
+      }
+    });
+
+    data.areas.forEach(function (a) {
+      var r = svgEl('rect', {
+        x: a.rect.x, y: a.rect.y, width: a.rect.w, height: a.rect.h,
+        class: 'area hanwei-area hw-area-' + hwAreaClass(a.kind),
+        'data-type': 'hanwei-area', 'data-id': a.id, tabindex: '0', role: 'button',
+        'aria-label': a.name + '（' + data.label + '・' + a.kind + '・模式・要確認）'
+      }, gAreas);
+      svgEl('title', null, r).textContent = a.name + '（' + data.label + '・' + a.kind + '・模式・要確認）';
+    });
+
+    data.facilities.forEach(function (f) {
+      if (f.status !== '配置' || f.x === null || f.y === null) return;
+      var meta = kindMeta(f.kind);
+      var gEl = svgEl('g', {
+        class: 'place-marker hanwei-facility-marker conf-' + confClass(f.confidence),
+        'data-type': 'hanwei-facility', 'data-id': f.id, 'data-kind': f.kind, 'data-conf': f.confidence,
+        tabindex: '0', role: 'button',
+        'aria-label': f.name + '（' + data.label + '・' + f.kind + '・確度' + f.confidence + '・模式・要確認）'
+      }, gFacilities);
+      var hit = svgEl('circle', { cx: f.x, cy: f.y, r: 36, class: 'place-hit' }, gEl);
+      var dot = svgEl('circle', { cx: f.x, cy: f.y, r: 18, class: 'place-dot', fill: meta.color }, gEl);
+      var glyph = svgEl('text', { x: f.x, y: f.y, 'font-size': 20, class: 'place-glyph' }, gEl);
+      glyph.textContent = meta.icon;
+      svgEl('title', null, gEl).textContent = f.name + '（' + data.label + '・' + f.kind + '・確度' + f.confidence + '・要確認）';
+      var label = svgEl('text', {
+        x: f.x, y: f.y, 'font-size': 36, class: 'place-label hanwei-facility-label', 'data-label-id': f.id
+      }, gFacilityLabels);
+      label.textContent = f.name;
+      label.style.display = 'none';
+      state.hanweiMarkers[f.id] = {
+        g: gEl, hit: hit, dot: dot, glyph: glyph, label: label, x: f.x, y: f.y,
+        conf: f.confidence, kind: f.kind, name: f.name
+      };
+    });
+
+    data.areas.forEach(function (a) {
+      var lb = a.map_label;
+      if (!lb) return;
+      var tel = svgEl('text', {
+        x: lb.x, y: lb.y, 'font-size': lb.size, class: 'area-label hanwei-area-label', 'data-label-id': a.id
+      }, gAreaLabels);
+      tel.textContent = lb.text;
+      if (lb.rotate) tel.setAttribute('transform', 'rotate(' + lb.rotate + ' ' + lb.x + ' ' + lb.y + ')');
+    });
+
+    var s = 72;
+    svgEl('line', { x1: -s, y1: 0, x2: s, y2: 0, class: 'origin-mark' }, gOrigin);
+    svgEl('line', { x1: 0, y1: -s, x2: 0, y2: s, class: 'origin-mark' }, gOrigin);
+    svgEl('text', { x: 85, y: -115, class: 'origin-label tang-origin-label' }, gOrigin).textContent = '原点: 宮前閶闔門（北魏レイヤーと同座標系・模式）';
+
+    svgEl('text', { x: -3700, y: -3230, class: 'tang-banner-title' }, gBanner).textContent = data.title;
+    svgEl('text', { x: -3700, y: -3050, class: 'tang-banner-sub' }, gBanner).textContent = '『河南志』（元代重編本系統・二次編纂）・漢魏洛陽故城 模式座標（北魏と同座標系）／位置・同定は要確認';
+  }
+
+  function updateHanWeiLabels() {
+    if (!state.hanweiLayers || !state.hanweiLayers.eras[state.layer]) return;
+    var data = state.hanweiLayers.eras[state.layer];
+    var v = state.view;
+    var rect = els.svg.getBoundingClientRect();
+    var ppu = (rect.width && rect.height) ? Math.min(rect.width / v.w, rect.height / v.h) : 0.1;
+    var r = clamp(6.5 / Math.max(ppu, 1e-6), 16, 110);
+    var showAll = v.w <= OVERVIEW_ALL_THRESHOLD;
+    var showLabels = v.w <= 4200;
+    var labelFont = clamp(11 / Math.max(ppu, 1e-6), 28, 120);
+    var visible = 0;
+    var byConf = { '高': 0, '中': 0, '低': 0 };
+    var candidates = [];
+    var confRank = { '高': 0, '中': 1, '低': 2 };
+    for (var id in state.hanweiMarkers) {
+      if (!Object.prototype.hasOwnProperty.call(state.hanweiMarkers, id)) continue;
+      var m = state.hanweiMarkers[id];
+      var show = showAll || m.conf !== '低';
+      m.g.style.display = show ? '' : 'none';
+      m.label.style.display = 'none';
+      if (!show) continue;
+      visible++;
+      byConf[m.conf] = (byConf[m.conf] || 0) + 1;
+      m.hit.setAttribute('r', (r * 2.1).toFixed(1));
+      m.dot.setAttribute('r', r.toFixed(1));
+      m.glyph.setAttribute('font-size', (r * 1.12).toFixed(1));
+      m.label.setAttribute('x', m.x.toFixed(1));
+      m.label.setAttribute('y', (m.y + r + labelFont * 1.05).toFixed(1));
+      m.label.setAttribute('font-size', labelFont.toFixed(1));
+      if (showLabels) candidates.push(m);
+    }
+    if (candidates.length) {
+      candidates.sort(function (a, b) {
+        return (confRank[a.conf] - confRank[b.conf]) || ((a.kind === '宮殿' ? 0 : (a.kind === '門' ? 1 : 2)) - (b.kind === '宮殿' ? 0 : (b.kind === '門' ? 1 : 2))) || (a.y - b.y) || (a.x - b.x);
+      });
+      var boxes = [];
+      var lh = labelFont * 1.16;
+      for (var i = 0; i < candidates.length; i++) {
+        var c = candidates[i];
+        var lw = Math.max(labelFont, c.name.length * labelFont * 0.98 + 6);
+        var lx = c.x, ly = c.y + r + labelFont * 1.05;
+        var box = { x0: lx - lw / 2, x1: lx + lw / 2, y0: ly - labelFont * 0.92, y1: ly + lh * 0.24 };
+        var clash = false;
+        for (var j = 0; j < boxes.length; j++) {
+          var b = boxes[j];
+          if (!(box.x1 < b.x0 || b.x1 < box.x0 || box.y1 < b.y0 || b.y1 < box.y0)) { clash = true; break; }
+        }
+        if (clash) continue;
+        boxes.push(box);
+        c.label.style.display = '';
+      }
+    }
+    if (els.zoomLegend) {
+      var s = data.summary;
+      var txt = data.label + 'レイヤー（『河南志』元代重編本系統・二次編纂・北魏と同座標系）: 区域' + s.areas_total +
+        '・施設表示 ' + visible + '/' + s.placed + '（高' + byConf['高'] + '・中' + byConf['中'] + '・低' + byConf['低'] + '）';
+      if (!showAll) txt += '（全体表示は高＋中のみ・拡大で低も表示）';
+      if (!showLabels) txt += '（拡大で名称表示）';
+      txt += '／未配置' + s.unplaced + '／模式・要確認';
+      els.zoomLegend.textContent = txt;
+    }
+  }
+
+  function updateHanWeiLegend(eraKey) {
+    if (!els.hanweiLegend) return;
+    var data = state.hanweiLayers.eras[eraKey];
+    var s = data.summary;
+    if (els.hanweiLegendHeading) {
+      els.hanweiLegendHeading.textContent = data.title + '（区域' + s.areas_total + '・施設' + s.facilities_total + '：配置' + s.placed + '・未配置' + s.unplaced + '）';
+    }
+    if (els.hanweiLegendSummary) {
+      var kindTxt = Object.keys(s.by_kind).map(function (k) { return k + s.by_kind[k]; }).join('・');
+      els.hanweiLegendSummary.textContent = '確度 高' + s.by_confidence['高'] + '・中' + s.by_confidence['中'] + '・低' + s.by_confidence['低'] +
+        '（全体表示は高＋中、拡大で低も表示）／種別: ' + kindTxt + '／除外' + s.excluded_count +
+        '件・補遺' + s.extra_count + '件・北魏同名対応' + s.wei_crosswalk_count + '件（要確認）';
+    }
+    if (els.hanweiKindLegend) {
+      var order = ['宮殿', '門', '官署', '礼制', '観', '寺', '池園', '邸宅', '橋', '水利', '市場', 'その他'];
+      var html = '';
+      order.forEach(function (k) {
+        var n = s.by_kind[k] || 0;
+        if (!n) return;
+        var m = kindMeta(k);
+        html += '<div class="legend-row kind-legend-row"><span class="kind-chip chip-legend" style="background:' + m.color + '">' + esc(m.icon) + '</span><span class="kind-legend-label">' + esc(k) + ' ' + n + '</span></div>';
+      });
+      els.hanweiKindLegend.innerHTML = html;
+    }
+    if (els.hanweiLegendNote) {
+      var note = '『河南志』は宋敏求の都城志の元代重編本系統（二次編纂）。『洛陽伽藍記』北魏レイヤーと同じ漢魏洛陽故城の模式座標系（原点＝宮前閶闔門）・外郭/内城矩形を共有します。位置・範囲・同定は模式・要確認。';
+      if (eraKey === 'houhan') note += ' 後漢は南宮・北宮・12門・三市・明堂/靈臺/辟雍/太學等。周城古跡の周施設' + state.hanweiLayers.reference_zhou.length + '件は独立レイヤーにせず参考情報として分離。';
+      if (eraKey === 'wei') note += ' 魏は太極殿・華林園・諸殿観・池苑等。『魏城闕古跡』の抽出項目と本文補遺を配置。';
+      if (eraKey === 'jin') note += ' 晉は『晉宮閣名』『洛陽宮殿簿』由来の宮殿・門・観・園池・太子宮・12門・三市等。';
+      note += ' 金・元記述' + state.hanweiLayers.reference_gold_yuan.length + '件の分離は維持。';
+      els.hanweiLegendNote.textContent = note;
+    }
+  }
+
+  function buildHanWeiSearchIndexes() {
+    if (!state.hanweiLayers) return;
+    var norm = window.LuoyangSearchNorm.normalize;
+    state.hanweiSearchIndexes = {};
+    ['houhan', 'wei', 'jin'].forEach(function (ek) {
+      var data = state.hanweiLayers.eras[ek];
+      var idx = { areas: [], facilities: [] };
+      data.areas.forEach(function (a) {
+        idx.areas.push({
+          type: 'hanwei-area', id: a.id, name: a.name, nameN: norm(a.name + ' ' + a.kind),
+          text: norm([a.kind, a.note, a.basis].join(' ')),
+          sub: data.label + '区域・' + a.kind + '・模式', obj: a
+        });
+      });
+      data.facilities.forEach(function (f) {
+        idx.facilities.push({
+          type: 'hanwei-facility', id: f.id, name: f.name, nameN: norm(f.name + ' ' + (f.raw_name || '')),
+          text: norm([f.kind, (f.era_tags || []).join(' '), f.area_name, f.note, f.basis, f.source_text, f.description, f.source_kind].join(' ')),
+          sub: data.label + '施設・' + f.kind + '・' + (f.location_name || '未配置') + '・確度' + f.confidence, obj: f
+        });
+      });
+      state.hanweiSearchIndexes[ek] = idx;
+    });
+  }
+
+  function runHanWeiSearch(raw, eraKey) {
+    var norm = window.LuoyangSearchNorm.normalize;
+    var qn = norm(raw || '').trim();
+    if (!qn) return null;
+    var tokens = qn.split(/\s+/).filter(Boolean);
+    var first = tokens[0];
+    var idx = state.hanweiSearchIndexes ? state.hanweiSearchIndexes[eraKey] : null;
+    if (!idx) return null;
+    function group(arr, limit) {
+      var hits = arr.filter(function (it) { return searchMatches(it, tokens); });
+      hits.sort(function (a, b) {
+        var d = searchScore(a, qn, first) - searchScore(b, qn, first);
+        if (Math.abs(d) > 1e-9) return d;
+        return a.name.length - b.name.length || a.name.localeCompare(b.name, 'ja');
+      });
+      return { total: hits.length, hits: hits.slice(0, limit) };
+    }
+    return { areas: group(idx.areas, 8), facilities: group(idx.facilities, 16) };
+  }
+
+  function showHanWeiFacility(id) {
+    var f = state.hanweiFacilityById[id];
+    if (!f) return;
+    var data = state.hanweiLayers.eras[f.era];
+    var html = '';
+    html += '<h2 class="info-title">' + kindChipHTML(f.kind, 'chip-card') + esc(f.name) + '</h2>';
+    html += '<p class="info-subtitle">' + esc(data.label) + 'レイヤー ／ ' + esc(f.source_section) + '（河南志・元代重編本系統・二次編纂） ／ ' + esc(f.id) + '</p>';
+    html += '<div class="info-badges">' +
+      badge('確度: ' + f.confidence, 'conf-' + confClass(f.confidence)) +
+      badge('河南志（元代重編本系統）', 'henanzhi-layer') + badge('二次編纂', 'term-absent') +
+      badge(f.status, f.status === '配置' ? 'term-original' : 'status-unplaced') +
+      badge('漢魏洛陽故城・北魏と同座標系（模式）', 'term-absent') + badge('要確認', 'tang-uncertain');
+    if (f.source_kind === '補遺') html += badge('本文補遺', 'tang-uncertain');
+    html += '</div><dl>';
+    html += '<dt>時代</dt><dd>' + esc(f.era_label) + '（時代タグ: ' + esc((f.era_tags || []).join('・')) + '）</dd>';
+    html += '<dt>時代タグ根拠</dt><dd>' + esc(f.era_basis || '—') + ' <strong>要確認</strong></dd>';
+    html += '<dt>状態</dt><dd>' + (f.status === '配置'
+      ? '配置（漢魏洛陽故城・北魏と同座標系の模式配置）'
+      : '未配置（' + esc(f.unplaced_reason) + '）') + '</dd>';
+    html += '<dt>種別</dt><dd>' + esc(f.kind) + '（河南志区分: ' + esc(f.source_category) + '）</dd>';
+    html += '<dt>所属</dt><dd>' + esc(f.location_name || '—') + '</dd>';
+    html += '<dt>位置（模式）</dt><dd>' + esc(f.position_text || '—');
+    if (f.status === '配置') html += '<br><span class="muted">x ' + fmtNum(f.x) + 'm ／ y ' + fmtNum(f.y) + 'm（原点＝宮前閶闔門・北魏と同座標系）</span>';
+    html += '</dd>';
+    if (f.raw_name && f.raw_name !== f.name) html += '<dt>材料の表記</dt><dd>' + esc(f.raw_name) + '</dd>';
+    html += '<dt>出典層</dt><dd>' + tangSourceLayerHTML(f) + '</dd>';
+    html += '<dt>原文（河南志・' + esc(f.source_section) + '）</dt><dd>' + tangRefsHTML(f.source_refs) + '</dd>';
+    if (f.description && f.description !== f.source_text) html += '<dt>材料の記述</dt><dd class="source-text">' + esc(f.description) + '</dd>';
+    html += '<dt>配置根拠</dt><dd>' + esc(f.basis) + ' <strong>要確認</strong></dd>';
+    html += '<dt>注記</dt><dd>' + esc(f.note || '—') + '</dd></dl>';
+    if (f.wei_crosswalk) {
+      var xw = f.wei_crosswalk;
+      html += '<div class="henanzhi-source"><h3>北魏レイヤーとの同名対応（校注・要確認）</h3>' +
+        '<p>北魏レイヤー（『洛陽伽藍記』）の既存施設 <strong>' + esc(xw.wei_name) + '</strong>（' + esc(xw.wei_place_id) + '・' + esc(xw.wei_kind) + '）と同名です。</p>' +
+        '<p class="muted">' + esc(xw.note) + '</p></div>';
+    }
+    els.info.innerHTML = html;
+  }
+
+  function showHanWeiArea(id) {
+    var data = state.hanweiLayers.eras[state.layer];
+    var a = state.hanweiAreaById[state.layer][id];
+    if (!a) return;
+    var html = '';
+    html += '<h2 class="info-title">' + esc(a.name) + '</h2>';
+    html += '<p class="info-subtitle">' + esc(data.label) + 'レイヤー ／ 区域（' + esc(a.kind) + '） ／ ' + esc(a.id) + '</p>';
+    html += '<div class="info-badges">' + badge('確度: ' + a.confidence, 'conf-' + confClass(a.confidence)) +
+      badge('河南志（元代重編本系統）', 'henanzhi-layer') + badge('漢魏洛陽故城・北魏と同座標系（模式）', 'term-absent') + badge('要確認', 'tang-uncertain') + '</div>';
+    html += '<dl><dt>模式範囲（m）</dt><dd>' + fmtNum(a.rect.w) + ' × ' + fmtNum(a.rect.h) +
+      '<br><span class="muted">x ' + fmtNum(a.rect.x) + '〜' + fmtNum(a.rect.x + a.rect.w) + ' ／ y ' + fmtNum(a.rect.y) + '〜' + fmtNum(a.rect.y + a.rect.h) + '</span></dd>';
+    html += '<dt>配置根拠</dt><dd>' + esc(a.basis) + ' <strong>要確認</strong></dd>';
+    html += '<dt>注記</dt><dd>' + esc(a.note) + '</dd></dl>';
+    els.info.innerHTML = html;
+  }
+
+  function makeHanWeiDefaultInfo(eraKey) {
+    var data = state.hanweiLayers.eras[eraKey];
+    var s = data.summary;
+    var kindTxt = Object.keys(s.by_kind).map(function (k) { return k + s.by_kind[k]; }).join('・');
+    var html = '<p class="info-default"><strong>' + esc(data.title) + '</strong>を表示中です。区域' + s.areas_total + '・施設' + s.facilities_total +
+      '（配置' + s.placed + '・未配置' + s.unplaced + '）を、北魏レイヤーと同じ漢魏洛陽故城の模式座標系（原点＝宮前閶闔門）で模式表示しています。<br>' +
+      '<strong>『河南志』は宋敏求の都城志の元代重編本系統（二次編纂）</strong>です。位置・範囲・同定はすべて<strong>模式・要確認</strong>です。</p>' +
+      '<p class="info-default" style="margin-top:5px"><strong>確度</strong>: 高' + s.by_confidence['高'] + '・中' + s.by_confidence['中'] + '・低' + s.by_confidence['低'] +
+      '／<strong>種別</strong>: ' + esc(kindTxt) + '</p>' +
+      '<p class="info-default" style="margin-top:4px"><strong>時代タグ</strong>: ' + esc(data.label) + '（抽出era_tags/era_basisに基づく。推定は要確認）／除外' + s.excluded_count +
+      '件・本文補遺' + s.extra_count + '件・北魏同名対応' + s.wei_crosswalk_count + '件</p>' +
+      '<p class="info-default" style="margin-top:4px">' + esc((data.notes && data.notes.default) || data.summary.notes.default) + '</p>' +
+      '<p class="info-default" style="margin-top:4px">区域・施設マーカーをクリックすると、時代タグ・原文句・行ID・和訳行アンカー（<code>../../河南志/index.html#L####</code>）・出典層・確度・根拠・北魏同名対応を表示します。</p>';
+    if (eraKey === 'houhan') {
+      html += '<p class="info-default" style="margin-top:4px"><strong>周城古跡</strong>: 周施設' + state.hanweiLayers.reference_zhou.length +
+        '件は件数が少ないため独立レイヤーにせず、参考情報（reference_zhou）として分離しています（要確認）。</p>';
+    }
+    html += '<p class="info-default" style="margin-top:4px"><strong>金・元参考</strong>: ' + state.hanweiLayers.reference_gold_yuan.length +
+      '件は時代別レイヤーに混入させず分離を維持しています。</p>';
+    return html;
+  }
+
   function renderStreets(gLayer, gLabels) {
     state.linearLabels.streets = [];
     state.streets.streets.forEach(function (s) {
@@ -1082,6 +1415,8 @@
     else if (type === 'era-fang') showEraFang(id);
     else if (type === 'era-facility') showEraFacility(id);
     else if (type === 'era-area') showEraArea(id);
+    else if (type === 'hanwei-facility') showHanWeiFacility(id);
+    else if (type === 'hanwei-area') showHanWeiArea(id);
     else if (type === 'tang-facility') showTangFacility(id);
     else if (type === 'tang-market') showTangMarket(id);
     else if (type === 'tang-area') showTangArea(id);
@@ -1968,8 +2303,49 @@
     els.searchResults.hidden = false;
   }
 
+  function renderHanWeiSearch() {
+    var eraKey = state.layer;
+    var raw = els.searchInput.value;
+    var res = runHanWeiSearch(raw, eraKey);
+    els.searchFlat = [];
+    state.searchActive = -1;
+    if (!res) {
+      els.searchResults.hidden = true;
+      els.searchResults.innerHTML = '';
+      return;
+    }
+    var data = state.hanweiLayers.eras[eraKey];
+    var html = '';
+    function addGroup(label, g, type) {
+      if (!g.total) return;
+      html += '<div class="search-group-label">' + esc(label) + '（' + g.total + '）</div>';
+      g.hits.forEach(function (it) {
+        var idx = state.searchFlat.length;
+        var mark;
+        if (type === 'hanwei-facility') {
+          var km = kindMeta(it.obj.kind);
+          mark = '<span class="search-mark" style="background:' + km.color + '">' + esc(km.icon) + '</span>';
+        } else {
+          mark = '<span class="search-mark" style="background:#8a6a45">区</span>';
+        }
+        html += '<button type="button" class="search-result" role="option" data-idx="' + idx + '" data-rtype="' + type + '" data-id="' + esc(it.id) + '">' + mark +
+          '<span class="search-text"><span class="search-name">' + esc(it.name) + '</span><span class="search-sub">' + esc(it.sub) + '</span></span></button>';
+        state.searchFlat.push(it);
+      });
+      if (g.total > g.hits.length) html += '<p class="search-more">ほか' + (g.total - g.hits.length) + '件（語を追加して絞り込めます）</p>';
+    }
+    addGroup(data.label + ' 区域', res.areas, 'hanwei-area');
+    addGroup(data.label + ' 施設', res.facilities, 'hanwei-facility');
+    if (!state.searchFlat.length) {
+      html = '<p class="search-empty">該当なし。この時代レイヤーの区域・施設を検索します。表記は原文・材料のまま（要確認を含む）です。</p>';
+    }
+    els.searchResults.innerHTML = html;
+    els.searchResults.hidden = false;
+  }
+
   function renderSearch() {
     if (state.layer === 'sui' || state.layer === 'wudai' || state.layer === 'song') { renderEraSearch(); return; }
+    if (state.layer === 'houhan' || state.layer === 'wei' || state.layer === 'jin') { renderHanWeiSearch(); return; }
     if (state.layer === 'tang') { renderTangSearch(); return; }
     var raw = els.searchInput.value;
     var res = runSearch(raw);
@@ -2072,6 +2448,29 @@
           applyView();
         }
         selectShape('era-facility', id);
+      }
+    } else if (type === 'hanwei-facility') {
+      var hwf = state.hanweiFacilityById[id];
+      if (hwf) {
+        if (hwf.status === '配置' && hwf.x !== null && hwf.y !== null && state.view.w > 4200) {
+          var hInit = state.initialView;
+          var hW = 2200, hH = hW * (hInit.h / hInit.w);
+          state.view = { x: hwf.x - hW / 2, y: hwf.y - hH / 2, w: hW, h: hH };
+          clampView();
+          applyView();
+        }
+        selectShape('hanwei-facility', id);
+      }
+    } else if (type === 'hanwei-area') {
+      var hwa = state.hanweiAreaById[state.layer] ? state.hanweiAreaById[state.layer][id] : null;
+      if (hwa) {
+        if (id === 'area-outer' || id === 'area-inner') {
+          state.view = { x: state.initialView.x, y: state.initialView.y, w: state.initialView.w, h: state.initialView.h };
+          applyView();
+        } else {
+          focusRect(hwa.rect, 1800, 1.5);
+        }
+        selectShape('hanwei-area', id);
       }
     } else if (type === 'tang-fang') {
       var tf = state.tangFangById[id];
@@ -2365,6 +2764,21 @@
         setLayer(evt.target.checked ? 'song' : 'beiwei');
       });
     }
+    if (els.toggleHouhan) {
+      els.toggleHouhan.addEventListener('change', function (evt) {
+        setLayer(evt.target.checked ? 'houhan' : 'beiwei');
+      });
+    }
+    if (els.toggleWei) {
+      els.toggleWei.addEventListener('change', function (evt) {
+        setLayer(evt.target.checked ? 'wei' : 'beiwei');
+      });
+    }
+    if (els.toggleJin) {
+      els.toggleJin.addEventListener('change', function (evt) {
+        setLayer(evt.target.checked ? 'jin' : 'beiwei');
+      });
+    }
     if (els.legendToggle) {
       els.legendToggle.addEventListener('click', function () {
         var open = els.legend.classList.contains('is-collapsed');
@@ -2393,6 +2807,7 @@
       updateScale();
       if (state.layer === 'tang') updateTangLabels();
       else if (state.layer === 'sui' || state.layer === 'wudai' || state.layer === 'song') updateEraLabels();
+      else if (state.layer === 'houhan' || state.layer === 'wei' || state.layer === 'jin') updateHanWeiLabels();
     });
 
     // search
@@ -2433,6 +2848,8 @@
     if (!state.tang && layer === 'tang') return;
     var isEra = layer === 'sui' || layer === 'wudai' || layer === 'song';
     if (isEra && !(state.eraLayers && state.eraLayers.eras && state.eraLayers.eras[layer])) return;
+    var isHanWei = layer === 'houhan' || layer === 'wei' || layer === 'jin';
+    if (isHanWei && !(state.hanweiLayers && state.hanweiLayers.eras && state.hanweiLayers.eras[layer])) return;
     state.layer = layer;
     var isTang = layer === 'tang';
     var tangCoord = isTang || isEra;
@@ -2444,42 +2861,58 @@
       state.extent = { x0: state.weiExtent.x0, y0: state.weiExtent.y0, x1: state.weiExtent.x1, y1: state.weiExtent.y1 };
       state.initialView = { x: state.weiInitialView.x, y: state.weiInitialView.y, w: state.weiInitialView.w, h: state.weiInitialView.h };
     }
+    if (isHanWei) {
+      state.initialView = { x: -3818.0, y: -3400.0, w: 7636.0, h: 7600.0 };
+    }
     state.view = { x: state.initialView.x, y: state.initialView.y, w: state.initialView.w, h: state.initialView.h };
     clearSelection();
     if (isTang) renderTang();
     else if (isEra) { renderEra(layer); updateEraLegend(layer); }
+    else if (isHanWei) { renderHanWei(layer); updateHanWeiLegend(layer); }
     else render();
     if (isTang) state.defaultInfoHTML = makeTangDefaultInfo();
     else if (isEra) state.defaultInfoHTML = makeEraDefaultInfo(layer);
+    else if (isHanWei) state.defaultInfoHTML = makeHanWeiDefaultInfo(layer);
     else state.defaultInfoHTML = makeDefaultInfo();
     els.info.innerHTML = state.defaultInfoHTML;
+    var hideWei = tangCoord || isHanWei;
     els.legend.classList.toggle('tang-active', isTang);
     els.legend.classList.toggle('era-active', isEra);
+    els.legend.classList.toggle('hanwei-active', isHanWei);
     if (els.stage) {
       els.stage.classList.toggle('tang-active', isTang);
       els.stage.classList.toggle('era-active', isEra);
+      els.stage.classList.toggle('hanwei-active', isHanWei);
     }
-    if (els.weiLegend) els.weiLegend.hidden = tangCoord;
+    if (els.weiLegend) els.weiLegend.hidden = hideWei;
     if (els.tangLegend) els.tangLegend.hidden = !isTang;
     if (els.eraLegend) els.eraLegend.hidden = !isEra;
-    if (els.tangLegendNote) els.tangLegendNote.hidden = tangCoord;
+    if (els.hanweiLegend) els.hanweiLegend.hidden = !isHanWei;
+    if (els.tangLegendNote) els.tangLegendNote.hidden = hideWei;
     els.svg.setAttribute('aria-label', isTang
       ? '唐洛陽の外郭・宮城・皇城・東城・坊・市・洛水・定鼎門街の模式地図（清・徐松の考証・要確認）'
       : (isEra
         ? state.eraLayers.eras[layer].title + 'の模式地図（『河南志』元代重編本系統・二次編纂・要確認）'
-        : '北魏洛陽の外郭・内城・宮城・苑囿・市場・里坊の模式地図'));
+        : (isHanWei
+          ? state.hanweiLayers.eras[layer].title + 'の模式地図（『河南志』元代重編本系統・二次編纂・北魏と同座標系・要確認）'
+          : '北魏洛陽の外郭・内城・宮城・苑囿・市場・里坊の模式地図')));
     if (els.searchInput) {
       els.searchInput.placeholder = isTang ? '唐の施設・坊・市・区域・街路・水系を検索（要確認）'
         : (isEra ? state.eraLayers.eras[layer].label + 'レイヤーの坊（河南志120坊）・施設を検索（要確認）'
-          : '施設・人物・区域・里坊を検索（異体字吸収）');
+          : (isHanWei ? state.hanweiLayers.eras[layer].label + 'レイヤーの区域・施設を検索（要確認）'
+            : '施設・人物・区域・里坊を検索（異体字吸収）'));
       els.searchInput.setAttribute('aria-label', isTang ? '唐洛陽の施設・坊・市・区域・街路・水系を検索'
-        : (isEra ? state.eraLayers.eras[layer].label + 'レイヤーの坊・施設を検索' : '施設・人物・区域・里坊を検索'));
+        : (isEra ? state.eraLayers.eras[layer].label + 'レイヤーの坊・施設を検索'
+          : (isHanWei ? state.hanweiLayers.eras[layer].label + 'レイヤーの区域・施設を検索' : '施設・人物・区域・里坊を検索')));
       els.searchResults.hidden = true;
     }
     if (els.toggleTang) els.toggleTang.checked = isTang;
     if (els.toggleSui) els.toggleSui.checked = layer === 'sui';
     if (els.toggleWudai) els.toggleWudai.checked = layer === 'wudai';
     if (els.toggleSong) els.toggleSong.checked = layer === 'song';
+    if (els.toggleHouhan) els.toggleHouhan.checked = layer === 'houhan';
+    if (els.toggleWei) els.toggleWei.checked = layer === 'wei';
+    if (els.toggleJin) els.toggleJin.checked = layer === 'jin';
     updateStats();
     applyView();
   }
@@ -2508,6 +2941,14 @@
       els.stats.textContent = ed.label + '洛陽（『河南志』元代重編本系統・二次編纂）: 坊120（河南志）・区域' + es.areas_total +
         '・施設' + es.facilities_total + '（配置' + es.placed + '・未配置' + es.unplaced + '）・確度 高' + es.by_confidence['高'] +
         '・中' + es.by_confidence['中'] + '・低' + es.by_confidence['低'] + '／独自座標系・模式・要確認';
+      return;
+    }
+    if (state.hanweiLayers && state.hanweiLayers.eras && state.hanweiLayers.eras[state.layer]) {
+      var hd = state.hanweiLayers.eras[state.layer];
+      var hs = hd.summary;
+      els.stats.textContent = hd.label + '洛陽（『河南志』元代重編本系統・二次編纂）: 区域' + hs.areas_total +
+        '・施設' + hs.facilities_total + '（配置' + hs.placed + '・未配置' + hs.unplaced + '）・確度 高' + hs.by_confidence['高'] +
+        '・中' + hs.by_confidence['中'] + '・低' + hs.by_confidence['低'] + '／漢魏洛陽故城・北魏と同座標系・模式・要確認';
       return;
     }
     var a = state.areas, f = state.fang, p = state.places, e = state.episodes, st = state.streets, w = state.water;
@@ -2588,6 +3029,14 @@
     els.toggleSui = $('toggle-sui');
     els.toggleWudai = $('toggle-wudai');
     els.toggleSong = $('toggle-song');
+    els.toggleHouhan = $('toggle-houhan');
+    els.toggleWei = $('toggle-wei');
+    els.toggleJin = $('toggle-jin');
+    els.hanweiLegend = $('hanwei-legend');
+    els.hanweiLegendHeading = $('hanwei-legend-heading');
+    els.hanweiLegendSummary = $('hanwei-legend-summary');
+    els.hanweiKindLegend = $('hanwei-kind-legend');
+    els.hanweiLegendNote = $('hanwei-legend-note-full');
     els.tangGapsBtn = $('tang-gaps-btn');
     els.tangUnplacedBtn = $('tang-unplaced-btn');
     els.tangKindLegend = $('tang-kind-legend');
@@ -2608,9 +3057,10 @@
         fetch('js/public_data/tang.json', { cache: 'no-cache' }),
         fetch('js/public_data/tang_facilities.json', { cache: 'no-cache' }),
         fetch('js/public_data/tang_henanzhi.json', { cache: 'no-cache' }),
-        fetch('js/public_data/era_layers.json', { cache: 'no-cache' })
+        fetch('js/public_data/era_layers.json', { cache: 'no-cache' }),
+        fetch('js/public_data/era_hanwei.json', { cache: 'no-cache' })
       ]);
-      var urls = ['js/public_data/areas.json', 'js/public_data/fang.json', 'js/public_data/places.json', 'js/public_data/episodes.json', 'js/public_data/streets.json', 'js/public_data/water.json', 'js/public_data/tang.json', 'js/public_data/tang_facilities.json', 'js/public_data/tang_henanzhi.json', 'js/public_data/era_layers.json'];
+      var urls = ['js/public_data/areas.json', 'js/public_data/fang.json', 'js/public_data/places.json', 'js/public_data/episodes.json', 'js/public_data/streets.json', 'js/public_data/water.json', 'js/public_data/tang.json', 'js/public_data/tang_facilities.json', 'js/public_data/tang_henanzhi.json', 'js/public_data/era_layers.json', 'js/public_data/era_hanwei.json'];
       for (var i = 0; i < results.length; i++) {
         if (!results[i].ok) throw new Error(urls[i] + ' の読み込みに失敗（HTTP ' + results[i].status + '）');
       }
@@ -2624,6 +3074,7 @@
       state.tangFacilities = await results[7].json();
       state.tangHenanzhi = await results[8].json();
       state.eraLayers = await results[9].json();
+      state.hanweiLayers = await results[10].json();
       mergeTangHenanzhiFacilities();
     } catch (e) {
       showError('データを読み込めませんでした: ' + e.message);
@@ -2655,6 +3106,14 @@
       e.areas.forEach(function (a) { state.eraAreaById[ek][a.id] = a; });
       e.facilities.forEach(function (f) { state.eraFacilityById[f.id] = f; });
     });
+    state.hanweiFacilityById = {};
+    state.hanweiAreaById = {};
+    ['houhan', 'wei', 'jin'].forEach(function (ek) {
+      var e = state.hanweiLayers.eras[ek];
+      state.hanweiAreaById[ek] = {};
+      e.areas.forEach(function (a) { state.hanweiAreaById[ek][a.id] = a; });
+      e.facilities.forEach(function (f) { state.hanweiFacilityById[f.id] = f; });
+    });
     state.tangFacilityById = {};
     (state.tangFacilities.facilities || []).forEach(function (f) { state.tangFacilityById[f.id] = f; });
     state.tangCrosswalkByTang = {};
@@ -2672,6 +3131,7 @@
     buildTangKindLegend();
     buildSearchIndex();
     buildEraSearchIndexes();
+    buildHanWeiSearchIndexes();
     state.defaultInfoHTML = makeDefaultInfo();
     els.info.innerHTML = state.defaultInfoHTML;
     updateStats();

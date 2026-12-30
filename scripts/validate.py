@@ -627,9 +627,9 @@ expected_ftp = set([
     "assets/favicon.svg", "assets/ogp.png",
     "assets/screenshots/phase1_overview.png", "assets/screenshots/phase2_overview.png", "assets/screenshots/phase2_facility_card.png",
     "assets/screenshots/phase3_overview.png", "assets/screenshots/phase3_guide.png",
-] + [f"js/public_data/{n}" for n in ["areas.json", "fang.json", "places.json", "episodes.json", "streets.json", "water.json", "tang.json", "tang_facilities.json", "tang_henanzhi.json", "era_layers.json"]])
+] + [f"js/public_data/{n}" for n in ["areas.json", "fang.json", "places.json", "episodes.json", "streets.json", "water.json", "tang.json", "tang_facilities.json", "tang_henanzhi.json", "era_layers.json", "era_hanwei.json"]])
 check(set(uploaded) == expected_ftp, f"FTPホワイトリストの一覧が想定と一致しない: 差分={sorted(set(uploaded) ^ expected_ftp)}")
-check(len(uploaded) == len(expected_ftp) == 24, f"FTP対象ファイル数が24でない: {len(uploaded)}")
+check(len(uploaded) == len(expected_ftp) == 25, f"FTP対象ファイル数が25でない: {len(uploaded)}")
 for u in uploaded:
     check(not (u.startswith("data/") or u.startswith("scripts/") or u.startswith("../") or u in ("README.md", "TASKS.md", "AGENTS.md", "DESIGN.md") or "/." in u), f"FTP対象に公開してはいけないファイルが含まれる: {u}")
     check((ROOT / u).is_file(), f"FTP対象ファイルが実在しない: {u}")
@@ -1557,6 +1557,214 @@ for name in ["issue9_sui_layer.png", "issue9_wudai_layer.png", "issue9_song_laye
         b = sp9.read_bytes()
         check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/{name} がPNGでないか小さすぎる: {len(b)} bytes")
 
+# ---------- 18. Issue #10 後漢・魏・晉 時代別レイヤー（漢魏洛陽故城・『河南志』連携） ----------
+after_issue9 = checks
+t10_required = [
+    "data/era_hanwei_spec.json", "scripts/generate_era_hanwei.py",
+    "data/era_hanwei.json", "js/public_data/era_hanwei.json",
+    "docs/issue10_houhan_layer.png", "docs/issue10_wei_layer.png", "docs/issue10_jin_layer.png",
+]
+for f in t10_required:
+    check((ROOT / f).is_file(), f"Issue #10 必須ファイルが無い: {f}")
+tg10 = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "generate_era_hanwei.py"), "--check"],
+                      capture_output=True, text=True, encoding="utf-8", errors="replace")
+check(tg10.returncode == 0, f"generate_era_hanwei.py --check 失敗: {(tg10.stdout or '') + (tg10.stderr or '')}")
+bp10 = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "build_public.py"), "--check"],
+                      capture_output=True, text=True, encoding="utf-8", errors="replace")
+check(bp10.returncode == 0, f"build_public.py --check（Issue #10 後）失敗: {(bp10.stdout or '') + (bp10.stderr or '')}")
+check((ROOT / "data" / "era_hanwei.json").read_bytes() == (ROOT / "js" / "public_data" / "era_hanwei.json").read_bytes(),
+      "js/public_data/era_hanwei.json が data/era_hanwei.json とバイト一致しない")
+
+esp10 = load(ROOT / "data" / "era_hanwei_spec.json")
+eh = load(ROOT / "data" / "era_hanwei.json")
+check(eh["source"]["source_layer_label"] == hz_label, "era_hanwei.json source_layer_label が不正")
+check(esp10["schema_version"] == eh["schema_version"] == "1.0" and eh["generator"] == "scripts/generate_era_hanwei.py", "era_hanwei.json schema/generator が不正")
+check("元代重編本系統" in eh["source"]["nature"] and "二次編纂" in eh["source"]["nature"], "河南志の性格（元代重編本系統・二次編纂）が無い")
+check("宮前閶闔門" in eh["coordinate_system"]["origin"] and "北魏レイヤーと同じ座標系" in eh["coordinate_system"]["note"], "coordinate_system が北魏と同座標系の注記になっていない")
+
+# 区域（北魏区域矩形の共有と模式配置）
+areas10_base = {a["id"]: a for a in load(ROOT / "data" / "areas.json")["areas"]}
+outer10 = areas10_base["area-outer"]["rect"]
+exp_areas10 = {"houhan": 5, "wei": 4, "jin": 5}
+for ek in ("houhan", "wei", "jin"):
+    e = eh["eras"][ek]
+    check(len(e["areas"]) == exp_areas10[ek] and e["summary"]["areas_total"] == exp_areas10[ek], f"{ek}: 区域数が不一致")
+    check(len({a["id"] for a in e["areas"]}) == len(e["areas"]), f"{ek}: 区域IDが重複")
+    for a in e["areas"]:
+        lab = f"{ek} 区域 {a['id']}"
+        check(a["confidence"] == "低" and a["map_label"]["text"] == a["name"], f"{lab}: 確度/ラベルが不正")
+        check("模式" in a["basis"] and "要確認" in a["basis"] and "元代重編本系統" in a["note"], f"{lab}: 模式・要確認/出典注記が不正")
+        rr = a["rect"]
+        check(outer10["x"] - 0.02 <= rr["x"] and rr["x"] + rr["w"] <= outer10["x"] + outer10["w"] + 0.02 and outer10["y"] - 0.02 <= rr["y"] and rr["y"] + rr["h"] <= outer10["y"] + outer10["h"] + 0.02, f"{lab}: 外郭外の区域")
+        if a["id"] in areas10_base:
+            check(rr == areas10_base[a["id"]]["rect"], f"{lab}: 北魏共有区域の矩形が変わっている")
+check(any(a["name"] == "南宮（後漢・模式）" for a in eh["eras"]["houhan"]["areas"]) and any(a["name"] == "北宮（後漢・模式）" for a in eh["eras"]["houhan"]["areas"]), "後漢区域に南宮/北宮が無い")
+check(any("太子宮" in a["name"] for a in eh["eras"]["jin"]["areas"]), "晉区域に太子宮が無い")
+
+# 施設の期待値
+exp10 = {
+    "houhan": {"total": 199, "placed": 196, "unplaced": 3, "conf": {"高": 0, "中": 41, "低": 158},
+               "kinds": {"宮殿": 94, "門": 53, "官署": 18, "観": 9, "邸宅": 2, "池園": 17, "市場": 3, "礼制": 3},
+               "excluded": 15, "extra": 8, "crosswalk": 10, "gates": 12},
+    "wei": {"total": 51, "placed": 51, "unplaced": 0, "conf": {"高": 0, "中": 18, "低": 33},
+            "kinds": {"宮殿": 25, "門": 5, "観": 5, "官署": 3, "池園": 10, "橋": 1, "礼制": 2},
+            "excluded": 8, "extra": 5, "crosswalk": 9, "gates": 0},
+    "jin": {"total": 159, "placed": 158, "unplaced": 1, "conf": {"高": 0, "中": 34, "低": 125},
+            "kinds": {"水利": 2, "門": 25, "宮殿": 83, "観": 19, "池園": 15, "礼制": 3, "官署": 5, "橋": 2, "邸宅": 2, "市場": 3},
+            "excluded": 12, "extra": 9, "crosswalk": 19, "gates": 12},
+}
+ex10 = {}
+for fn in ("抽出_03_後漢城闕古跡.json", "抽出_04_魏城闕古跡.json", "抽出_05_晉城闕古跡.json"):
+    for it in load(HZ / "解説" / fn)["items"]:
+        ex10[it["id"]] = it
+wei_place_ids10 = {p["id"] for p in load(ROOT / "data" / "places.json")["places"]}
+wei_place_names10 = {p["name"] for p in load(ROOT / "data" / "places.json")["places"]}
+gate_names_expected = {
+    "houhan": {"平門", "開陽門", "宣陽門", "津門", "耗門", "中東門", "上東門", "廣陽門", "雍門", "上西門", "穀門", "夏門"},
+    "jin": {"平昌門", "開陽門", "宣陽門", "建陽門", "清明門", "東陽門", "建春門", "廣陽門", "西明門", "閭闔門", "廣莫門", "大夏門"},
+}
+all_source_ids10 = set()
+for ek, cfg in exp10.items():
+    e = eh["eras"][ek]
+    fs = e["facilities"]
+    lab = f"{ek} レイヤー"
+    check(e["label"] == {"houhan": "後漢", "wei": "魏", "jin": "晉"}[ek], f"{lab}: label が不正")
+    check(len(fs) == cfg["total"] and e["summary"]["facilities_total"] == cfg["total"], f"{lab}: 施設数が{cfg['total']}でない: {len(fs)}")
+    st = Counter(f["status"] for f in fs)
+    cf = Counter(f["confidence"] for f in fs)
+    kd = Counter(f["kind"] for f in fs)
+    check(st.get("配置", 0) == cfg["placed"] and st.get("未配置", 0) == cfg["unplaced"], f"{lab}: 配置/未配置が不一致: {dict(st)}")
+    check({k: cf.get(k, 0) for k in ("高", "中", "低")} == cfg["conf"], f"{lab}: 確度が不一致: {dict(cf)}")
+    check(dict(kd) == cfg["kinds"], f"{lab}: 種別が不一致: {dict(kd)}")
+    check(e["summary"]["by_kind"] == cfg["kinds"] and e["summary"]["by_confidence"] == cfg["conf"], f"{lab}: summary 種別/確度が不一致")
+    check(e["summary"]["excluded_count"] == cfg["excluded"] and len(e["excluded"]) == cfg["excluded"], f"{lab}: 除外件数が不一致")
+    check(e["summary"]["extra_count"] == cfg["extra"] and sum(1 for f in fs if f["source_kind"] == "補遺") == cfg["extra"], f"{lab}: 補遺件数が不一致")
+    check(e["summary"]["wei_crosswalk_count"] == cfg["crosswalk"] and sum(1 for f in fs if "wei_crosswalk" in f) == cfg["crosswalk"], f"{lab}: 北魏同名対応件数が不一致")
+    check(e["summary"]["placed"] == cfg["placed"] and e["summary"]["unplaced"] == cfg["unplaced"], f"{lab}: summary 配置/未配置が不一致")
+    check(len({f["id"] for f in fs}) == len(fs), f"{lab}: 施設IDが重複")
+    check(len({(f["name"], f["location_name"]) for f in fs}) == len(fs), f"{lab}: 同名同所属の重複がある")
+    for x in e["excluded"]:
+        check(bool(x.get("reason")) and len(x.get("reason", "")) >= 4, f"{lab} 除外 {x.get('id')}: 除外理由が無い")
+    area_map10 = {a["id"]: a for a in e["areas"]}
+    gates_found = []
+    for f in fs:
+        flab = f"{lab} {f['id']}({f['name']})"
+        all_source_ids10.add(f["source_id"])
+        check(f["era"] == ek and f["era_label"] == {"houhan": "後漢", "wei": "魏", "jin": "晉"}[ek], f"{flab}: era/era_label が不正")
+        check(f["source_work"] == "河南志" and f["source_layer"] == hz_label, f"{flab}: source_work/source_layer が不正")
+        check(f["requires_review"] is True and "要確認" in f["note"], f"{flab}: 要確認表示が無い")
+        check("元代重編本系統" in f["note"] and "二次編纂" in f["note"], f"{flab}: 元代重編本系統・二次編纂の注記が無い")
+        check(f["status"] in ("配置", "未配置") and f["confidence"] in ("高", "中", "低"), f"{flab}: status/confidence が不正")
+        check(bool(f["era_tags"]) and bool(f["era_basis"]), f"{flab}: 時代タグ/根拠が空")
+        check(len(f["source_refs"]) >= 1, f"{flab}: source_refs が空")
+        for r in f["source_refs"]:
+            hz_ref_ok8(r, flab)
+        if f["source_refs"]:
+            check(f["source_text"] == f["source_refs"][0]["source_text"] and f["link"] == f["source_refs"][0]["link"], f"{flab}: source_text/link が先頭 ref と不一致")
+        check("口" not in f["name"] and "□" not in f["name"], f"{flab}: 欠字・断片が施設名に残る")
+        check(not f["name"].startswith(("右", "次", "又", "其")), f"{flab}: 区分終端/文脈句が施設名に残る")
+        if f["source_kind"] == "抽出":
+            check(f["source_id"] in ex10, f"{flab}: source_id が抽出に無い")
+            if f["source_id"] in ex10:
+                it10 = ex10[f["source_id"]]
+                check(it10["category"] in ("門", "寺観", "池園", "邸宅官署", "宮殿", "橋渠"), f"{flab}: 人物・用語・坊など非施設をマーカーにしている")
+                check(f["source_category"] == it10["category"] and f["raw_name"] == it10["name"], f"{flab}: 抽出の区分/原文名と不一致")
+                check(f["source_refs"] and f["source_refs"][0]["ref"] in it10["line_ids"], f"{flab}: 行IDが抽出 line_ids に無い")
+        elif f["source_kind"] == "補遺":
+            check(f["source_id"].startswith("S") and f["extraction_era_tags"] == [], f"{flab}: 補遺のID/抽出タグが不正")
+            check("補遺" in f["note"] and "要確認" in f["era_basis"], f"{flab}: 補遺の注記/根拠が不正")
+        else:
+            check(False, f"{flab}: source_kind が不正 {f['source_kind']}")
+        if f["status"] == "配置":
+            check(f["x"] is not None and f["y"] is not None and f["area_id"] in area_map10, f"{flab}: 配置なのに座標/区域が不正")
+            if f["area_id"] in area_map10:
+                rr = area_map10[f["area_id"]]["rect"]
+                check(rr["x"] - 0.02 <= f["x"] <= rr["x"] + rr["w"] + 0.02 and rr["y"] - 0.02 <= f["y"] <= rr["y"] + rr["h"] + 0.02, f"{flab}: 区域外の座標 ({f['x']},{f['y']})")
+                check(f["area_name"] == area_map10[f["area_id"]]["name"], f"{flab}: area_name が不一致")
+            check("模式" in f["position_text"] and "模式" in f["basis"] and "要確認" in f["basis"], f"{flab}: 模式・要確認の位置/根拠が無い")
+            if "城壁上" in f["position_text"]:
+                gates_found.append(f["name"])
+        else:
+            check(f["x"] is None and f["y"] is None and bool(f["unplaced_reason"]) and "要確認" in f["unplaced_reason"], f"{flab}: 未配置なのに座標/理由が不正")
+            check("未配置" in f["basis"], f"{flab}: 未配置の basis が不正")
+        if "wei_crosswalk" in f:
+            xw = f["wei_crosswalk"]
+            check(f["name"] in wei_place_names10, f"{flab}: 北魏同名対応があるが北魏に同名施設が無い")
+            check(xw["wei_place_id"] in wei_place_ids10 and xw["wei_name"] == f["name"], f"{flab}: wei_crosswalk のID/名前が不正")
+            check("要確認" in xw["relation"] + xw["note"], f"{flab}: 北魏同名対応に要確認が無い")
+    if cfg["gates"]:
+        check(len(gates_found) == cfg["gates"] and set(gates_found) == gate_names_expected[ek], f"{lab}: 城壁上の門が想定12門と不一致: {sorted(gates_found)}")
+        gp = esp10["gate_positions"][esp10["eras"][ek]["gate_set"]]
+        for f in fs:
+            if "城壁上" in f["position_text"]:
+                check(f["name"] in gp and [f["x"], f["y"]] == [float(gp[f["name"]][0]), float(gp[f["name"]][1])], f"{flab}: 城門座標が gate_positions と不一致")
+    else:
+        check(not gates_found, f"{lab}: 魏に城門位置の配置が混入している")
+# 未配置の顔ぶれ
+check({f["name"] for f in eh["eras"]["houhan"]["facilities"] if f["status"] == "未配置"} == {"泰夏門", "照園", "飛兔門"}, "後漢の未配置3件が想定外")
+check({f["name"] for f in eh["eras"]["jin"]["facilities"] if f["status"] == "未配置"} == {"飛兔門"}, "晉の未配置1件が想定外")
+# 後漢三市・明堂/靈臺/辟雍/太學、晉三市、魏主要施設
+for nm in ("金市", "南市", "馬市", "明堂", "靈臺", "辟雍", "太學"):
+    check(any(f["name"] == nm for f in eh["eras"]["houhan"]["facilities"]), f"後漢に {nm} が無い")
+for nm in ("太極殿", "華林園", "天淵池", "九華臺", "靈臺", "辟雍"):
+    check(any(f["name"] == nm for f in eh["eras"]["wei"]["facilities"]), f"魏に {nm} が無い")
+for nm in ("太極殿", "華林園", "太子宮", "辟雍", "金市", "馬市", "洛陽縣市"):
+    check(any(f["name"] == nm for f in eh["eras"]["jin"]["facilities"]), f"晉に {nm} が無い")
+# 周参考8・金元参考4の分離
+zhou10 = eh["reference_zhou"]
+check(len(zhou10) == 8, f"周城古跡の参考分離が8件でない: {len(zhou10)}")
+zhou_ids10 = set()
+for z in zhou10:
+    zhou_ids10.add(z["id"])
+    check("周" in z["era_tags"] and "金" not in z["era_tags"], f"周参考 {z['id']}: 時代タグが不正")
+    check("分離" in z["note"] and "要確認" in z["note"], f"周参考 {z['id']}: 分離/要確認注記が無い")
+    check("一樓" in z["name"] or z["category"] in ("宮殿", "門", "橋渠"), f"周参考 {z['id']}: 施設区分が不正")
+    check(len(z["source_refs"]) >= 1, f"周参考 {z['id']}: source_refs が空")
+    for r in z["source_refs"]:
+        hz_ref_ok8(r, f"周参考 {z['id']}")
+    if z["source_refs"]:
+        check(z["source_text"] == z["source_refs"][0]["source_text"] and z["link"] == z["source_refs"][0]["link"], f"周参考 {z['id']}: source_text/link が先頭 ref と不一致")
+gold10 = eh["reference_gold_yuan"]
+check(len(gold10) == 4, "金・元参考4件の分離が維持されていない")
+gold_ids10 = {x["id"] for x in gold10}
+check(not (zhou_ids10 & all_source_ids10) and not (gold_ids10 & all_source_ids10), "周・金元の参考が時代別施設に混入している")
+check(eh["crosswalk_summary"]["total"] == 38 and eh["crosswalk_summary"]["counts"] == {"houhan": 10, "wei": 9, "jin": 19}, f"北魏同名対応の集計が不正: {eh['crosswalk_summary']}")
+check("要確認" in eh["crosswalk_summary"]["note"] and "断定" in eh["crosswalk_summary"]["note"], "北魏同名対応の校注方針が無い")
+
+# UI 配線
+for tok in ['id="toggle-houhan"', 'id="toggle-wei"', 'id="toggle-jin"', 'id="hanwei-legend"', 'id="hanwei-legend-heading"',
+            'id="hanwei-legend-summary"', 'id="hanwei-kind-legend"', 'id="hanwei-legend-note-full"', '後漢・魏・晉', '8レイヤー',
+            '漢魏洛陽故城', '周城古跡', '金・元記述4件', '北魏と同座標系']:
+    check(tok in ih, f"index.html に Issue #10 要素 {tok} が無い")
+for tok in [".hanwei-area", ".hanwei-facility-marker", ".hanwei-facility-label", ".hanwei-toggle-label", ".hanwei-active",
+            "#hanwei-legend[hidden]", ".hw-outer-wall", ".hw-street-context", ".hw-area-palace"]:
+    check(tok in css, f"style.css に Issue #10 クラス {tok} が無い")
+for tok in ["fetch('js/public_data/era_hanwei.json'", "renderHanWei", "updateHanWeiLabels", "updateHanWeiLegend",
+            "showHanWeiFacility", "showHanWeiArea", "makeHanWeiDefaultInfo", "renderHanWeiSearch", "runHanWeiSearch",
+            "buildHanWeiSearchIndexes", "toggle-houhan", "toggle-wei", "toggle-jin", "era_hanwei.json", "hanwei-facility",
+            "hanwei-area", "漢魏洛陽故城", "北魏と同座標系", "wei_crosswalk", "reference_zhou", "宮前閶闔門"]:
+    check(tok in js, f"app.js に Issue #10 機能 {tok} が無い")
+check('id="toggle-tang"' in ih and 'id="toggle-sui"' in ih and 'id="toggle-song"' in ih, "既存の時代切替トグルが失われている")
+check("setPointerCapture" in js and "移動量が3pxを超えた時点" in js, "Issue #5 の遅延ポインタキャプチャが維持されていない")
+
+# README・報告書・ガイド・スクリーンショット
+for tok in ["Issue #10", "後漢・魏・晉", "8レイヤー", "施設**199件", "施設**51件", "施設**159件", "高0・中41・低158",
+            "高0・中18・低33", "高0・中34・低125", "除外15", "除外8", "除外12", "補遺8", "補遺5", "補遺9",
+            "北魏同名対応", "周城古跡", "金・元記述4件", "docs/issue10_houhan_layer.png", "docs/issue10_wei_layer.png",
+            "docs/issue10_jin_layer.png", "25ファイル", "7.81MB", "data/era_hanwei.json", "scripts/generate_era_hanwei.py", "エラー0件"]:
+    check(tok in readme, f"README.md に Issue #10 の記載が無い: {tok}")
+for tok in ["Issue #10", "後漢・魏・晉", "施設199", "施設51", "施設159", "docs/issue10_houhan_layer.png", "docs/issue10_wei_layer.png",
+            "docs/issue10_jin_layer.png", "25ファイル", "7.81MB", "era_hanwei.json", "周城古跡"]:
+    check(tok in report, f"data/volumes.md に Issue #10 の記載が無い: {tok}")
+for tok in ["後漢・魏・晉", "8レイヤー", "施設199", "施設51", "施設159", "漢魏洛陽故城", "周城古跡", "金・元記述4件", "同名対応"]:
+    check(tok in gh, f"guide.html に Issue #10 の記載が無い: {tok}")
+for name in ["issue10_houhan_layer.png", "issue10_wei_layer.png", "issue10_jin_layer.png"]:
+    sp10 = ROOT / "docs" / name
+    check(sp10.is_file(), f"docs/{name} が無い")
+    if sp10.is_file():
+        b = sp10.read_bytes()
+        check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/{name} がPNGでないか小さすぎる: {len(b)} bytes")
+
 # ---------- 出力 ----------
 p1_checks = after_p1 - p0_checks
 p2_checks = after_p2 - after_p1
@@ -1569,7 +1777,8 @@ p9_checks = after_tang_east - after_legend
 p10_checks = after_issue7 - after_tang_east
 p11_checks = checks - after_issue7
 p12_checks = checks - after_issue8
-print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression + Issue #6 Tang layer + city gates + collapsible legend + Tang east gates + Issue #7 facilities + Issue #8 Henan-Zhi + Issue #9 Era layers)")
+p13_checks = checks - after_issue9
+print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression + Issue #6 Tang layer + city gates + collapsible legend + Tang east gates + Issue #7 facilities + Issue #8 Henan-Zhi + Issue #9 Era layers + Issue #10 Han-Wei-Jin layers)")
 print(f"  Phase 0: checks {p0_checks} / errors {p0_errors}")
 print(f"  Phase 1: checks {p1_checks}")
 print(f"  fang: total {fj['summary']['total']} (里{fj['summary']['ri']}/坊{fj['summary']['fang']}) placed {fj['summary']['placed']} unplaced {fj['summary']['unplaced']} conf {fj['summary']['by_confidence']}")
@@ -1596,7 +1805,8 @@ print(f"  Issue #7/8 facilities: checks {p10_checks}+{p11_checks} / 唐兩京城
 print(f"  Issue #8 Henan-Zhi: fang links {len(hzj['fang_links'])} / facility links {sum(len(v) for v in hzj['facility_links'].values())} (GIS {len(hzj['facility_links'])}) / area links {len(hzj['area_links'])} / new facilities {hzsum['new_facilities_total']} (placed {hzsum['new_facilities_placed']} unplaced {hzsum['new_facilities_unplaced']} excluded {hzsum['excluded_unrecorded']})")
 print(f"  combined Tang facilities: {combined_total} (placed {combined_placed} unplaced {combined_unplaced}) conf {dict(combined_conf)} / areas {tj['summary']['areas_total']}")
 print(f"  Issue #9 Era layers: checks {p12_checks} / 河南志120坊 (matched {ej['fang_grid_summary']['matched_tang']} + extra {ej['fang_grid_summary']['extra_unrecorded']}) / 隋 {ej['eras']['sui']['summary']['facilities_total']} 五代 {ej['eras']['wudai']['summary']['facilities_total']} 北宋 {ej['eras']['song']['summary']['facilities_total']} / 金元参考 {len(ej['reference_gold_yuan'])}")
-print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks} + Gates {p7_checks} + Legend {p8_checks} + TangEastGates {p9_checks} + Issue7 {p10_checks} + Issue8/9 {p11_checks}+{p12_checks}) / errors: {len(errors)}")
+print(f"  Issue #10 Han-Wei-Jin layers: checks {p13_checks} / 後漢 {eh['eras']['houhan']['summary']['facilities_total']} (placed {eh['eras']['houhan']['summary']['placed']} unplaced {eh['eras']['houhan']['summary']['unplaced']}) 魏 {eh['eras']['wei']['summary']['facilities_total']} 晉 {eh['eras']['jin']['summary']['facilities_total']} (placed {eh['eras']['jin']['summary']['placed']} unplaced {eh['eras']['jin']['summary']['unplaced']}) / 周参考 {len(eh['reference_zhou'])} 金元参考 {len(eh['reference_gold_yuan'])} / 北魏同名 {eh['crosswalk_summary']['total']}")
+print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks} + Gates {p7_checks} + Legend {p8_checks} + TangEastGates {p9_checks} + Issue7 {p10_checks} + Issue8/9/10 {p11_checks}+{p12_checks}+{p13_checks}) / errors: {len(errors)}")
 if errors:
     for e in errors:
         print("  ERROR:", e)

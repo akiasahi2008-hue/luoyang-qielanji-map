@@ -657,4 +657,17 @@ Phase 0 の提案に対する所有者回答（Issue #2）: ①原文に無い�
 - データ: `data/era_layers_spec.json` → `scripts/generate_era_layers.py` → `data/era_layers.json` → `js/public_data/era_layers.json`。既存の北魏・唐データは不変。
 - 検証: `scripts/validate.py` を拡張。**合計48,559チェック / エラー0件**。スクリーンショット: `docs/issue9_sui_layer.png`・`docs/issue9_wudai_layer.png`・`docs/issue9_song_layer.png`（非公開 docs/）。
 - FTP dry-run: 24ファイル・6.69MB（`js/public_data/era_layers.json` 追加）。
+- 状態: 公開指示により commit `d9f58a1`・push・FTP 24ファイル公開済み（公開確認結果は Issue #9 公開完了報告参照）。
+
+## 19. Issue #10 後漢・魏・晉レイヤー追加（漢魏洛陽故城・『河南志』連携） — 2026-12-30（ローカル実装・検証済み／commit・FTP待ち）
+
+- レイヤー: 既存5レイヤーを維持し、後漢・魏・晉を追加した8レイヤー排他切替。北魏レイヤーと同じ座標系（原点＝宮前閶闔門）・外郭/内城模式矩形を共有し、北魏の街路・水系を文脈表示。既存データ・Issue #5修正は不変。
+- 後漢: 区域5（外郭・内城・南宮・北宮・城外）、施設199（配置196・未配置3、確度 高0・中41・低158）。宮殿94・門53・官署18・観9・邸宅2・池園17・市場3・礼制3。抽出191＋本文補遺8（金市・南市・馬市、明堂・靈臺・辟雍、安福殿、上林苑）、除外15。12門を内城壁上に模式配置。未配置3（泰夏門・照園・飛兔門）。
+- 魏: 区域4（外郭・内城・宮城〈太極殿〉・華林園）、施設51（配置51・未配置0、確度 高0・中18・低33）。宮殿25・門5・観5・官署3・池園10・橋1・礼制2。抽出46＋本文補遺5（天淵池・九華臺・景陽山・靈臺・辟雍）、除外8。
+- 晉: 区域5（外郭・内城・宮城〈太極殿〉・華林園・太子宮）、施設159（配置158・未配置1、確度 高0・中34・低125）。水利2・門25・宮殿83・観19・池園15・礼制3・官署5・橋2・邸宅2・市場3。抽出150＋本文補遺9（開陽・宣陽・建陽・東陽・西明の5門、辟雍、金市・馬市・洛陽縣市）、除外12。未配置1（飛兔門）。
+- 分離: 周城古跡の周施設8件は `reference_zhou` として後漢参考節に分離。金・元参考4件の分離は維持。
+- 北魏同名対応: 後漢10・魏9・晉19＝計38件に `wei_crosswalk`（同名・要確認）を付与。
+- データ: `data/era_hanwei_spec.json` → `scripts/generate_era_hanwei.py` → `data/era_hanwei.json` → `js/public_data/era_hanwei.json`。
+- 検証: `scripts/validate.py` を拡張。**合計59,242チェック / エラー0件**。スクリーンショット: `docs/issue10_houhan_layer.png`・`docs/issue10_wei_layer.png`・`docs/issue10_jin_layer.png`（非公開 docs/）。
+- FTP dry-run: 25ファイル・7.81MB（`js/public_data/era_hanwei.json` 追加）。
 - 状態: ローカル実装・検証済み。commit/push・FTPアップロードは所有者の指示待ち。
