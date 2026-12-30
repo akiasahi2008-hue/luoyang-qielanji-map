@@ -704,7 +704,7 @@ tsum = tj["summary"]
 for k, v in [("fang_records", 108), ("fang_placed", 107), ("fang_alias_unplaced", 1), ("markets_total", 3),
              ("areas_total", 4), ("linears_total", 2), ("columns_total", 20), ("placed_cells", 110),
              ("by_confidence", {"高": 0, "中": 0, "低": 108}), ("gaps_difference", 5), ("gap_items", 6),
-             ("missing_fangs", 6), ("name_notes", 3), ("crosswalk_items", 1)]:
+             ("missing_fangs", 6), ("name_notes", 3), ("gates_total", 8), ("crosswalk_items", 1)]:
     check(tsum.get(k) == v, f"tang.json summary {k} が想定外: {tsum.get(k)} != {v}")
 check(tj["generator"] == "scripts/generate_tang.py", "tang.json generator 不正")
 check(tj["source"]["work"] == "唐兩京城坊考" and tj["source"]["author"] == "清・徐松" and "卷五" in tj["source"]["volume"], f"tang.json source 基本情報が不正: {tj['source']}")
@@ -818,7 +818,7 @@ for w in tj["linears"]:
     for r in w["source_refs"]:
         tang_ref_ok(r, lab)
 check([w["name"] for w in tj["linears"]] == ["洛水（原文表記「雒水」）", "定鼎門街（定鼎街）"], f"唐レイヤーの線状が洛水・定鼎門街でない: {[w['name'] for w in tj['linears']]}")
-check([g["name"] for g in tj["gates"]] == ["定鼎門", "長夏門", "厚載門", "安喜門", "徽安門"], f"唐レイヤーの城門が想定外: {[g['name'] for g in tj['gates']]}")
+check([g["name"] for g in tj["gates"]] == ["定鼎門", "長夏門", "厚載門", "上東門", "建春門", "永通門", "安喜門", "徽安門"], f"唐レイヤーの城門が想定外: {[g['name'] for g in tj['gates']]}")
 
 # 列と差分（本文113坊＋3市／材料108坊、差5件の整合）
 check(len(tj["columns"]) == 20 and sum(c["expected_fangs"] for c in tj["columns"]) == 113, f"唐レイヤー列の期待坊数合計が113でない: {sum(c['expected_fangs'] for c in tj['columns'])}")
@@ -915,14 +915,87 @@ if gate_shot.is_file():
     b = gate_shot.read_bytes()
     check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/city_gates_overview.png がPNGでないか小さすぎる: {len(b)} bytes")
 
+after_gates = checks
+
+# ---------- 13. 追加改善: 凡例・マーカー解説の折りたたみ ----------
+check('id="legend" class="legend is-collapsed"' in ih, "index.html: 凡例が初期状態で折りたたまれていない")
+check('id="map-controls"' in ih and 'id="legend-toggle"' in ih and 'id="toggle-tang"' in ih, "index.html: 折りたたみ操作バー・凡例ボタン・唐トグルが無い")
+mc_match = re.search(r'<div id="map-controls".*?</div>', ih, re.S)
+check(mc_match is not None and 'id="toggle-tang"' in mc_match.group(0), "index.html: 唐洛陽トグルが常時表示の操作バー内に無い")
+check("凡例・マーカー" in ih and "凡例を閉じる" in js, "index.html/app.js: 凡例開閉ボタンのラベルが無い")
+for tok in [".legend.is-collapsed", ".map-controls", ".legend-toggle"]:
+    check(tok in css, f"style.css に凡例折りたたみクラス {tok} が無い")
+for tok in ["setLegendOpen", "legend-toggle", "aria-expanded", "is-collapsed", "evt.key === 'Escape'", "legendToggle"]:
+    check(tok in js, f"app.js に凡例折りたたみ機能 {tok} が無い")
+for tok in ["凡例・マーカー", "折りたたまれて"]:
+    check(tok in gh, f"guide.html に凡例折りたたみの記載が無い: {tok}")
+for tok in ["凡例・マーカー", "折りたたみ", "docs/legend_collapsed_overview.png"]:
+    check(tok in readme, f"README.md に凡例折りたたみの記載が無い: {tok}")
+for tok in ["凡例・マーカー", "折りたたみ", "docs/legend_collapsed_overview.png"]:
+    check(tok in report, f"data/volumes.md に凡例折りたたみの記載が無い: {tok}")
+legend_shot = ROOT / "docs" / "legend_collapsed_overview.png"
+check(legend_shot.is_file(), "docs/legend_collapsed_overview.png が無い")
+if legend_shot.is_file():
+    b = legend_shot.read_bytes()
+    check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/legend_collapsed_overview.png がPNGでないか小さすぎる: {len(b)} bytes")
+
+after_legend = checks
+
+# ---------- 14. 追加改善: 唐洛陽レイヤーの東面3門（上東門・建春門・永通門） ----------
+tangs = tj["gates"]
+check(len(tangs) == 8 and tsum.get("gates_total") == 8, f"唐レイヤーの城門が8門でない: {len(tangs)}")
+te_gates = [g for g in tangs if g["side"] == "east"]
+check([g["name"] for g in te_gates] == ["上東門", "建春門", "永通門"], f"唐洛陽の東面3門が想定外: {[g['name'] for g in te_gates]}")
+check([g["name"] for g in tangs if g["side"] == "south"] == ["定鼎門", "長夏門", "厚載門"], f"唐洛陽の南面3門が想定外: {[g['name'] for g in tangs if g['side']=='south']}")
+check([g["name"] for g in tangs if g["side"] == "north"] == ["安喜門", "徽安門"], f"唐洛陽の北面2門が想定外: {[g['name'] for g in tangs if g['side']=='north']}")
+tw = tj["outer"]
+outer_right = tw["x"] + tw["w"]
+outer_bottom = tw["y"] + tw["h"]
+for g in tangs:
+    lab = f"tang gate {g['name']}"
+    check(g["side"] in ("south", "east", "north"), f"{lab}: side 不正 {g.get('side')}")
+    if g["side"] == "east":
+        check(abs(g["x"] - outer_right) < 1e-6, f"{lab}: 東壁 x={outer_right} にない: {g['x']}")
+        check(tw["y"] <= g["y"] <= outer_bottom, f"{lab}: y が外郭範囲外: {g['y']}")
+    elif g["side"] == "south":
+        check(abs(g["y"] - outer_bottom) < 1e-6, f"{lab}: 南壁 y={outer_bottom} にない: {g['y']}")
+    else:
+        check(abs(g["y"] - tw["y"]) < 1e-6, f"{lab}: 北壁 y={tw['y']} にない: {g['y']}")
+    check(t_ext["y0"] <= g["y"] <= t_ext["y1"], f"{lab}: extent 外")
+    check("模式" in g["note"], f"{lab}: note に模式表記が無い")
+    check(len(g.get("source_refs", [])) >= 1, f"{lab}: source_refs が空")
+    for r in g.get("source_refs", []):
+        tang_ref_ok(r, lab)
+    if g.get("source_refs"):
+        check(g["source_text"] == g["source_refs"][0]["source_text"] and g["link"] == g["source_refs"][0]["link"], f"{lab}: source_text/link が先頭 ref と不一致")
+te_y = [g["y"] for g in te_gates]
+check(te_y[0] < te_y[1] < te_y[2], f"東面3門の南北順が上東門→建春門→永通門でない: {te_y}")
+yongtong = [g for g in tangs if g["name"] == "永通門"][0]
+check("永水通門" in yongtong["source_text"] and "永通門" in yongtong["note"] and "要確認" in yongtong["note"], "永通門の原文表記「永水通門」・永通門名・要確認注記が保持されていない")
+check("南3・東3・北2" in ih, "index.html に唐洛陽の門（南3・東3・北2）の凡例が無い")
+check("gate.side === 'east'" in js and "tang-gate-mark" in js, "app.js に唐東面門の描画分岐が無い")
+for tok in ["上東門", "建春門", "永通門", "南3"]:
+    check(tok in gh, f"guide.html に唐洛陽の東面3門の記載が無い: {tok}")
+for tok in ["上東門", "建春門", "永通門", "docs/tang_east_gates.png"]:
+    check(tok in readme, f"README.md に唐洛陽の東面3門の記載が無い: {tok}")
+for tok in ["上東門", "建春門", "永通門", "docs/tang_east_gates.png"]:
+    check(tok in report, f"data/volumes.md に唐洛陽の東面3門の記載が無い: {tok}")
+te_shot = ROOT / "docs" / "tang_east_gates.png"
+check(te_shot.is_file(), "docs/tang_east_gates.png が無い")
+if te_shot.is_file():
+    b = te_shot.read_bytes()
+    check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/tang_east_gates.png がPNGでないか小さすぎる: {len(b)} bytes")
+
 # ---------- 出力 ----------
 p1_checks = after_p1 - p0_checks
 p2_checks = after_p2 - after_p1
 p3_checks = after_p3 - after_p2
 p4_checks = after_i5 - after_p3
 p6_checks = after_i6 - after_i5
-p7_checks = checks - after_i6
-print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression + Issue #6 Tang layer + city gates)")
+p7_checks = after_gates - after_i6
+p8_checks = after_legend - after_gates
+p9_checks = checks - after_legend
+print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression + Issue #6 Tang layer + city gates + collapsible legend + Tang east gates)")
 print(f"  Phase 0: checks {p0_checks} / errors {p0_errors}")
 print(f"  Phase 1: checks {p1_checks}")
 print(f"  fang: total {fj['summary']['total']} (里{fj['summary']['ri']}/坊{fj['summary']['fang']}) placed {fj['summary']['placed']} unplaced {fj['summary']['unplaced']} conf {fj['summary']['by_confidence']}")
@@ -943,7 +1016,9 @@ print(f"  Tang: fangs {tsum['fang_records']} entries (placed {tsum['fang_placed'
 print(f"        gaps: text {tj['gaps']['text_total_fangs']} fangs + 3 markets / material {tj['gaps']['material_fangs']} fangs = diff {tj['gaps']['difference']} (items {len(tj['gaps']['items'])}; placed 107 + missing 6 = 113)")
 print(f"        crosswalk {tsum['crosswalk_items']} (要確認) / public data {len((ROOT / 'js' / 'public_data' / 'tang.json').read_bytes())} bytes")
 print(f"  City gates layer: checks {p7_checks} / 13 gates (east {len(gate_east)} south {len(gate_south)} west {len(gate_west)} north {len(gate_north)}) on inner wall")
-print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks} + Gates {p7_checks}) / errors: {len(errors)}")
+print(f"  Collapsible legend: checks {p8_checks} / default collapsed, compact controls 170x30px")
+print(f"  Tang east gates: checks {p9_checks} / gates {len(tangs)} (east {[g['name'] for g in te_gates]})")
+print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks} + Gates {p7_checks} + Legend {p8_checks} + TangEastGates {p9_checks}) / errors: {len(errors)}")
 if errors:
     for e in errors:
         print("  ERROR:", e)

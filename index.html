@@ -72,7 +72,14 @@
         <span class="north-label">北</span>
       </div>
 
-      <div id="legend" class="legend" aria-label="凡例">
+      <div id="map-controls" class="map-controls" role="group" aria-label="表示切替">
+        <label class="tang-toggle-label quick-tang-toggle" title="唐洛陽レイヤー（『唐兩京城坊考』巻五・清・徐松の考証）に切り替え">
+          <input type="checkbox" id="toggle-tang" aria-label="唐洛陽レイヤー（『唐兩京城坊考』巻五・清・徐松の考証）"> 唐洛陽
+        </label>
+        <button id="legend-toggle" class="legend-toggle" type="button" aria-controls="legend" aria-expanded="false">凡例・マーカー ▾</button>
+      </div>
+
+      <div id="legend" class="legend is-collapsed" aria-label="凡例">
         <div id="wei-legend">
         <div class="legend-cols">
           <div>
@@ -109,9 +116,8 @@
           <label><input type="checkbox" id="toggle-places" checked> 施設</label>
         </div>
         </div>
-        <div class="legend-tang" aria-label="時代レイヤー切替">
-          <label class="tang-toggle-label"><input type="checkbox" id="toggle-tang"> 唐洛陽レイヤー（『唐兩京城坊考』巻五・清・徐松の考証）</label>
-          <div id="tang-legend-note" class="legend-note">唐洛陽は独自座標系・模式図（原点＝定鼎門街×洛水）／坊108条目（配置107・参考1）＋市3・区域4・線状2・確度 低／本文113坊＋3市との差5件は要確認。北魏レイヤーとは直接重ねません。</div>
+        <div class="legend-tang" aria-label="唐洛陽レイヤー注記">
+          <div id="tang-legend-note" class="legend-note">唐洛陽レイヤー（『唐兩京城坊考』巻五・清・徐松の考証）は独自座標系・模式図（原点＝定鼎門街×洛水）／坊108条目（配置107・参考1）＋市3・区域4・線状2・確度 低／本文113坊＋3市との差5件は要確認。北魏レイヤーとは直接重ねません。</div>
         </div>
         <div id="tang-legend" class="tang-legend-full" hidden>
           <div class="legend-cols">
@@ -121,7 +127,7 @@
               <div class="legend-row"><span class="swatch sw-tang-palace"></span>宮城（紫微城）・皇城（太微城）</div>
               <div class="legend-row"><span class="swatch sw-tang-wall"></span>外郭（模式）・東城</div>
               <div class="legend-row"><span class="swatch sw-tang-water"></span>洛水（原文表記「雒水」・模式）</div>
-              <div class="legend-row"><span class="swatch sw-tang-street"></span>定鼎門街（模式）・門</div>
+              <div class="legend-row"><span class="swatch sw-tang-street"></span>定鼎門街（模式）・門（南3・東3・北2）</div>
               <div class="legend-row"><span class="swatch sw-tang-low"></span>確度 低（点線・要確認）</div>
             </div>
             <div class="legend-notes">

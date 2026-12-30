@@ -7,7 +7,7 @@
 - 設計方針: [DESIGN.md](DESIGN.md)
 - 段階タスク: [TASKS.md](TASKS.md)
 - 作業ルール: [AGENTS.md](AGENTS.md)
-- **現在の状態: Phase 3（T3-1〜T3-3）完了・公開済み（commit `2c6918a`）。Issue #5（クリックで情報カードが出ない不具合）の修正も、Issue #5 の公開指示（所有者承認済み）により commit・push・FTP再アップロード済み（ハッシュ・リモートサイズ照合・公開URL確認は Issue #5 報告参照）。Issue #6（唐洛陽レイヤー追加）は公開済み（commit `60c14a4`）。追加改善「序の洛陽城門13の可視化」も実装・検証し、公開手順（commit/push・FTP）を実施。**
+- **現在の状態: Phase 3（T3-1〜T3-3）完了・公開済み（commit `2c6918a`）。Issue #5（クリックで情報カードが出ない不具合）の修正も、Issue #5 の公開指示（所有者承認済み）により commit・push・FTP再アップロード済み（ハッシュ・リモートサイズ照合・公開URL確認は Issue #5 報告参照）。Issue #6（唐洛陽レイヤー追加）は公開済み（commit `60c14a4`）。追加改善「序の洛陽城門13の可視化」「凡例・マーカー解説の折りたたみ」「唐洛陽レイヤーの東面3門」も実装・検証し、公開手順（commit/push・FTP）を実施。**
 - Issue #5 修正: `js/app.js` のドラッグ処理で `setPointerCapture` を即時呼び出しから**移動量3px超のドラッグ開始時**へ遅延。`suppressClick` によりドラッグ直後の click を無視し、次タスクで解除。回帰チェックを `scripts/validate.py` に追加（14チェック）。
 - Issue #6 唐洛陽レイヤー: 『唐兩京城坊考』巻五（清・徐松の考証）の材料 坊108条目・市3を、**独自座標系**（原点＝定鼎門街×洛水、1坊441m模式）の模式グリッドとして追加。北魏レイヤー（区域13・里坊45・施設180・街路15・水系5）は変更せず、トグル切替。坊・市カードに原文句・和訳行アンカー（`../../唐兩京城坊考/index.html#L####`）・`source_layer`・「清・徐松の考証」・要確認を表示し、北魏参考対応は別表示。本文113坊＋3市と材料108坊の差5件を要確認として記録。
 - Git: 初回 commit `fc12559`（指示ファイル3件）。Phase 0 成果物は Issue #2 の指示により commit・push 済み（`80f3f08`）。Phase 1 成果物は Issue #3 の指示により commit・push 済み（`cae5aae`）。Phase 2 成果物は Issue #4 の指示により commit・push 済み（`7200398`）。Phase 3 成果物は Issue #4 の公開指示により commit・push 済み。公開先: `https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/index.html`（FTP: `/public_html/hobby/史書/洛陽伽藍記/map`、ホワイトリスト21ファイル・唐レイヤー追加後の予定）。
@@ -71,9 +71,11 @@
 | `scripts/generate_tang.py` | 唐材料・行対応表・和訳アンカーとスペックを照合し `data/tang.json` を生成（`--check`）。独自座標系の模式グリッドを構築 |
 | `js/public_data/` | 公開用ランタイム JSON 7ファイル（areas・fang・places・episodes・streets・water・tang）。`scripts/build_public.py` が `data/` からバイト単位で複製（手編集禁止、FTP公開対象） |
 | `scripts/build_public.py` | `data/` → `js/public_data/` の複製と `--check` によるバイト一致検査 |
-| `scripts/ftp_upload.py` | FTPアップロード（ホワイトリスト方式）。宛先 `/public_html/hobby/史書/洛陽伽藍記/map`、`--dry-run` は接続せず21ファイル・4.30MBを一覧表示。実行は所有者指示後（環境変数 FTP_HOST/FTP_USER/FTP_PASS のみ） |
+| `scripts/ftp_upload.py` | FTPアップロード（ホワイトリスト方式）。宛先 `/public_html/hobby/史書/洛陽伽藍記/map`、`--dry-run` は接続せず21ファイル・4.31MBを一覧表示。実行は所有者指示後（環境変数 FTP_HOST/FTP_USER/FTP_PASS のみ） |
 | `docs/issue6_tang_layer.png` / `docs/issue6_tang_ward_card.png` | Issue #6 検証スクリーンショット（唐レイヤー表示・歸德坊カード。非公開 docs/） |
 | `docs/city_gates_overview.png` | 追加改善 検証スクリーンショット（序の城門13の名称ラベルを全体表示で表示。非公開 docs/） |
+| `docs/legend_collapsed_overview.png` | 追加改善 検証スクリーンショット（凡例を折りたたみ、右下の操作バーだけ表示。非公開 docs/） |
+| `docs/tang_east_gates.png` | 追加改善 検証スクリーンショット（唐洛陽レイヤーの東面3門：上東門・建春門・永通門。非公開 docs/） |
 | `guide.html` / `css/guide.css` | T3-2 はじめに・使い方ガイド（唐長安ミクロGISのguideと同形式）。確定値・操作・画面・確度・原文に無い用語・見どころ・出典。OGP/Twitter/canonical/noscript、ポータル・和訳・LICENSEリンク |
 | `LICENSE` | MITライセンス＋出典表記（『洛陽伽藍記』原文・和訳、外部研究S1〜S9、検索正規化、公開ホワイトリスト） |
 | `assets/ogp.png` | OGP/Twitter画像（1200×630、全体スクリーンショットから作成） |
@@ -215,9 +217,9 @@ Issue #2 の所有者回答を反映: ①原文に無い用語（外郭・内城
 
 ### T3-3 検証拡張・公開データ・FTPスクリプト（dry-runまで）
 
-- **公開データ**: `scripts/build_public.py` が `data/` のランタイム JSON 7ファイル（areas・fang・places・episodes・streets・water・tang）を `js/public_data/` へバイト単位で複製。`js/app.js` は `js/public_data/*.json` を fetch する（`data/` は非公開）。`--check` で7ファイルのバイト一致を確認（416,934 bytes）。
+- **公開データ**: `scripts/build_public.py` が `data/` のランタイム JSON 7ファイル（areas・fang・places・episodes・streets・water・tang）を `js/public_data/` へバイト単位で複製。`js/app.js` は `js/public_data/*.json` を fetch する（`data/` は非公開）。`--check` で7ファイルのバイト一致を確認（427,022 bytes）。
 - **FTPスクリプト**: `scripts/ftp_upload.py`（ホワイトリスト方式、宛先 `/public_html/hobby/史書/洛陽伽藍記/map`、`--dry-run` 対応）。認証情報は環境変数 `FTP_HOST`/`FTP_USER`/`FTP_PASS`（`FTP_PORT` 任意）のみ。**実アップロードは未実行**。
-- **--dry-run 結果（2026-12-30、接続なし）**: **21ファイル・4.30MB**（Issue #6 の `js/public_data/tang.json` 追加後）。内訳は ルート3（index.html・guide.html・LICENSE）、`css/` 2（style.css・guide.css）、`js/` 9（app.js・search_norm.js・public_data/ 7）、`assets/` 7（favicon.svg・ogp.png・screenshots 5）。`data/`・`scripts/`・Markdown（README/TASKS/AGENTS/DESIGN）・`.gitkeep` は一覧に含まれない。
+- **--dry-run 結果（2026-12-30、接続なし）**: **21ファイル・4.31MB**（Issue #6 の `js/public_data/tang.json` 追加後）。内訳は ルート3（index.html・guide.html・LICENSE）、`css/` 2（style.css・guide.css）、`js/` 9（app.js・search_norm.js・public_data/ 7）、`assets/` 7（favicon.svg・ogp.png・screenshots 5）。`data/`・`scripts/`・Markdown（README/TASKS/AGENTS/DESIGN）・`.gitkeep` は一覧に含まれない。
 - **validate.py 拡張**: 街路15・水系5の件数/確度/原文照合/幅/座標、銅駝街が正式名に無いこと、canonical/OGP/Twitter/theme-color/favicon/noscript（index・guide）、guide の確定値・用語注記・ポータル/和訳/Licenseリンク、LICENSE の出典表記、`js/public_data` バイト一致、FTPホワイトリスト21ファイルと宛先、`--dry-run` 出力、旧数値（過去の検証総数）の不在、FTP認証情報の直書きが無いことを検査。
 
 ### 検証結果とエラー数（Phase 3 追加後）
@@ -267,6 +269,24 @@ Issue #2 の所有者回答を反映: ①原文に無い用語（外郭・内城
 - 凡例に城門13の項目を追加（`sw-gate`）。`js/app.js` の施設マーカー描画・表示制御に城門用の常時ラベル表示を追加、`css/style.css` に `.city-gate`・`.gate-jamb`・`.gate-label` を追加。
 - 検証: `scripts/validate.py` に城門13の面別件数（東3・南4・西4・北2）・内城壁上座標・名称・UI配線・README/guide・スクリーンショットの検査を追加。**合計17,636チェック / エラー0件**。スクリーンショット: `docs/city_gates_overview.png`。
 - 状態: 検証完了。本改善も commit/push・FTPアップロード（21ファイル）の対象。
+
+## 追加改善: 凡例・マーカー解説の折りたたみ — 実装・検証済み
+
+- 要望: マーカーの解説（凡例パネル）が画面を占有するため、邪魔にならないようにする。
+- 実装: `#legend` を**初期状態で折りたたみ**（`.legend.is-collapsed`）。右下に小さな操作バー `#map-controls`（高さ30px）だけを常時表示し、「凡例・マーカー ▾」ボタンで開閉。開いたパネルは幅 `min(780px, 100vw-28px)`・高さ `calc(100%-80px)` のスクロール可能なオーバーレイに制限し、「凡例を閉じる ▴」または Esc で閉じる。
+- 唐洛陽レイヤーの切替チェックボックス `#toggle-tang` は折りたたみ時も使えるよう右下の操作バーへ移動（ラベルは「唐洛陽」、title/aria-label に正式名）。唐レイヤーの詳細凡例・差5件ボタン・出典リンクは展開パネル内に保持。
+- 既存の凡例内容・ID（`#kind-legend`・`#toggle-grid` 等）・検証トークンは維持。北魏／唐の切替、城門13、Issue #5 のクリック修正に変更なし。
+- 検証: `scripts/validate.py` に折りたたみ初期状態・操作バー・開閉ボタン・Esc・唐トグル常時表示の配線検査を追加。**合計17,659チェック / エラー0件**。スクリーンショット: `docs/legend_collapsed_overview.png`（折りたたみ時、操作バー170×30px）。
+- 状態: 検証完了。commit/push・FTPアップロード（21ファイル）を実施。
+
+## 追加改善: 唐洛陽レイヤーの東面3門（上東門・建春門・永通門） — 実装・検証済み
+
+- 要望: 唐洛陽レイヤーの外郭城東面の上東門・建春門・永通門が地図に見えないため追加する。
+- 原典: 唐兩京城坊考 巻五 L2974「東面三門，北曰上東門」、L2976「中曰建春門」、L2978「南曰永水通門」（原文行の表記。L2979 張穆校補に「建春南曰永通」とあり門名は永通門）。L2975 に上東門は東城宣仁門と相対、L3392 に建春門、L3380 に永通坊（旧依仁坊）東出の永通門、L3684 に運渠が永通・建春門外を経る記載。
+- 実装: 唐レイヤーの `gates` を従来の5門から**8門（南3：定鼎門・長夏門・厚載門／東3：上東門・建春門・永通門／北2：安喜門・徽安門）**に拡張。東面3門は外郭東壁（模式 x=4,600m）上の y=-1,185（上東門）・1,860（建春門）・3,780（永通門）に模式配置し、東壁の外側に名称ラベルを表示。各門に原文行 refs・source_layer・注記を付与。
+- 注記: 東面3門の位置は模式（確度 低・要確認）。特に永通門は原文行 L2978 が「永水通門」、張穆校補が異同を記すため、門名は永通門・原文句はそのまま保持し注記した。
+- 検証: `scripts/validate.py` に唐の門8件・東面3門の名称/座標/side/refs/アンカー/注記、UI配線、README/guide、スクリーンショット検査を追加。**合計17,893チェック / エラー0件**。スクリーンショット: `docs/tang_east_gates.png`。
+- 状態: 検証完了。commit/push・FTPアップロード（21ファイル）を実施。
 
 ## 未解決・確認してほしい点（Phase 0 時点・履歴）
 

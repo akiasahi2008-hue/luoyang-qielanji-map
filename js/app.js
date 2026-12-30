@@ -566,11 +566,28 @@
       state.tangLabels.push({ el: tel, kind: 'market', base: 105 });
     });
 
-    // 城門
+    // 城門（南3・東3・北2。東面の門は東壁の外側に名称を置く）
     t.gates.forEach(function (gate) {
-      svgEl('rect', { x: gate.x - 60, y: gate.y - 24, width: 120, height: 48, class: 'tang-gate-mark' }, gGates);
-      var labelY = gate.y > 0 ? gate.y + 185 : gate.y - 90;
-      svgEl('text', { x: gate.x, y: labelY, class: 'tang-gate-label' }, gGates).textContent = gate.name;
+      var onEastWest = (gate.side === 'east' || gate.side === 'west') ||
+        gate.x <= t.outer.x + 1 || gate.x >= t.outer.x + t.outer.w - 1;
+      if (onEastWest) {
+        svgEl('rect', { x: gate.x - 24, y: gate.y - 60, width: 48, height: 120, class: 'tang-gate-mark' }, gGates);
+      } else {
+        svgEl('rect', { x: gate.x - 60, y: gate.y - 24, width: 120, height: 48, class: 'tang-gate-mark' }, gGates);
+      }
+      var attrs = { class: 'tang-gate-label' };
+      if (gate.side === 'east' || gate.x >= t.outer.x + t.outer.w - 1) {
+        attrs.x = gate.x + 85; attrs.y = gate.y + 36; attrs['text-anchor'] = 'start';
+      } else if (gate.side === 'west' || gate.x <= t.outer.x + 1) {
+        attrs.x = gate.x - 85; attrs.y = gate.y + 36; attrs['text-anchor'] = 'end';
+      } else if (gate.side === 'south' || gate.y >= t.outer.y + t.outer.h - 1) {
+        attrs.x = gate.x; attrs.y = gate.y + 185; attrs['text-anchor'] = 'middle';
+      } else {
+        attrs.x = gate.x; attrs.y = gate.y - 90; attrs['text-anchor'] = 'middle';
+      }
+      var tel = svgEl('text', attrs, gGates);
+      tel.style.textAnchor = attrs['text-anchor'];
+      tel.textContent = gate.name;
     });
 
     // 原点：定鼎門街×洛水
@@ -1459,6 +1476,16 @@
   }
 
   // ---------- events ----------
+  function setLegendOpen(open) {
+    if (!els.legend) return;
+    var isOpen = !!open;
+    els.legend.classList.toggle('is-collapsed', !isOpen);
+    if (els.legendToggle) {
+      els.legendToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      els.legendToggle.textContent = isOpen ? '凡例を閉じる ▴' : '凡例・マーカー ▾';
+    }
+  }
+
   function bindEvents() {
     els.svg.addEventListener('click', function (evt) {
       // ドラッグ直後に発生する click は選択・リセットに使わない（誤表示・誤リセット防止）
@@ -1599,6 +1626,17 @@
         setLayer(evt.target.checked ? 'tang' : 'beiwei');
       });
     }
+    if (els.legendToggle) {
+      els.legendToggle.addEventListener('click', function () {
+        var open = els.legend.classList.contains('is-collapsed');
+        setLegendOpen(open);
+      });
+    }
+    document.addEventListener('keydown', function (evt) {
+      if (evt.key === 'Escape' && els.legend && !els.legend.classList.contains('is-collapsed')) {
+        setLegendOpen(false);
+      }
+    });
     if (els.tangGapsBtn) {
       els.tangGapsBtn.addEventListener('click', function (evt) {
         evt.preventDefault();
@@ -1725,6 +1763,7 @@
     els.kindLegend = $('kind-legend');
     els.stage = $('stage');
     els.legend = $('legend');
+    els.legendToggle = $('legend-toggle');
     els.weiLegend = $('wei-legend');
     els.tangLegend = $('tang-legend');
     els.tangLegendNote = $('tang-legend-note');
@@ -1787,6 +1826,7 @@
     els.info.innerHTML = state.defaultInfoHTML;
     updateStats();
     bindEvents();
+    setLegendOpen(false);
     applyView();
     els.loading.hidden = true;
   }

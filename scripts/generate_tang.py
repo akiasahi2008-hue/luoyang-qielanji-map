@@ -298,6 +298,25 @@ def build():
             ("map_label", w.get("map_label")),
         ]))
 
+    # 城門（南3・東3・北2＝8門。原典の記載順）
+    gates_out = []
+    for gt in spec["gates"]:
+        refs_out = []
+        for lid in gt.get("refs", []):
+            rr = ref_record(lid)
+            if rr:
+                refs_out.append(rr)
+        if not refs_out:
+            errs.append(f"城門 {gt['name']}: refs が空")
+        gates_out.append(OrderedDict([
+            ("name", gt["name"]), ("side", gt.get("side", "")),
+            ("x", float(gt["x"])), ("y", float(gt["y"])),
+            ("note", gt.get("note", "")),
+            ("source_layer", src_layer_label), ("source_refs", refs_out),
+            ("source_text", refs_out[0]["source_text"] if refs_out else ""),
+            ("link", refs_out[0]["link"] if refs_out else ""),
+        ]))
+
     # 差分要確認（gaps）
     gaps_out = OrderedDict()
     g = spec["gaps"]
@@ -362,12 +381,13 @@ def build():
         ("gap_items", len(gaps_out["items"])),
         ("missing_fangs", gaps_out.get("reconciliation", {}).get("missing_fangs", 0)),
         ("name_notes", sum(1 for r in all_fang_records if r.get("name_note"))),
+        ("gates_total", len(gates_out)),
         ("crosswalk_items", len(cw_out)),
     ])
     obj["areas"] = areas_out
     obj["linears"] = linears_out
     obj["columns"] = col_summary
-    obj["gates"] = spec["gates"]
+    obj["gates"] = gates_out
     obj["fangs"] = all_fang_records
     obj["markets"] = markets_out
     obj["gaps"] = gaps_out
