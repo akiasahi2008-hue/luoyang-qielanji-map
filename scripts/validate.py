@@ -627,9 +627,9 @@ expected_ftp = set([
     "assets/favicon.svg", "assets/ogp.png",
     "assets/screenshots/phase1_overview.png", "assets/screenshots/phase2_overview.png", "assets/screenshots/phase2_facility_card.png",
     "assets/screenshots/phase3_overview.png", "assets/screenshots/phase3_guide.png",
-] + [f"js/public_data/{n}" for n in ["areas.json", "fang.json", "places.json", "episodes.json", "streets.json", "water.json", "tang.json"]])
+] + [f"js/public_data/{n}" for n in ["areas.json", "fang.json", "places.json", "episodes.json", "streets.json", "water.json", "tang.json", "tang_facilities.json"]])
 check(set(uploaded) == expected_ftp, f"FTPホワイトリストの一覧が想定と一致しない: 差分={sorted(set(uploaded) ^ expected_ftp)}")
-check(len(uploaded) == len(expected_ftp) == 21, f"FTP対象ファイル数が21でない: {len(uploaded)}")
+check(len(uploaded) == len(expected_ftp) == 22, f"FTP対象ファイル数が22でない: {len(uploaded)}")
 for u in uploaded:
     check(not (u.startswith("data/") or u.startswith("scripts/") or u.startswith("../") or u in ("README.md", "TASKS.md", "AGENTS.md", "DESIGN.md") or "/." in u), f"FTP対象に公開してはいけないファイルが含まれる: {u}")
     check((ROOT / u).is_file(), f"FTP対象ファイルが実在しない: {u}")
@@ -639,7 +639,7 @@ check(len(re.findall(r"\[UPLOAD\]", ftp_out)) == len(expected_ftp), "dry-run の
 # README・報告書・スクリーンショット（Phase 3）
 for s in ["Phase 3", "T3-1", "T3-2", "T3-3", "guide.html", "LICENSE", "OGP", "canonical", "FTP", "dry-run", "js/public_data",
           "街路15", "水系5", "phase3_overview.png", "phase3_guide.png", "assets/ogp.png", "scripts/build_public.py",
-          "scripts/ftp_upload.py", "scripts/generate_linear.py", "21ファイル"]:
+          "scripts/ftp_upload.py", "scripts/generate_linear.py", "22ファイル"]:
     check(s in readme, f"README.md に Phase 3 の記載が無い: {s}")
 for s in ["Phase 3", "T3-1", "T3-2", "T3-3", "街路15", "水系5", "銅駝街", "guide.html", "FTP"]:
     check(s in report, f"data/volumes.md に Phase 3 の記載が無い: {s}")
@@ -986,6 +986,142 @@ if te_shot.is_file():
     b = te_shot.read_bytes()
     check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/tang_east_gates.png がPNGでないか小さすぎる: {len(b)} bytes")
 
+after_tang_east = checks
+
+# ---------- 15. Issue #7 唐洛陽レイヤーへの施設マーカー追加 ----------
+t7_required = [
+    "data/tang_facilities_spec.json", "scripts/generate_tang_facilities.py",
+    "data/tang_facilities.json", "js/public_data/tang_facilities.json",
+    "docs/issue7_tang_facilities_overview.png", "docs/issue7_tang_facility_card.png",
+]
+for f in t7_required:
+    check((ROOT / f).is_file(), f"Issue #7 必須ファイルが無い: {f}")
+tg7 = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "generate_tang_facilities.py"), "--check"],
+                     capture_output=True, text=True, encoding="utf-8", errors="replace")
+check(tg7.returncode == 0, f"generate_tang_facilities.py --check 失敗: {(tg7.stdout or '') + (tg7.stderr or '')}")
+bp7 = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "build_public.py"), "--check"],
+                     capture_output=True, text=True, encoding="utf-8", errors="replace")
+check(bp7.returncode == 0, f"build_public.py --check（Issue #7 後）失敗: {(bp7.stdout or '') + (bp7.stderr or '')}")
+check((ROOT / "data" / "tang_facilities.json").read_bytes() == (ROOT / "js" / "public_data" / "tang_facilities.json").read_bytes(), "js/public_data/tang_facilities.json が data/tang_facilities.json とバイト一致しない")
+
+tfj = load(ROOT / "data" / "tang_facilities.json")
+tfsum = tfj["summary"]
+check(tfj["generator"] == "scripts/generate_tang_facilities.py", "tang_facilities.json generator 不正")
+check("清・徐松の考証" in tfj["source"]["source_layer_label"] and "巻五" in tfj["source"]["source_layer_label"], "tang_facilities.json source_layer_label が不正")
+check(tfj["source"]["link_base"] == "../../唐兩京城坊考/index.html", "tang_facilities.json link_base が不正")
+tf_expect = {
+    "total": 541, "source_categories": {"寺観": 50, "邸宅官署": 491},
+    "placed": 416, "unplaced": 125, "by_status": {"配置": 416, "未配置": 125},
+    "by_kind": {"寺": 17, "観": 14, "宮殿": 93, "官署": 62, "邸宅": 208, "池園": 19, "門": 98, "礼制": 8, "橋": 11, "その他": 11},
+    "placed_by_kind": {"寺": 17, "観": 13, "宮殿": 53, "官署": 59, "邸宅": 208, "池園": 13, "門": 42, "礼制": 8, "橋": 3, "その他": 0},
+    "by_confidence": {"高": 3, "中": 8, "低": 530},
+    "placed_by_confidence": {"高": 3, "中": 8, "低": 405},
+    "high_confidence": 3, "unplaced_total": 125,
+}
+for k, v in tf_expect.items():
+    check(tfsum.get(k) == v, f"tang_facilities.json summary {k} が想定外: {tfsum.get(k)} != {v}")
+tf_kinds = [k["id"] for k in tfj["kinds"]]
+check(tf_kinds == ["寺", "観", "宮殿", "官署", "邸宅", "池園", "門", "礼制", "橋", "その他"], f"tang_facilities.json kinds 順序が不正: {tf_kinds}")
+check(sum(tfsum["by_kind"].values()) == 541 and sum(tfsum["placed_by_kind"].values()) == 416, "by_kind/placed_by_kind 合計が541/416でない")
+
+tmat7 = load(TANG / "解説" / "抽出_卷五.json")
+titems = {x["id"]: x for x in tmat7["items"] if x.get("category") in ("寺観", "邸宅官署")}
+check(len(titems) == 541, f"抽出_卷五の寺観・邸宅官署が541件でない: {len(titems)}")
+tff = tfj["facilities"]
+check(len(tff) == 541 and len(set(x["id"] for x in tff)) == 541, f"tang_facilities facilities が541件・ID一意でない: {len(tff)}")
+check([x["source_id"] for x in tff] == [x["id"] for x in tmat7["items"] if x.get("category") in ("寺観", "邸宅官署")], "tang_facilities の source_id 順序が抽出と一致しない")
+fn_by_id = {f["id"]: f for f in tj["fangs"] if f.get("rect")}
+area_by_id7 = {a["id"]: a for a in tj["areas"]}
+high_ids7 = {"E0111", "E0546", "E0561"}
+high_names7 = {"應天門", "福先寺", "刑部尚書白居易宅"}
+for f in tff:
+    sid = f["source_id"]
+    lab = f"tang facility {f['id']}({f['name']})"
+    x0 = titems.get(sid)
+    check(x0 is not None, f"{lab}: 抽出に source_id が無い")
+    if x0:
+        check(f["raw_name"] == x0["name"], f"{lab}: raw_name が抽出と不一致")
+        check(f["source_category"] == x0["category"], f"{lab}: source_category が抽出と不一致")
+        check(f["description"] == x0.get("description", ""), f"{lab}: description が抽出と不一致")
+        check([r["ref"] for r in f["source_refs"]] == x0.get("refs", []), f"{lab}: source_refs の行IDが抽出と不一致")
+    check(bool(f["name"]) and bool(f["raw_name"]), f"{lab}: name/raw_name が空")
+    check(f["kind"] in tf_kinds, f"{lab}: kind が不正 {f['kind']}")
+    check(f["status"] in ("配置", "未配置"), f"{lab}: status が不正")
+    check(f["confidence"] in ("高", "中", "低"), f"{lab}: confidence が不正")
+    check(f["source_layer"] == tj["source"]["source_layer_label"], f"{lab}: source_layer が唐レイヤー表記でない")
+    check("清・徐松の考証" in f["source_layer"] and f["requires_review"] is True, f"{lab}: 清・徐松の考証/requires_review が無い")
+    check("要確認" in f["note"], f"{lab}: note に要確認が無い")
+    check(len(f["source_refs"]) >= 1, f"{lab}: source_refs が空")
+    for r in f["source_refs"]:
+        tang_ref_ok(r, lab)
+    if f["source_refs"]:
+        check(f["source_text"] == f["source_refs"][0]["source_text"] and f["link"] == f["source_refs"][0]["link"], f"{lab}: source_text/link が先頭 ref と不一致")
+    if f["confidence"] == "高":
+        check(sid in high_ids7 and f["excavated"] is True, f"{lab}: 高確度が指定3件以外")
+        check("発掘確認済み" in f["note"] and "要確認" in f["note"], f"{lab}: 高確度の注記が不足")
+    else:
+        check(f["excavated"] is False, f"{lab}: 高以外で excavated が true")
+    if f["status"] == "配置":
+        check(f["x"] is not None and f["y"] is not None and f["place_type"] in ("ward", "area"), f"{lab}: 配置なのに座標/place_typeが無い")
+        check("模式" in f["position_text"], f"{lab}: position_text に模式表記が無い")
+        if f["place_type"] == "ward":
+            wf = fn_by_id.get(f["ward_id"])
+            check(wf is not None, f"{lab}: ward_id が配置済み坊に無い {f['ward_id']}")
+            if wf:
+                rr = wf["rect"]
+                check(rr["x"] - 0.02 <= f["x"] <= rr["x"] + rr["w"] + 0.02 and rr["y"] - 0.02 <= f["y"] <= rr["y"] + rr["h"] + 0.02, f"{lab}: 座標が坊 rect 外 ({f['x']},{f['y']})")
+                check(f["ward_name"] == wf["name"], f"{lab}: ward_name が一致しない")
+            if f["confidence"] == "中":
+                check(bool(f.get("clue")), f"{lab}: 中確度なのに坊内相対表現 clue が無い")
+            if sid not in high_ids7:
+                check(f["confidence"] in ("中", "低"), f"{lab}: 坊内配置の確度が不正")
+        else:
+            aa = area_by_id7.get(f["area_id"])
+            check(aa is not None, f"{lab}: area_id が既存区域に無い {f['area_id']}")
+            if aa:
+                rr = aa["rect"]
+                check(rr["x"] - 0.02 <= f["x"] <= rr["x"] + rr["w"] + 0.02 and rr["y"] - 0.02 <= f["y"] <= rr["y"] + rr["h"] + 0.02, f"{lab}: 座標が区域 rect 外 ({f['x']},{f['y']})")
+            check(f["confidence"] in ("高", "低"), f"{lab}: 区域内配置の確度が不正")
+    else:
+        check(f["x"] is None and f["y"] is None and f["place_type"] == "", f"{lab}: 未配置なのに座標/place_typeがある")
+        check(bool(f["unplaced_reason"]) and "要確認" in f["unplaced_reason"], f"{lab}: 未配置理由に要確認が無い")
+    if sid in high_ids7:
+        check(f["status"] == "配置" and f["confidence"] == "高", f"{lab}: 指定の高確度施設が配置/高でない")
+check({f["name"] for f in tff if f["confidence"] == "高"} == high_names7, f"高確度施設の顔ぶれが想定外: {[f['name'] for f in tff if f['confidence']=='高']}")
+check(len(tfj["high_confidence"]) == 3 and {x["name"] for x in tfj["high_confidence"]} == high_names7, "high_confidence 一覧が想定3件と異なる")
+high_loc = {f["name"]: f["location_name"] for f in tff if f["confidence"] == "高"}
+check(high_loc.get("應天門") == "宮城（紫微城）" and high_loc.get("福先寺") == "廷福坊" and high_loc.get("刑部尚書白居易宅") == "履道坊", f"高確度施設の所属が想定外: {high_loc}")
+check(len(tfj["unplaced"]) == 125 and len(tfsum.get("by_status", {})) == 2, "unplaced 一覧が125件でない")
+check({x["id"] for x in tfj["unplaced"]} == {f["id"] for f in tff if f["status"] == "未配置"}, "unplaced 一覧と未配置施設が一致しない")
+for u in tfj["unplaced"]:
+    check(bool(u["reason"]) and bool(u["name"]) and u["kind"] in tf_kinds, f"unplaced {u['id']}: 理由/名称/種別が不正")
+    for r in u.get("source_refs", []):
+        tang_ref_ok(r, f"unplaced {u['id']}")
+# 既存の唐確定値（坊108・市3・区域4・線状2・門8）は不変
+check(tj["summary"]["fang_records"] == 108 and tj["summary"]["fang_placed"] == 107 and tj["summary"]["markets_total"] == 3, "Issue #7 で唐の既存確定値（坊108・市3）が変わった")
+check(tj["summary"]["areas_total"] == 4 and tj["summary"]["linears_total"] == 2 and len(tj["gates"]) == 8, "Issue #7 で唐の既存確定値（区域4・線状2・門8）が変わった")
+
+for tok in ['id="tang-kind-legend"', 'id="tang-unplaced-btn"', '唐洛陽の施設マーカー', '抽出541', '配置416', '未配置125', '應天門', '福先寺', '白居易宅']:
+    check(tok in ih, f"index.html に Issue #7 要素 {tok} が無い")
+for tok in [".tang-facility-marker", ".tang-facility-label", ".tang-legend-places"]:
+    check(tok in css, f"style.css に Issue #7 クラス {tok} が無い")
+for tok in ["fetch('js/public_data/tang_facilities.json'", "tangFacilities", "tangFacility", "tangMarkers", "updateTangFacilityVisibility",
+            "showTangFacility", "showTangUnplaced", "focusTangFacility", "buildTangKindLegend", "tang-facility", "tang-unplaced-btn", "唐洛陽 施設"]:
+    check(tok in js, f"app.js に Issue #7 機能 {tok} が無い")
+for tok in ["Issue #7", "唐洛陽レイヤーへの施設マーカー", "抽出541", "配置416", "未配置125", "高3", "中8", "低530", "應天門", "福先寺", "白居易宅",
+            "docs/issue7_tang_facilities_overview.png", "docs/issue7_tang_facility_card.png", "22ファイル", "5.30MB", "data/tang_facilities.json", "scripts/generate_tang_facilities.py"]:
+    check(tok in readme, f"README.md に Issue #7 の記載が無い: {tok}")
+for tok in ["Issue #7", "抽出541", "配置416", "未配置125", "高3", "中8", "低530", "應天門", "福先寺", "白居易宅", "docs/issue7_tang_facilities_overview.png", "docs/issue7_tang_facility_card.png"]:
+    check(tok in report, f"data/volumes.md に Issue #7 の記載が無い: {tok}")
+for tok in ["抽出541", "配置416", "未配置125", "高3", "應天門", "福先寺", "白居易宅"]:
+    check(tok in gh, f"guide.html に Issue #7 の記載が無い: {tok}")
+for name in ["issue7_tang_facilities_overview.png", "issue7_tang_facility_card.png"]:
+    sp7 = ROOT / "docs" / name
+    check(sp7.is_file(), f"docs/{name} が無い")
+    if sp7.is_file():
+        b = sp7.read_bytes()
+        check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/{name} がPNGでないか小さすぎる: {len(b)} bytes")
+
 # ---------- 出力 ----------
 p1_checks = after_p1 - p0_checks
 p2_checks = after_p2 - after_p1
@@ -994,8 +1130,9 @@ p4_checks = after_i5 - after_p3
 p6_checks = after_i6 - after_i5
 p7_checks = after_gates - after_i6
 p8_checks = after_legend - after_gates
-p9_checks = checks - after_legend
-print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression + Issue #6 Tang layer + city gates + collapsible legend + Tang east gates)")
+p9_checks = after_tang_east - after_legend
+p10_checks = checks - after_tang_east
+print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression + Issue #6 Tang layer + city gates + collapsible legend + Tang east gates + Issue #7 facilities)")
 print(f"  Phase 0: checks {p0_checks} / errors {p0_errors}")
 print(f"  Phase 1: checks {p1_checks}")
 print(f"  fang: total {fj['summary']['total']} (里{fj['summary']['ri']}/坊{fj['summary']['fang']}) placed {fj['summary']['placed']} unplaced {fj['summary']['unplaced']} conf {fj['summary']['by_confidence']}")
@@ -1018,7 +1155,8 @@ print(f"        crosswalk {tsum['crosswalk_items']} (要確認) / public data {l
 print(f"  City gates layer: checks {p7_checks} / 13 gates (east {len(gate_east)} south {len(gate_south)} west {len(gate_west)} north {len(gate_north)}) on inner wall")
 print(f"  Collapsible legend: checks {p8_checks} / default collapsed, compact controls 170x30px")
 print(f"  Tang east gates: checks {p9_checks} / gates {len(tangs)} (east {[g['name'] for g in te_gates]})")
-print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks} + Gates {p7_checks} + Legend {p8_checks} + TangEastGates {p9_checks}) / errors: {len(errors)}")
+print(f"  Issue #7 facilities: checks {p10_checks} / total {tfsum['total']} placed {tfsum['placed']} unplaced {tfsum['unplaced']} conf {tfsum['by_confidence']}")
+print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks} + Gates {p7_checks} + Legend {p8_checks} + TangEastGates {p9_checks} + Issue7 {p10_checks}) / errors: {len(errors)}")
 if errors:
     for e in errors:
         print("  ERROR:", e)
