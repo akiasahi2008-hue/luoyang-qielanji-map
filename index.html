@@ -3,22 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>洛陽ミクロGIS — 北魏洛陽（『洛陽伽藍記』）＋唐洛陽レイヤー（『唐兩京城坊考』巻五）</title>
-  <meta name="description" content="北魏・楊衒之『洛陽伽藍記』による北魏洛陽（区域13・里坊45・施設180・街路15・水系5）と、清・徐松『唐兩京城坊考』巻五による唐洛陽レイヤー（坊108・市3、独自座標系・要確認）を切替表示する模式ミクロGIS。施設カード（原文句・和訳リンク・確度・人物逸話24）、異体字吸収検索、時代レイヤー切替を備える。">
+  <title>洛陽ミクロGIS — 北魏洛陽（『洛陽伽藍記』）＋唐・隋・五代・北宋レイヤー（『唐兩京城坊考』『河南志』）</title>
+  <meta name="description" content="北魏・楊衒之『洛陽伽藍記』による北魏洛陽（区域13・里坊45・施設180・街路15・水系5）と、唐洛陽レイヤー（『唐兩京城坊考』巻五・『河南志』）および隋・五代・北宋レイヤー（『河南志』元代重編本系統・二次編纂）を切替表示する模式ミクロGIS。施設カード（原文句・和訳リンク・確度・人物逸話24）、異体字吸収検索、時代レイヤー切替を備える。">
   <link rel="canonical" href="https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/index.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:site_name" content="洛陽ミクロGIS">
-  <meta property="og:title" content="洛陽ミクロGIS — 北魏洛陽（『洛陽伽藍記』）＋唐洛陽レイヤー（『唐兩京城坊考』巻五）">
-  <meta property="og:description" content="北魏・楊衒之『洛陽伽藍記』による北魏洛陽（区域13・里坊45・施設180・街路15・水系5）と、清・徐松『唐兩京城坊考』巻五による唐洛陽レイヤー（坊108条目・市3、独自座標系・要確認）をトグルで切替表示する模式ミクロGIS。原文句・和訳リンク・確度・人物逸話24・異体字吸収検索つき。">
+  <meta property="og:title" content="洛陽ミクロGIS — 北魏洛陽（『洛陽伽藍記』）＋唐・隋・五代・北宋レイヤー（『唐兩京城坊考』『河南志』）">
+  <meta property="og:description" content="北魏・楊衒之『洛陽伽藍記』による北魏洛陽（区域13・里坊45・施設180・街路15・水系5）と、唐洛陽レイヤー（『唐兩京城坊考』巻五・『河南志』）および隋・五代・北宋レイヤー（『河南志』元代重編本系統・二次編纂、独自座標系・要確認）をトグルで切替表示する模式ミクロGIS。原文句・和訳リンク・確度・人物逸話24・異体字吸収検索つき。">
   <meta property="og:url" content="https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/index.html">
   <meta property="og:image" content="https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/assets/ogp.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="洛陽ミクロGISの地図画面。北魏洛陽の外郭・内城・宮城・里坊・主要街路・水系・施設マーカーを描いた全体図">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="洛陽ミクロGIS — 北魏洛陽＋唐洛陽レイヤー（『唐兩京城坊考』巻五）">
-  <meta name="twitter:description" content="北魏洛陽（『洛陽伽藍記』）と唐洛陽（清・徐松『唐兩京城坊考』巻五・独自座標系・要確認）を切替表示するミクロGIS。坊108条目・市3、原文句・和訳リンク・確度・異体字吸収検索つき。">
+  <meta name="twitter:title" content="洛陽ミクロGIS — 北魏洛陽＋唐・隋・五代・北宋レイヤー（『唐兩京城坊考』『河南志』）">
+  <meta name="twitter:description" content="北魏洛陽（『洛陽伽藍記』）、唐洛陽（清・徐松『唐兩京城坊考』巻五）、隋・五代・北宋（『河南志』元代重編本系統・二次編纂）を切替表示するミクロGIS。独自座標系・模式・要確認、原文句・和訳リンク・確度・異体字吸収検索つき。">
   <meta name="twitter:image" content="https://aki-asahi.com/hobby/史書/洛陽伽藍記/map/assets/ogp.png">
   <meta name="theme-color" content="#2c261f">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -29,7 +29,7 @@
     <header id="topbar">
       <div class="brand">
         <h1>洛陽ミクロGIS</h1>
-        <p class="subtitle">『洛陽伽藍記』による北魏洛陽（区域13・里坊45・施設180）＋『唐兩京城坊考』巻五による唐洛陽レイヤー（坊108・市3・独自座標系）</p>
+        <p class="subtitle">『洛陽伽藍記』による北魏洛陽（区域13・里坊45・施設180）＋『唐兩京城坊考』巻五による唐洛陽レイヤー（坊108・市3・独自座標系）＋『河南志』による隋・五代・北宋レイヤー（独自座標系・模式・要確認）</p>
       </div>
       <div class="search-wrap" role="search">
         <input id="search-input" type="search" autocomplete="off" spellcheck="false"
@@ -73,8 +73,17 @@
       </div>
 
       <div id="map-controls" class="map-controls" role="group" aria-label="表示切替">
-        <label class="tang-toggle-label quick-tang-toggle" title="唐洛陽レイヤー（『唐兩京城坊考』巻五・清・徐松の考証）に切り替え">
+        <label class="tang-toggle-label quick-tang-toggle" title="唐洛陽レイヤー（『唐兩京城坊考』巻五・清・徐松の考証＋『河南志』）に切り替え">
           <input type="checkbox" id="toggle-tang" aria-label="唐洛陽レイヤー（『唐兩京城坊考』巻五・清・徐松の考証）"> 唐洛陽
+        </label>
+        <label class="tang-toggle-label era-toggle-label" title="隋洛陽レイヤー（『河南志』隋城闕古跡・京城部隋有・模式・要確認）に切り替え">
+          <input type="checkbox" id="toggle-sui" aria-label="隋洛陽レイヤー（『河南志』元代重編本系統・二次編纂）"> 隋
+        </label>
+        <label class="tang-toggle-label era-toggle-label" title="五代洛陽レイヤー（『河南志』宋城闕古跡の五代タグ・模式・要確認）に切り替え">
+          <input type="checkbox" id="toggle-wudai" aria-label="五代洛陽レイヤー（『河南志』元代重編本系統・二次編纂）"> 五代
+        </label>
+        <label class="tang-toggle-label era-toggle-label" title="北宋洛陽レイヤー（『河南志』120坊・宋城闕古跡・京城部宋/今・模式・要確認）に切り替え">
+          <input type="checkbox" id="toggle-song" aria-label="北宋洛陽レイヤー（『河南志』元代重編本系統・二次編纂）"> 北宋
         </label>
         <button id="legend-toggle" class="legend-toggle" type="button" aria-controls="legend" aria-expanded="false">凡例・マーカー ▾</button>
       </div>
@@ -118,6 +127,34 @@
         </div>
         <div class="legend-tang" aria-label="唐洛陽レイヤー注記">
           <div id="tang-legend-note" class="legend-note">唐洛陽レイヤー（『唐兩京城坊考』巻五・清・徐松の考証＋『河南志』元代重編本系統・二次編纂）は独自座標系・模式図（原点＝定鼎門街×洛水）／坊108条目（配置107・参考1）＋市3・区域6・線状2・門8・施設637（唐兩京城坊考541＋河南志96）・確度 低／本文113坊＋3市との差5件は要確認。北魏レイヤーとは直接重ねません。</div>
+        </div>
+        <div class="legend-tang" aria-label="隋・五代・北宋レイヤー注記">
+          <div id="era-legend-note" class="legend-note">隋・五代・北宋レイヤー（『河南志』元代重編本系統・二次編纂）は唐洛陽レイヤーと同じ独自座標系・模式図を共有し、河南志120坊の坊格子＋時代別区域＋時代タグ施設を表示します。位置・範囲・同定はすべて模式・要確認。金・元記述は参考情報として分離し、各時代レイヤーへ混入させません。</div>
+        </div>
+        <div id="era-legend" class="tang-legend-full" hidden>
+          <div class="legend-cols">
+            <div>
+              <div class="legend-row"><span class="swatch sw-tang-fang"></span>河南志120坊（唐108条目対応104＋未収録16・模式）</div>
+              <div class="legend-row"><span class="swatch sw-tang-palace"></span>宮城・皇城（隋は紫微城・太微城）・東城</div>
+              <div class="legend-row"><span class="swatch sw-tang-wall"></span>外郭（模式）・隋は上林苑（西苑）を追加</div>
+              <div class="legend-row"><span class="swatch sw-tang-street"></span>隋城闕古跡・京城部隋有／五代タグ／宋城闕・京城部宋の施設</div>
+              <div class="legend-row"><span class="swatch sw-tang-low"></span>確度 低〜中（点線・要確認）</div>
+            </div>
+            <div class="legend-notes">
+              <div class="legend-heading">隋・五代・北宋レイヤー（『河南志』）</div>
+              <div class="legend-note">独自座標系：原点＝定鼎門街×洛水（唐レイヤーと同じ模式座標）<br>『河南志』は宋敏求の都城志の元代重編本系統（二次編纂）で、清・徐松『唐兩京城坊考』とは別系統の出典です。<br>位置・範囲・同定はすべて模式・要確認。北魏グリッドへ直接重ねず、トグルで排他切替表示します。<br>金・元記述は各時代レイヤーへ混入させず参考情報として分離しています。</div>
+            </div>
+          </div>
+          <div class="legend-places tang-legend-places" aria-label="時代別レイヤーの施設マーカー凡例">
+            <div class="legend-heading" id="era-legend-heading">隋・五代・北宋レイヤー</div>
+            <div class="legend-note" id="era-legend-summary"></div>
+            <div id="era-kind-legend" class="kind-legend"></div>
+            <div class="legend-note" id="era-legend-note-full"></div>
+          </div>
+          <div class="tang-legend-actions">
+            <a href="../../河南志/index.html" target="_blank" rel="noopener">『河南志』原文・和訳</a>
+            <span>出典層: 河南志（元代重編本系統・二次編纂）</span>
+          </div>
         </div>
         <div id="tang-legend" class="tang-legend-full" hidden>
           <div class="legend-cols">

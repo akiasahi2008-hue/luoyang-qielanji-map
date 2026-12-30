@@ -1076,3 +1076,31 @@ html, body {
   font-weight: 700;
 }
 .tang-source-ref.henanzhi-ref { border-left-color: #3f8b83; }
+
+/* ---- Issue #9: 隋・五代・北宋 時代別レイヤー（『河南志』連携） ---- */
+#era-legend[hidden] { display: none !important; }
+.legend.era-active #tang-legend-note,
+.legend.tang-active #era-legend-note,
+.legend.era-active #era-legend-note { display: none; }
+.era-toggle-label { color: #1f5753; }
+.era-toggle-label input { accent-color: #2f7a73; }
+.map-controls { flex-wrap: wrap; justify-content: flex-end; }
+.era-legend-full { margin-top: 5px; padding-top: 4px; border-top: 1px solid rgba(150, 130, 100, 0.3); pointer-events: auto; }
+#stage.era-active .info { width: min(400px, calc(100vw - 90px)); max-height: calc(100% - 275px); }
+.era-area { cursor: pointer; }
+.era-fang { fill: #fbf7ea; fill-opacity: 0.96; stroke: #8f9a7e; stroke-width: 1.2px; }
+.era-fang:hover { fill: #f3e4bb; }
+.era-fang.conf-low { stroke: #8b977d; stroke-dasharray: 2 5; }
+.era-fang-label { fill: #27311f; stroke-width: 7px; }
+.era-fang-label.conf-low { fill: #33402b; }
+.era-facility-marker { pointer-events: visiblePainted; cursor: pointer; }
+.era-facility-label {
+  fill: #2e2419;
+  font-family: var(--cjk-serif);
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: rgba(255, 250, 240, 0.9);
+  stroke-width: 7px;
+  pointer-events: none;
+  text-anchor: middle;
+}

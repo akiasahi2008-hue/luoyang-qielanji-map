@@ -45,6 +45,13 @@
     tang: null,
     tangFacilities: null,
     tangHenanzhi: null,
+    eraLayers: null,
+    eraFangById: {},
+    eraFacilityById: {},
+    eraAreaById: { sui: {}, wudai: {}, song: {} },
+    eraMarkers: {},
+    eraLabels: [],
+    eraSearchIndexes: null,
     henanzhiFangById: {},
     henanzhiFacilityById: {},
     henanzhiAreaById: {},
@@ -127,6 +134,7 @@
     els.svg.setAttribute('viewBox', v.x + ' ' + v.y + ' ' + v.w + ' ' + v.h);
     updateScale();
     if (state.layer === 'tang') updateTangLabels();
+    else if (state.layer === 'sui' || state.layer === 'wudai' || state.layer === 'song') updateEraLabels();
     else updateMarkerScaleAndVisibility();
   }
 
@@ -736,6 +744,256 @@
     }
   }
 
+  // ---------- 隋・五代・北宋 時代別レイヤー（Issue #9・河南志） ----------
+  function renderEra(eraKey) {
+    var data = state.eraLayers.eras[eraKey];
+    var grid = state.eraLayers.fang_grid;
+    var t = state.tang;
+    var svg = els.svg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    state.eraLabels = [];
+    state.eraMarkers = {};
+
+    var gBase = svgEl('g', { id: 'era-layer-base' }, svg);
+    var gAreas = svgEl('g', { id: 'era-layer-areas' }, svg);
+    var gWards = svgEl('g', { id: 'era-layer-wards' }, svg);
+    var gFacilities = svgEl('g', { id: 'era-layer-facilities', class: 'layer-places' }, svg);
+    var gAreaLabels = svgEl('g', { id: 'era-layer-area-labels' }, svg);
+    var gWardLabels = svgEl('g', { id: 'era-layer-ward-labels' }, svg);
+    var gFacilityLabels = svgEl('g', { id: 'era-layer-facility-labels' }, svg);
+    var gOrigin = svgEl('g', { id: 'era-layer-origin' }, svg);
+    var gBanner = svgEl('g', { id: 'era-layer-banner' }, svg);
+
+    svgEl('rect', { x: t.outer.x, y: t.outer.y, width: t.outer.w, height: t.outer.h, class: 'tang-outer-base' }, gBase);
+    svgEl('rect', { x: t.outer.x, y: t.outer.y, width: t.outer.w, height: t.outer.h, class: 'tang-outer-wall' }, gBase);
+
+    var areaStyle = {
+      'tang-area-outer': 'tang-area-outer',
+      'tang-area-palace': 'tang-area-palace',
+      'tang-area-imperial': 'tang-area-imperial',
+      'tang-area-dongcheng': 'tang-area-dongcheng',
+      'tang-area-joyu': 'tang-area-joyu',
+      'tang-area-dongduyuan': 'tang-area-dongduyuan'
+    };
+    data.areas.forEach(function (a) {
+      var r = svgEl('rect', {
+        x: a.rect.x, y: a.rect.y, width: a.rect.w, height: a.rect.h,
+        class: 'area tang-area era-area ' + (areaStyle[a.id] || 'tang-area-outer') + ' conf-low',
+        'data-type': 'era-area', 'data-id': a.id, tabindex: '0', role: 'button',
+        'aria-label': a.name + '（' + data.label + '・' + a.kind + '・模式・要確認）'
+      }, gAreas);
+      svgEl('title', null, r).textContent = a.name + '（' + data.label + '・' + a.kind + '・模式・要確認）';
+    });
+
+    grid.forEach(function (f) {
+      var r = svgEl('rect', {
+        x: f.rect.x, y: f.rect.y, width: f.rect.w, height: f.rect.h,
+        class: 'fang era-fang conf-' + confClass(f.confidence || '低'),
+        'data-type': 'era-fang', 'data-id': f.id, tabindex: '0', role: 'button',
+        'aria-label': f.name + '（' + data.label + '・河南志120坊・' + f.status + '・要確認）'
+      }, gWards);
+      svgEl('title', null, r).textContent = f.name + '（' + data.label + '・河南志120坊・' + f.status + '・要確認）';
+    });
+
+    data.facilities.forEach(function (f) {
+      if (f.status !== '配置' || f.x === null || f.y === null) return;
+      var meta = kindMeta(f.kind);
+      var gEl = svgEl('g', {
+        class: 'place-marker era-facility-marker conf-' + confClass(f.confidence),
+        'data-type': 'era-facility', 'data-id': f.id, 'data-kind': f.kind, 'data-conf': f.confidence,
+        tabindex: '0', role: 'button',
+        'aria-label': f.name + '（' + data.label + '・' + f.kind + '・確度' + f.confidence + '・模式・要確認）'
+      }, gFacilities);
+      var hit = svgEl('circle', { cx: f.x, cy: f.y, r: 36, class: 'place-hit' }, gEl);
+      var dot = svgEl('circle', { cx: f.x, cy: f.y, r: 18, class: 'place-dot', fill: meta.color }, gEl);
+      var glyph = svgEl('text', { x: f.x, y: f.y, 'font-size': 20, class: 'place-glyph' }, gEl);
+      glyph.textContent = meta.icon;
+      svgEl('title', null, gEl).textContent = f.name + '（' + data.label + '・' + f.kind + '・確度' + f.confidence + '・要確認）';
+      var label = svgEl('text', {
+        x: f.x, y: f.y, 'font-size': 36, class: 'place-label era-facility-label', 'data-label-id': f.id
+      }, gFacilityLabels);
+      label.textContent = f.name;
+      label.style.display = 'none';
+      state.eraMarkers[f.id] = {
+        g: gEl, hit: hit, dot: dot, glyph: glyph, label: label, x: f.x, y: f.y,
+        conf: f.confidence, kind: f.kind, name: f.name
+      };
+    });
+
+    data.areas.forEach(function (a) {
+      var lb = a.map_label;
+      if (!lb) return;
+      var tel = svgEl('text', {
+        x: lb.x, y: lb.y, 'font-size': lb.size, class: 'area-label tang-area-label era-area-label', 'data-label-id': a.id
+      }, gAreaLabels);
+      tel.textContent = lb.text;
+    });
+
+    grid.forEach(function (f) {
+      var tel = svgEl('text', {
+        x: f.center[0], y: f.center[1], 'font-size': 100,
+        class: 'fang-label era-fang-label conf-' + confClass(f.confidence || '低'), 'data-label-id': f.id
+      }, gWardLabels);
+      tel.textContent = f.name;
+      state.eraLabels.push({ el: tel, kind: 'fang' });
+    });
+
+    var s = 72;
+    svgEl('line', { x1: -s, y1: 0, x2: s, y2: 0, class: 'origin-mark' }, gOrigin);
+    svgEl('line', { x1: 0, y1: -s, x2: 0, y2: s, class: 'origin-mark' }, gOrigin);
+    svgEl('text', { x: 85, y: -115, class: 'origin-label tang-origin-label' }, gOrigin).textContent = '原点: 定鼎門街×洛水（模式）';
+
+    svgEl('text', { x: -2300, y: -3830, class: 'tang-banner-title' }, gBanner).textContent = data.title;
+    svgEl('text', { x: -2300, y: -3625, class: 'tang-banner-sub' }, gBanner).textContent = '『河南志』（元代重編本系統・二次編纂）・模式図／位置・同定は要確認';
+
+    els.gAreas = gAreas;
+    els.gAreaLabels = gAreaLabels;
+  }
+
+  function updateEraLabels() {
+    if (!state.eraLayers || !state.eraLayers.eras[state.layer]) return;
+    var data = state.eraLayers.eras[state.layer];
+    var v = state.view;
+    var rect = els.svg.getBoundingClientRect();
+    var ppu = (rect.width && rect.height) ? Math.min(rect.width / v.w, rect.height / v.h) : 0.1;
+    var fangFont = clamp(9.5 / Math.max(ppu, 1e-6), 55, 170);
+    state.eraLabels.forEach(function (it) {
+      it.el.setAttribute('font-size', fangFont.toFixed(1));
+    });
+    var r = clamp(6.5 / Math.max(ppu, 1e-6), 16, 115);
+    var showAll = v.w <= OVERVIEW_ALL_THRESHOLD;
+    var showLabels = v.w <= 4200;
+    var labelFont = clamp(11 / Math.max(ppu, 1e-6), 28, 120);
+    var visible = 0;
+    var byConf = { '高': 0, '中': 0, '低': 0 };
+    var candidates = [];
+    var confRank = { '高': 0, '中': 1, '低': 2 };
+    for (var id in state.eraMarkers) {
+      if (!Object.prototype.hasOwnProperty.call(state.eraMarkers, id)) continue;
+      var m = state.eraMarkers[id];
+      var show = showAll || m.conf !== '低';
+      m.g.style.display = show ? '' : 'none';
+      m.label.style.display = 'none';
+      if (!show) continue;
+      visible++;
+      byConf[m.conf] = (byConf[m.conf] || 0) + 1;
+      m.hit.setAttribute('r', (r * 2.1).toFixed(1));
+      m.dot.setAttribute('r', r.toFixed(1));
+      m.glyph.setAttribute('font-size', (r * 1.12).toFixed(1));
+      m.label.setAttribute('x', m.x.toFixed(1));
+      m.label.setAttribute('y', (m.y + r + labelFont * 1.05).toFixed(1));
+      m.label.setAttribute('font-size', labelFont.toFixed(1));
+      if (showLabels) candidates.push(m);
+    }
+    if (candidates.length) {
+      candidates.sort(function (a, b) {
+        return (confRank[a.conf] - confRank[b.conf]) || ((a.kind === '寺' ? 0 : 1) - (b.kind === '寺' ? 0 : 1)) || (a.y - b.y) || (a.x - b.x);
+      });
+      var boxes = [];
+      var lh = labelFont * 1.16;
+      for (var i = 0; i < candidates.length; i++) {
+        var c = candidates[i];
+        var lw = Math.max(labelFont, c.name.length * labelFont * 0.98 + 6);
+        var lx = c.x, ly = c.y + r + labelFont * 1.05;
+        var box = { x0: lx - lw / 2, x1: lx + lw / 2, y0: ly - labelFont * 0.92, y1: ly + lh * 0.24 };
+        var clash = false;
+        for (var j = 0; j < boxes.length; j++) {
+          var b = boxes[j];
+          if (!(box.x1 < b.x0 || b.x1 < box.x0 || box.y1 < b.y0 || b.y1 < box.y0)) { clash = true; break; }
+        }
+        if (clash) continue;
+        boxes.push(box);
+        c.label.style.display = '';
+      }
+    }
+    if (els.zoomLegend) {
+      var s = data.summary;
+      var txt = data.label + 'レイヤー（『河南志』元代重編本系統・二次編纂）: 坊120（河南志）・区域' + s.areas_total +
+        '・施設表示 ' + visible + '/' + s.placed + '（高' + byConf['高'] + '・中' + byConf['中'] + '・低' + byConf['低'] + '）';
+      if (!showAll) txt += '（全体表示は高＋中のみ・拡大で低も表示）';
+      if (!showLabels) txt += '（拡大で名称表示）';
+      txt += '／未配置' + s.unplaced + '／模式・要確認';
+      els.zoomLegend.textContent = txt;
+    }
+  }
+
+  function updateEraLegend(eraKey) {
+    if (!els.eraLegend) return;
+    var data = state.eraLayers.eras[eraKey];
+    var s = data.summary;
+    if (els.eraLegendHeading) {
+      els.eraLegendHeading.textContent = data.title + '（坊120・区域' + s.areas_total + '・施設' + s.facilities_total + '：配置' + s.placed + '・未配置' + s.unplaced + '）';
+    }
+    if (els.eraLegendSummary) {
+      var kindTxt = Object.keys(s.by_kind).map(function (k) { return k + s.by_kind[k]; }).join('・');
+      els.eraLegendSummary.textContent = '確度 高' + s.by_confidence['高'] + '・中' + s.by_confidence['中'] + '・低' + s.by_confidence['低'] +
+        '（全体表示は高＋中、拡大で低も表示）／種別: ' + kindTxt + '／除外' + s.excluded_count + '件（人物・用語・坊・断片等）';
+    }
+    if (els.eraKindLegend) {
+      var html = '';
+      state.tangFacilities.kinds.forEach(function (k) {
+        if (k.id === 'その他') return;
+        var n = s.by_kind[k.id] || 0;
+        if (!n) return;
+        var m = kindMeta(k.id);
+        html += '<div class="legend-row kind-legend-row"><span class="kind-chip chip-legend" style="background:' + m.color + '">' + esc(m.icon) + '</span><span class="kind-legend-label">' + esc(k.id) + ' ' + n + '</span></div>';
+      });
+      els.eraKindLegend.innerHTML = html;
+    }
+    if (els.eraLegendNote) {
+      var note = '『河南志』は宋敏求の都城志の元代重編本系統（二次編纂）で、清・徐松『唐兩京城坊考』とは別系統の出典。位置・範囲・同定は模式・要確認。';
+      if (eraKey === 'sui') note += ' 坊格子は河南志120坊を共有（隋103里＝『唐兩京城坊考』L2987「隋曰里一百三」との関係は要確認）。上林苑は唐の東都苑の位置に模式表示。';
+      if (eraKey === 'wudai') note += ' 五代（後梁・後唐・後晉・後漢・後周）は宋城闕古跡の五代タグから抽出。京城部の五代タグは人物のみのため施設マーカーなし。';
+      if (eraKey === 'song') note += ' 北宋は河南志120坊を坊格子として表示（唐108条目に未収録16坊・表記異同5件・唐のみ4坊は校注）。京城部の「今」施設と宋城闕古跡の宋施設を配置。金・元記述は参考情報として分離。';
+      els.eraLegendNote.textContent = note;
+    }
+  }
+
+  function buildEraSearchIndexes() {
+    if (!state.eraLayers) return;
+    var norm = window.LuoyangSearchNorm.normalize;
+    state.eraSearchIndexes = {};
+    ['sui', 'wudai', 'song'].forEach(function (ek) {
+      var data = state.eraLayers.eras[ek];
+      var idx = { fangs: [], facilities: [] };
+      state.eraLayers.fang_grid.forEach(function (f) {
+        idx.fangs.push({
+          type: 'era-fang', id: f.id, name: f.name, nameN: norm(f.name + ' ' + (f.tang_name || '')),
+          text: norm([f.status, f.tang_name || '', f.note].join(' ')),
+          sub: data.label + '坊・河南志' + f.henanzhi_no + '・' + f.status, obj: f
+        });
+      });
+      data.facilities.forEach(function (f) {
+        idx.facilities.push({
+          type: 'era-facility', id: f.id, name: f.name, nameN: norm(f.name + ' ' + f.raw_name),
+          text: norm([f.kind, (f.era_tags || []).join(' '), f.ward_name, f.area_name, f.note, f.basis, f.source_text, f.description].join(' ')),
+          sub: data.label + '施設・' + f.kind + '・' + (f.location_name || '—') + '・確度' + f.confidence, obj: f
+        });
+      });
+      state.eraSearchIndexes[ek] = idx;
+    });
+  }
+
+  function runEraSearch(raw, eraKey) {
+    var norm = window.LuoyangSearchNorm.normalize;
+    var qn = norm(raw || '').trim();
+    if (!qn) return null;
+    var tokens = qn.split(/\s+/).filter(Boolean);
+    var first = tokens[0];
+    var idx = state.eraSearchIndexes ? state.eraSearchIndexes[eraKey] : null;
+    if (!idx) return null;
+    function group(arr, limit) {
+      var hits = arr.filter(function (it) { return searchMatches(it, tokens); });
+      hits.sort(function (a, b) {
+        var d = searchScore(a, qn, first) - searchScore(b, qn, first);
+        if (Math.abs(d) > 1e-9) return d;
+        return a.name.length - b.name.length || a.name.localeCompare(b.name, 'ja');
+      });
+      return { total: hits.length, hits: hits.slice(0, limit) };
+    }
+    return { fangs: group(idx.fangs, 12), facilities: group(idx.facilities, 14) };
+  }
+
   function renderStreets(gLayer, gLabels) {
     state.linearLabels.streets = [];
     state.streets.streets.forEach(function (s) {
@@ -821,6 +1079,9 @@
     else if (type === 'street') showStreet(id);
     else if (type === 'water') showWater(id);
     else if (type === 'tang-fang') showTangFang(id);
+    else if (type === 'era-fang') showEraFang(id);
+    else if (type === 'era-facility') showEraFacility(id);
+    else if (type === 'era-area') showEraArea(id);
     else if (type === 'tang-facility') showTangFacility(id);
     else if (type === 'tang-market') showTangMarket(id);
     else if (type === 'tang-area') showTangArea(id);
@@ -1304,6 +1565,115 @@
     els.info.scrollTop = 0;
   }
 
+  function showEraFang(id) {
+    var f = state.eraFangById[id];
+    if (!f) return;
+    var data = state.eraLayers.eras[state.layer];
+    var html = '';
+    html += '<h2 class="info-title">' + esc(f.name) + '</h2>';
+    html += '<p class="info-subtitle">' + esc(data.label) + '坊（河南志120坊・坊格子） ／ ' + esc(f.id) + '</p>';
+    html += '<div class="info-badges">' +
+      badge(f.status, f.status === '対応' ? 'term-original' : (f.status === '未収録' ? 'status-unplaced' : 'tang-uncertain')) +
+      badge('確度: ' + f.confidence, 'conf-' + confClass(f.confidence)) +
+      badge('河南志（元代重編本系統）', 'henanzhi-layer') + badge('二次編纂', 'term-absent') +
+      badge('模式', 'term-absent') + badge('要確認', 'tang-uncertain') + '</div>';
+    html += '<dl>';
+    html += '<dt>河南志</dt><dd>' + esc(f.status) + '／第' + esc(f.henanzhi_no) + '坊・行 ' + esc(f.line_id) + '</dd>';
+    html += '<dt>唐108条目との関係</dt><dd>' + (f.tang_id ? esc(f.tang_id) + '「' + esc(f.tang_name) + '」に対応' : '唐108条目に対応する坊名なし（未収録16坊の一つ）') + '</dd>';
+    html += '<dt>状態</dt><dd>' + (f.extra
+      ? '河南志120坊のうち唐108条目に無い16坊。近接する既存坊セルの空きスロットへ模式配置（要確認）。'
+      : '河南志120坊の坊格子セル（唐レイヤーの模式セルを共有）。') + '</dd>';
+    html += '<dt>模式矩形（m）</dt><dd>' + fmtNum(f.rect.w) + ' × ' + fmtNum(f.rect.h) +
+      '<br><span class="muted">x ' + fmtNum(f.rect.x) + '〜' + fmtNum(f.rect.x + f.rect.w) + ' ／ y ' + fmtNum(f.rect.y) + '〜' + fmtNum(f.rect.y + f.rect.h) + '</span></dd>';
+    html += '<dt>出典層</dt><dd><span class="henanzhi-badge">' + esc(f.source_layer) + '</span></dd>';
+    html += '<dt>原文（河南志・京城門坊街隅古跡）</dt><dd>' + tangRefsHTML(f.source_refs) + '</dd>';
+    if (f.note) html += '<dt>注記</dt><dd>' + esc(f.note) + '</dd>';
+    html += '<dt>配置根拠</dt><dd>『河南志』（元代重編本系統・二次編纂）の坊見出し・GIS対応表に基づく模式配置。坊格子・同定は要確認。</dd>';
+    html += '</dl>';
+    if (state.layer === 'song') {
+      var fc = state.eraLayers.fang_crosswalk;
+      html += '<div class="henanzhi-source"><h3>坊の校注（河南志120坊と唐108条目・本文113坊）</h3>' +
+        '<p class="muted">' + esc(fc.note) + ' 未収録16坊・唐のみ4坊・表記異同5件は要確認。坊格子・唐108条目は変更していません。</p></div>';
+    }
+    els.info.innerHTML = html;
+  }
+
+  function showEraFacility(id) {
+    var f = state.eraFacilityById[id];
+    if (!f) return;
+    var data = state.eraLayers.eras[f.era];
+    var html = '';
+    html += '<h2 class="info-title">' + kindChipHTML(f.kind, 'chip-card') + esc(f.name) + '</h2>';
+    html += '<p class="info-subtitle">' + esc(data.label) + 'レイヤー ／ ' + esc(f.source_section) + '（河南志・元代重編本系統・二次編纂） ／ ' + esc(f.id) + '</p>';
+    html += '<div class="info-badges">' +
+      badge('確度: ' + f.confidence, 'conf-' + confClass(f.confidence)) +
+      badge('河南志（元代重編本系統）', 'henanzhi-layer') + badge('二次編纂', 'term-absent') +
+      badge(f.status, f.status === '配置' ? 'term-original' : 'status-unplaced') +
+      badge('独自座標系・模式', 'term-absent') + badge('要確認', 'tang-uncertain') + '</div>';
+    html += '<dl>';
+    html += '<dt>時代</dt><dd>' + esc(f.era_label) + '（時代タグ: ' + esc((f.era_tags || []).join('・')) + '）</dd>';
+    html += '<dt>時代タグ根拠</dt><dd>' + esc(f.era_basis || '—') + ' <strong>要確認</strong></dd>';
+    html += '<dt>状態</dt><dd>' + (f.status === '配置'
+      ? '配置（独自座標系の模式配置。' + (f.place_type === 'ward' ? '坊内の相対位置' : '区域内の模式位置') + '）'
+      : '未配置（' + esc(f.unplaced_reason) + '）') + '</dd>';
+    html += '<dt>種別</dt><dd>' + esc(f.kind) + '（河南志区分: ' + esc(f.source_category) + '）</dd>';
+    html += '<dt>所属</dt><dd>' + esc(f.location_name || '—') + (f.ward_name ? '（坊）' : (f.area_name ? '（区域）' : '')) + '</dd>';
+    html += '<dt>位置（模式）</dt><dd>' + esc(f.position_text || '—');
+    if (f.status === '配置') {
+      html += '<br><span class="muted">x ' + fmtNum(f.x) + 'm ／ y ' + fmtNum(f.y) + 'm（原点＝定鼎門街×洛水）</span>';
+    }
+    html += '</dd>';
+    if (f.raw_name !== f.name) html += '<dt>材料の表記</dt><dd>' + esc(f.raw_name) + '</dd>';
+    html += '<dt>出典層</dt><dd>' + tangSourceLayerHTML(f) + '</dd>';
+    html += '<dt>原文（河南志・' + esc(f.source_section) + '）</dt><dd>' + tangRefsHTML(f.source_refs) + '</dd>';
+    if (f.description && f.description !== f.source_text) html += '<dt>材料の記述</dt><dd class="source-text">' + esc(f.description) + '</dd>';
+    html += '<dt>配置根拠</dt><dd>' + esc(f.basis) + ' <strong>要確認</strong></dd>';
+    html += '<dt>注記</dt><dd>' + esc(f.note || '—') + '</dd>';
+    html += '</dl>';
+    els.info.innerHTML = html;
+  }
+
+  function showEraArea(id) {
+    var data = state.eraLayers.eras[state.layer];
+    var a = state.eraAreaById[state.layer][id];
+    if (!a) return;
+    var html = '';
+    html += '<h2 class="info-title">' + esc(a.name) + '</h2>';
+    html += '<p class="info-subtitle">' + esc(data.label) + 'レイヤー ／ 区域（' + esc(a.kind) + '） ／ ' + esc(a.id) + '</p>';
+    html += '<div class="info-badges">' + badge('確度: ' + a.confidence, 'conf-' + confClass(a.confidence)) +
+      badge('河南志（元代重編本系統）', 'henanzhi-layer') + badge('独自座標系・模式', 'term-absent') + badge('要確認', 'tang-uncertain') + '</div>';
+    html += '<dl>';
+    html += '<dt>模式範囲（m）</dt><dd>' + fmtNum(a.rect.w) + ' × ' + fmtNum(a.rect.h) +
+      '<br><span class="muted">x ' + fmtNum(a.rect.x) + '〜' + fmtNum(a.rect.x + a.rect.w) + ' ／ y ' + fmtNum(a.rect.y) + '〜' + fmtNum(a.rect.y + a.rect.h) + '</span></dd>';
+    html += '<dt>配置根拠</dt><dd>' + esc(a.basis) + ' <strong>要確認</strong></dd>';
+    html += '<dt>注記</dt><dd>' + esc(a.note) + '</dd>';
+    html += '</dl>';
+    els.info.innerHTML = html;
+  }
+
+  function makeEraDefaultInfo(eraKey) {
+    var data = state.eraLayers.eras[eraKey];
+    var s = data.summary;
+    var kindTxt = Object.keys(s.by_kind).map(function (k) { return k + s.by_kind[k]; }).join('・');
+    var html = '<p class="info-default"><strong>' + esc(data.title) + '</strong>を表示中です。坊格子120（河南志）・区域' + s.areas_total + '・施設' + s.facilities_total + '（配置' + s.placed + '・未配置' + s.unplaced + '）を模式表示しています。<br>' +
+      '<strong>『河南志』は宋敏求の都城志の元代重編本系統（二次編纂）</strong>で、清・徐松『唐兩京城坊考』とは別系統の出典です。位置・範囲・同定はすべて<strong>模式・要確認</strong>です。</p>' +
+      '<p class="info-default" style="margin-top:5px"><strong>確度</strong>: 高' + s.by_confidence['高'] + '・中' + s.by_confidence['中'] + '・低' + s.by_confidence['低'] + '／<strong>種別</strong>: ' + esc(kindTxt) + '</p>' +
+      '<p class="info-default" style="margin-top:4px"><strong>時代タグ</strong>: ' + esc(data.label) + '（抽出era_tags/era_basisに基づく。推定は要確認）／除外' + s.excluded_count + '件（人物・用語・坊・文脈断片等）</p>' +
+      '<p class="info-default" style="margin-top:4px">' + esc((data.notes && data.notes.default) || data.summary.notes.default) + '</p>' +
+      '<p class="info-default" style="margin-top:4px">坊・区域・施設マーカーをクリックすると、原文句・行ID・和訳行アンカー（<code>../../河南志/index.html#L####</code>）・出典層・確度・根拠を表示します。</p>';
+    if (eraKey === 'sui') {
+      html += '<p class="info-default" style="margin-top:4px"><strong>隋103里との関係</strong>: 『唐兩京城坊考』L2987に「隋曰里一百三」とありますが、本抽出・河南志120坊との対応は確定できません。坊格子は河南志120坊を共有し、隋代の里数との関係は<strong>要確認</strong>です。</p>';
+    }
+    if (eraKey === 'song') {
+      var fc = state.eraLayers.fang_crosswalk;
+      html += '<p class="info-default" style="margin-top:4px"><strong>坊の校注</strong>: 河南志120坊＝唐108条目対応104（対応99・推定5）＋未収録16。唐のみ4坊・表記異同5件は要確認。坊格子・唐108条目は変更していません。金・元記述' + state.eraLayers.reference_gold_yuan.length + '件は参考情報として分離しています。</p>';
+    }
+    if (eraKey === 'wudai') {
+      html += '<p class="info-default" style="margin-top:4px"><strong>五代の範囲</strong>: 五代（後梁・後唐・後晉・後漢・後周）タグは宋城闕古跡から抽出。京城部の五代タグは人物のみのため施設マーカーにしていません。金・元記述は参考情報として分離しています。</p>';
+    }
+    return html;
+  }
+
   function makeTangDefaultInfo() {
     var t = state.tang;
     var s = t.summary;
@@ -1558,7 +1928,48 @@
     els.searchResults.hidden = false;
   }
 
+  function renderEraSearch() {
+    var eraKey = state.layer;
+    var raw = els.searchInput.value;
+    var res = runEraSearch(raw, eraKey);
+    els.searchFlat = [];
+    state.searchActive = -1;
+    if (!res) {
+      els.searchResults.hidden = true;
+      els.searchResults.innerHTML = '';
+      return;
+    }
+    var data = state.eraLayers.eras[eraKey];
+    var html = '';
+    function addGroup(label, g, markClass, markText, type) {
+      if (!g.total) return;
+      html += '<div class="search-group-label">' + esc(label) + '（' + g.total + '）</div>';
+      g.hits.forEach(function (it) {
+        var idx = state.searchFlat.length;
+        var mark;
+        if (type === 'era-facility') {
+          var km = kindMeta(it.obj.kind);
+          mark = '<span class="search-mark" style="background:' + km.color + '">' + esc(km.icon) + '</span>';
+        } else {
+          mark = '<span class="search-mark" style="background:' + markClass + '">' + esc(markText) + '</span>';
+        }
+        html += '<button type="button" class="search-result" role="option" data-idx="' + idx + '" data-rtype="' + type + '" data-id="' + esc(it.id) + '">' + mark +
+          '<span class="search-text"><span class="search-name">' + esc(it.name) + '</span><span class="search-sub">' + esc(it.sub) + '</span></span></button>';
+        state.searchFlat.push(it);
+      });
+      if (g.total > g.hits.length) html += '<p class="search-more">ほか' + (g.total - g.hits.length) + '件（語を追加して絞り込めます）</p>';
+    }
+    addGroup(data.label + ' 坊（河南志120坊）', res.fangs, '#5c7a45', '坊', 'era-fang');
+    addGroup(data.label + ' 施設', res.facilities, '#7a6a52', '施', 'era-facility');
+    if (!state.searchFlat.length) {
+      html = '<p class="search-empty">該当なし。この時代レイヤーの坊（河南志120坊）・施設を検索します。表記は原文・材料のまま（要確認を含む）です。</p>';
+    }
+    els.searchResults.innerHTML = html;
+    els.searchResults.hidden = false;
+  }
+
   function renderSearch() {
+    if (state.layer === 'sui' || state.layer === 'wudai' || state.layer === 'song') { renderEraSearch(); return; }
     if (state.layer === 'tang') { renderTangSearch(); return; }
     var raw = els.searchInput.value;
     var res = runSearch(raw);
@@ -1644,6 +2055,24 @@
       focusLinear('water', id);
     } else if (type === 'tang-facility') {
       focusTangFacility(id);
+    } else if (type === 'era-fang') {
+      var ef = state.eraFangById[id];
+      if (ef) {
+        focusRect(ef.rect, 1500, 2.0);
+        selectShape('era-fang', id);
+      }
+    } else if (type === 'era-facility') {
+      var efac = state.eraFacilityById[id];
+      if (efac) {
+        if (efac.status === '配置' && efac.x !== null && efac.y !== null && state.view.w > 4200) {
+          var eInit = state.initialView;
+          var eW = 2200, eH = eW * (eInit.h / eInit.w);
+          state.view = { x: efac.x - eW / 2, y: efac.y - eH / 2, w: eW, h: eH };
+          clampView();
+          applyView();
+        }
+        selectShape('era-facility', id);
+      }
     } else if (type === 'tang-fang') {
       var tf = state.tangFangById[id];
       if (tf) {
@@ -1921,6 +2350,21 @@
         setLayer(evt.target.checked ? 'tang' : 'beiwei');
       });
     }
+    if (els.toggleSui) {
+      els.toggleSui.addEventListener('change', function (evt) {
+        setLayer(evt.target.checked ? 'sui' : 'beiwei');
+      });
+    }
+    if (els.toggleWudai) {
+      els.toggleWudai.addEventListener('change', function (evt) {
+        setLayer(evt.target.checked ? 'wudai' : 'beiwei');
+      });
+    }
+    if (els.toggleSong) {
+      els.toggleSong.addEventListener('change', function (evt) {
+        setLayer(evt.target.checked ? 'song' : 'beiwei');
+      });
+    }
     if (els.legendToggle) {
       els.legendToggle.addEventListener('click', function () {
         var open = els.legend.classList.contains('is-collapsed');
@@ -1945,7 +2389,11 @@
       });
     }
 
-    window.addEventListener('resize', function () { updateScale(); if (state.layer === 'tang') updateTangLabels(); });
+    window.addEventListener('resize', function () {
+      updateScale();
+      if (state.layer === 'tang') updateTangLabels();
+      else if (state.layer === 'sui' || state.layer === 'wudai' || state.layer === 'song') updateEraLabels();
+    });
 
     // search
     els.searchInput.addEventListener('input', function () {
@@ -1983,9 +2431,12 @@
 
   function setLayer(layer) {
     if (!state.tang && layer === 'tang') return;
+    var isEra = layer === 'sui' || layer === 'wudai' || layer === 'song';
+    if (isEra && !(state.eraLayers && state.eraLayers.eras && state.eraLayers.eras[layer])) return;
     state.layer = layer;
     var isTang = layer === 'tang';
-    if (isTang) {
+    var tangCoord = isTang || isEra;
+    if (tangCoord) {
       var te = state.tang.extent;
       state.extent = { x0: te.x0, y0: te.y0, x1: te.x1, y1: te.y1 };
       state.initialView = { x: te.x0, y: te.y0, w: te.x1 - te.x0, h: te.y1 - te.y0 };
@@ -1996,23 +2447,39 @@
     state.view = { x: state.initialView.x, y: state.initialView.y, w: state.initialView.w, h: state.initialView.h };
     clearSelection();
     if (isTang) renderTang();
+    else if (isEra) { renderEra(layer); updateEraLegend(layer); }
     else render();
-    state.defaultInfoHTML = isTang ? makeTangDefaultInfo() : makeDefaultInfo();
+    if (isTang) state.defaultInfoHTML = makeTangDefaultInfo();
+    else if (isEra) state.defaultInfoHTML = makeEraDefaultInfo(layer);
+    else state.defaultInfoHTML = makeDefaultInfo();
     els.info.innerHTML = state.defaultInfoHTML;
     els.legend.classList.toggle('tang-active', isTang);
-    if (els.stage) els.stage.classList.toggle('tang-active', isTang);
-    if (els.weiLegend) els.weiLegend.hidden = isTang;
+    els.legend.classList.toggle('era-active', isEra);
+    if (els.stage) {
+      els.stage.classList.toggle('tang-active', isTang);
+      els.stage.classList.toggle('era-active', isEra);
+    }
+    if (els.weiLegend) els.weiLegend.hidden = tangCoord;
     if (els.tangLegend) els.tangLegend.hidden = !isTang;
-    if (els.tangLegendNote) els.tangLegendNote.hidden = isTang;
+    if (els.eraLegend) els.eraLegend.hidden = !isEra;
+    if (els.tangLegendNote) els.tangLegendNote.hidden = tangCoord;
     els.svg.setAttribute('aria-label', isTang
       ? '唐洛陽の外郭・宮城・皇城・東城・坊・市・洛水・定鼎門街の模式地図（清・徐松の考証・要確認）'
-      : '北魏洛陽の外郭・内城・宮城・苑囿・市場・里坊の模式地図');
+      : (isEra
+        ? state.eraLayers.eras[layer].title + 'の模式地図（『河南志』元代重編本系統・二次編纂・要確認）'
+        : '北魏洛陽の外郭・内城・宮城・苑囿・市場・里坊の模式地図'));
     if (els.searchInput) {
-      els.searchInput.placeholder = isTang ? '唐の施設・坊・市・区域・街路・水系を検索（要確認）' : '施設・人物・区域・里坊を検索（異体字吸収）';
-      els.searchInput.setAttribute('aria-label', isTang ? '唐洛陽の施設・坊・市・区域・街路・水系を検索' : '施設・人物・区域・里坊を検索');
+      els.searchInput.placeholder = isTang ? '唐の施設・坊・市・区域・街路・水系を検索（要確認）'
+        : (isEra ? state.eraLayers.eras[layer].label + 'レイヤーの坊（河南志120坊）・施設を検索（要確認）'
+          : '施設・人物・区域・里坊を検索（異体字吸収）');
+      els.searchInput.setAttribute('aria-label', isTang ? '唐洛陽の施設・坊・市・区域・街路・水系を検索'
+        : (isEra ? state.eraLayers.eras[layer].label + 'レイヤーの坊・施設を検索' : '施設・人物・区域・里坊を検索'));
       els.searchResults.hidden = true;
     }
     if (els.toggleTang) els.toggleTang.checked = isTang;
+    if (els.toggleSui) els.toggleSui.checked = layer === 'sui';
+    if (els.toggleWudai) els.toggleWudai.checked = layer === 'wudai';
+    if (els.toggleSong) els.toggleSong.checked = layer === 'song';
     updateStats();
     applyView();
   }
@@ -2033,6 +2500,14 @@
       els.stats.textContent = '唐洛陽（『唐兩京城坊考』巻五・清・徐松の考証）: 坊' + ts.fang_records +
         '（配置' + ts.fang_placed + '・参考' + ts.fang_alias_unplaced + '）・市' + ts.markets_total +
         '・区域' + ts.areas_total + '・線状' + ts.linears_total + '・確度 低／独自座標系・模式・要確認';
+      return;
+    }
+    if (state.eraLayers && state.eraLayers.eras && state.eraLayers.eras[state.layer]) {
+      var ed = state.eraLayers.eras[state.layer];
+      var es = ed.summary;
+      els.stats.textContent = ed.label + '洛陽（『河南志』元代重編本系統・二次編纂）: 坊120（河南志）・区域' + es.areas_total +
+        '・施設' + es.facilities_total + '（配置' + es.placed + '・未配置' + es.unplaced + '）・確度 高' + es.by_confidence['高'] +
+        '・中' + es.by_confidence['中'] + '・低' + es.by_confidence['低'] + '／独自座標系・模式・要確認';
       return;
     }
     var a = state.areas, f = state.fang, p = state.places, e = state.episodes, st = state.streets, w = state.water;
@@ -2110,9 +2585,17 @@
     els.tangLegend = $('tang-legend');
     els.tangLegendNote = $('tang-legend-note');
     els.toggleTang = $('toggle-tang');
+    els.toggleSui = $('toggle-sui');
+    els.toggleWudai = $('toggle-wudai');
+    els.toggleSong = $('toggle-song');
     els.tangGapsBtn = $('tang-gaps-btn');
     els.tangUnplacedBtn = $('tang-unplaced-btn');
     els.tangKindLegend = $('tang-kind-legend');
+    els.eraLegend = $('era-legend');
+    els.eraLegendHeading = $('era-legend-heading');
+    els.eraLegendSummary = $('era-legend-summary');
+    els.eraKindLegend = $('era-kind-legend');
+    els.eraLegendNote = $('era-legend-note-full');
 
     try {
       var results = await Promise.all([
@@ -2124,9 +2607,10 @@
         fetch('js/public_data/water.json', { cache: 'no-cache' }),
         fetch('js/public_data/tang.json', { cache: 'no-cache' }),
         fetch('js/public_data/tang_facilities.json', { cache: 'no-cache' }),
-        fetch('js/public_data/tang_henanzhi.json', { cache: 'no-cache' })
+        fetch('js/public_data/tang_henanzhi.json', { cache: 'no-cache' }),
+        fetch('js/public_data/era_layers.json', { cache: 'no-cache' })
       ]);
-      var urls = ['js/public_data/areas.json', 'js/public_data/fang.json', 'js/public_data/places.json', 'js/public_data/episodes.json', 'js/public_data/streets.json', 'js/public_data/water.json', 'js/public_data/tang.json', 'js/public_data/tang_facilities.json', 'js/public_data/tang_henanzhi.json'];
+      var urls = ['js/public_data/areas.json', 'js/public_data/fang.json', 'js/public_data/places.json', 'js/public_data/episodes.json', 'js/public_data/streets.json', 'js/public_data/water.json', 'js/public_data/tang.json', 'js/public_data/tang_facilities.json', 'js/public_data/tang_henanzhi.json', 'js/public_data/era_layers.json'];
       for (var i = 0; i < results.length; i++) {
         if (!results[i].ok) throw new Error(urls[i] + ' の読み込みに失敗（HTTP ' + results[i].status + '）');
       }
@@ -2139,6 +2623,7 @@
       state.tang = await results[6].json();
       state.tangFacilities = await results[7].json();
       state.tangHenanzhi = await results[8].json();
+      state.eraLayers = await results[9].json();
       mergeTangHenanzhiFacilities();
     } catch (e) {
       showError('データを読み込めませんでした: ' + e.message);
@@ -2161,6 +2646,15 @@
     state.henanzhiFangById = state.tangHenanzhi.fang_links || {};
     state.henanzhiFacilityById = state.tangHenanzhi.facility_links || {};
     state.henanzhiAreaById = state.tangHenanzhi.area_links || {};
+    state.eraFangById = {};
+    state.eraLayers.fang_grid.forEach(function (f) { state.eraFangById[f.id] = f; });
+    state.eraFacilityById = {};
+    ['sui', 'wudai', 'song'].forEach(function (ek) {
+      var e = state.eraLayers.eras[ek];
+      state.eraAreaById[ek] = {};
+      e.areas.forEach(function (a) { state.eraAreaById[ek][a.id] = a; });
+      e.facilities.forEach(function (f) { state.eraFacilityById[f.id] = f; });
+    });
     state.tangFacilityById = {};
     (state.tangFacilities.facilities || []).forEach(function (f) { state.tangFacilityById[f.id] = f; });
     state.tangCrosswalkByTang = {};
@@ -2177,6 +2671,7 @@
     buildKindLegend();
     buildTangKindLegend();
     buildSearchIndex();
+    buildEraSearchIndexes();
     state.defaultInfoHTML = makeDefaultInfo();
     els.info.innerHTML = state.defaultInfoHTML;
     updateStats();

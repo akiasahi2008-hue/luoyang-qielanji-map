@@ -627,9 +627,9 @@ expected_ftp = set([
     "assets/favicon.svg", "assets/ogp.png",
     "assets/screenshots/phase1_overview.png", "assets/screenshots/phase2_overview.png", "assets/screenshots/phase2_facility_card.png",
     "assets/screenshots/phase3_overview.png", "assets/screenshots/phase3_guide.png",
-] + [f"js/public_data/{n}" for n in ["areas.json", "fang.json", "places.json", "episodes.json", "streets.json", "water.json", "tang.json", "tang_facilities.json", "tang_henanzhi.json"]])
+] + [f"js/public_data/{n}" for n in ["areas.json", "fang.json", "places.json", "episodes.json", "streets.json", "water.json", "tang.json", "tang_facilities.json", "tang_henanzhi.json", "era_layers.json"]])
 check(set(uploaded) == expected_ftp, f"FTPホワイトリストの一覧が想定と一致しない: 差分={sorted(set(uploaded) ^ expected_ftp)}")
-check(len(uploaded) == len(expected_ftp) == 23, f"FTP対象ファイル数が23でない: {len(uploaded)}")
+check(len(uploaded) == len(expected_ftp) == 24, f"FTP対象ファイル数が24でない: {len(uploaded)}")
 for u in uploaded:
     check(not (u.startswith("data/") or u.startswith("scripts/") or u.startswith("../") or u in ("README.md", "TASKS.md", "AGENTS.md", "DESIGN.md") or "/." in u), f"FTP対象に公開してはいけないファイルが含まれる: {u}")
     check((ROOT / u).is_file(), f"FTP対象ファイルが実在しない: {u}")
@@ -1339,6 +1339,224 @@ for name in ["issue8_tang_overview.png", "issue8_henanzhi_card.png"]:
         b = sp8.read_bytes()
         check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/{name} がPNGでないか小さすぎる: {len(b)} bytes")
 
+# ---------- 17. Issue #9 隋・五代・北宋 時代別レイヤー（『河南志』連携） ----------
+after_issue8 = checks
+t9_required = [
+    "data/era_layers_spec.json", "scripts/generate_era_layers.py",
+    "data/era_layers.json", "js/public_data/era_layers.json",
+    "docs/issue9_sui_layer.png", "docs/issue9_wudai_layer.png", "docs/issue9_song_layer.png",
+]
+for f in t9_required:
+    check((ROOT / f).is_file(), f"Issue #9 必須ファイルが無い: {f}")
+tg9 = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "generate_era_layers.py"), "--check"],
+                     capture_output=True, text=True, encoding="utf-8", errors="replace")
+check(tg9.returncode == 0, f"generate_era_layers.py --check 失敗: {(tg9.stdout or '') + (tg9.stderr or '')}")
+bp9 = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "build_public.py"), "--check"],
+                     capture_output=True, text=True, encoding="utf-8", errors="replace")
+check(bp9.returncode == 0, f"build_public.py --check（Issue #9 後）失敗: {(bp9.stdout or '') + (bp9.stderr or '')}")
+check((ROOT / "data" / "era_layers.json").read_bytes() == (ROOT / "js" / "public_data" / "era_layers.json").read_bytes(),
+      "js/public_data/era_layers.json が data/era_layers.json とバイト一致しない")
+
+esp9 = load(ROOT / "data" / "era_layers_spec.json")
+ej = load(ROOT / "data" / "era_layers.json")
+check(ej["source"]["source_layer_label"] == hz_label, "era_layers.json source_layer_label が不正")
+check(esp9["schema_version"] == ej["schema_version"] == "1.0", "era_layers.json schema_version が不正")
+check(ej["generator"] == "scripts/generate_era_layers.py", "era_layers.json generator が不正")
+check("元代重編本系統" in ej["source"]["nature"] and "二次編纂" in ej["source"]["nature"], "河南志の性格（元代重編本系統・二次編纂）が無い")
+
+# 共通の河南志120坊格子
+fg9 = ej["fang_grid"]
+check(len(fg9) == 120, f"河南志坊格子が120でない: {len(fg9)}")
+check(len({f["id"] for f in fg9}) == 120 and len({f["henanzhi_no"] for f in fg9}) == 120, "坊格子のID/番号が一意でない")
+check(sorted(f["henanzhi_no"] for f in fg9) == list(range(1, 121)), "坊格子の河南志番号が1..120でない")
+fg9_status = Counter(f["status"] for f in fg9)
+check(dict(fg9_status) == {"対応": 99, "推定同定（要確認）": 5, "未収録": 16}, f"坊格子の内訳が想定外: {dict(fg9_status)}")
+check(sum(1 for f in fg9 if f["extra"]) == 16 and sum(1 for f in fg9 if not f["extra"]) == 104, "坊格子の対応104/未収録16が不一致")
+check(ej["fang_grid_summary"]["total"] == 120 and ej["fang_grid_summary"]["matched_tang"] == 104 and ej["fang_grid_summary"]["extra_unrecorded"] == 16,
+      "fang_grid_summary が 120/104/16 でない")
+check(ej["fang_grid_summary"]["tang_only"] == 4 and ej["fang_grid_summary"]["variants"] == 5 and ej["fang_grid_summary"]["tang_total"] == 108 and ej["fang_grid_summary"]["tang_text_total"] == 113,
+      "坊校注の件数（唐のみ4・異同5・唐108・本文113）が不正")
+tang_fang9 = {f["id"]: f for f in tj["fangs"]}
+check({x["name"] for x in ej["fang_crosswalk"]["tang_only"]} == {"嘉慶坊", "洛濱坊", "本固本坊", "玉雞坊"}, "唐のみ4坊が想定外")
+check(len(ej["fang_crosswalk"]["variants"]) == 5 and len(ej["fang_crosswalk"]["unrecorded"]) == 16, "坊校注の異同5/未収録16が不一致")
+check("隋曰里一百三" in ej["fang_crosswalk"]["note"] and "要確認" in ej["fang_crosswalk"]["note"], "隋103里との関係注記が無い")
+tang_outer9 = load(ROOT / "data" / "tang.json")["outer"]
+for f in fg9:
+    lab = f"坊格子 {f['henanzhi_no']} {f['name']}"
+    check(f["henanzhi_no"] >= 1 and f["source_refs"], f"{lab}: source_refs が空")
+    if f["source_refs"]:
+        hz_ref_ok8(f["source_refs"][0], lab)
+        check(f["source_text"] == f["source_refs"][0]["source_text"] and f["link"] == f["source_refs"][0]["link"], f"{lab}: source_text/link が先頭 ref と不一致")
+    r = f["rect"]
+    check(r["w"] == 441.0 and r["h"] == 441.0, f"{lab}: 坊セルが 441m でない")
+    check(abs(f["center"][0] - (r["x"] + r["w"] / 2)) < 0.11 and abs(f["center"][1] - (r["y"] + r["h"] / 2)) < 0.11, f"{lab}: center が rect 中心と不一致")
+    check(tang_outer9["x"] - 0.02 <= r["x"] and r["x"] + r["w"] <= tang_outer9["x"] + tang_outer9["w"] + 0.02 and
+          tang_outer9["y"] - 0.02 <= r["y"] and r["y"] + r["h"] <= tang_outer9["y"] + tang_outer9["h"] + 0.02, f"{lab}: 外郭外に配置")
+    if not f["extra"]:
+        check(f["status"] in ("対応", "推定同定（要確認）") and f["tang_id"] in tang_fang9, f"{lab}: 唐坊対応が不正")
+        if f["tang_id"] in tang_fang9:
+            tf9 = tang_fang9[f["tang_id"]]
+            check(f["rect"] == tf9["rect"] and f["center"] == tf9["center"], f"{lab}: 唐坊の矩形/中心を変更している")
+    else:
+        check(f["status"] == "未収録" and f["tang_id"] == "" and f["confidence"] == "低", f"{lab}: 未収録坊の属性が不正")
+        check("模式配置" in f["note"] and "要確認" in f["note"], f"{lab}: 未収録坊の模式・要確認注記が無い")
+extras9 = [f for f in fg9 if f["extra"]]
+check(len(ej["fang_extra_positions"]) == 16, "fang_extra_positions が16件でない")
+check(any(f["name"] == "承福坊" and f["center"] == [1000.0, -280.0] for f in extras9), "承福坊が雒北漕南五坊の固定スロットに無い")
+cells9 = [(f["name"], f["rect"]) for f in fg9] + [(m["name"], m["rect"]) for m in load(ROOT / "data" / "tang.json")["markets"]]
+overlap9 = 0
+for i in range(len(cells9)):
+    for j in range(i + 1, len(cells9)):
+        n1, a = cells9[i]
+        n2, b = cells9[j]
+        if not (a["x"] + a["w"] <= b["x"] + 1e-6 or b["x"] + b["w"] <= a["x"] + 1e-6 or
+                a["y"] + a["h"] <= b["y"] + 1e-6 or b["y"] + b["h"] <= a["y"] + 1e-6):
+            overlap9 += 1
+check(overlap9 == 0, f"坊格子/市場の矩形重なりが{overlap9}件ある")
+
+# 時代別区域
+tang_areas9 = {a["id"]: a for a in load(ROOT / "data" / "tang.json")["areas"]}
+for ek, exp_n in (("sui", 5), ("wudai", 4), ("song", 4)):
+    e = ej["eras"][ek]
+    check(len(e["areas"]) == exp_n and e["summary"]["areas_total"] == exp_n, f"{ek}: 区域が{exp_n}件でない")
+    for a in e["areas"]:
+        lab = f"{ek} 区域 {a['id']}"
+        check(a["id"] in tang_areas9, f"{lab}: 唐区域IDに無い")
+        if a["id"] in tang_areas9:
+            check(a["rect"] == tang_areas9[a["id"]]["rect"], f"{lab}: 共有区域の矩形が唐と不一致")
+        check(a["confidence"] == "低" and a["map_label"]["text"] == a["name"], f"{lab}: 確度/ラベルが不正")
+        check("模式" in a["basis"] and "要確認" in a["basis"] and "唐代" not in a["note"] and "元代重編本系統" in a["note"], f"{lab}: 模式・要確認/出典注記が不正")
+sui_area_names9 = {a["name"] for a in ej["eras"]["sui"]["areas"]}
+check(any("上林苑" in n for n in sui_area_names9) and any("紫微城" in n for n in sui_area_names9) and any("太微城" in n for n in sui_area_names9), "隋区域に上林苑/紫微城/太微城が無い")
+
+# 時代別施設
+exp_era9 = {
+    "sui": {"total": 152, "placed": 152, "unplaced": 0, "conf": {"高": 0, "中": 14, "低": 138},
+            "kinds": {"門": 53, "観": 9, "宮殿": 36, "池園": 7, "橋": 7, "その他": 5, "官署": 5, "寺": 4, "邸宅": 26},
+            "excluded": 12, "sources": {"隋城闕古跡": 118, "京城門坊街隅古跡（隋有）": 34}},
+    "wudai": {"total": 30, "placed": 30, "unplaced": 0, "conf": {"高": 0, "中": 30, "低": 0},
+              "kinds": {"宮殿": 12, "門": 13, "池園": 1, "邸宅": 1, "礼制": 1, "寺": 2},
+              "excluded": 3, "sources": {"宋城闕古跡（五代タグ）": 24, "京城門坊街隅古跡（五代）": 6}},
+    "song": {"total": 88, "placed": 88, "unplaced": 0, "conf": {"高": 0, "中": 11, "低": 77},
+             "kinds": {"宮殿": 25, "門": 51, "官署": 7, "池園": 1, "礼制": 1, "邸宅": 1, "観": 1, "寺": 1},
+             "excluded": 44, "sources": {"宋城闕古跡（宋タグ）": 70, "京城門坊街隅古跡（宋・今）": 18}},
+}
+exfac9 = {}
+for fn in ("抽出_01_京城門坊街隅古跡.json", "抽出_07_隋城闕古跡.json", "抽出_09_宋城闕古跡.json"):
+    for it in load(HZ / "解説" / fn)["items"]:
+        exfac9[it["id"]] = it
+fac_ids9_all = set()
+for ek, cfg9 in exp_era9.items():
+    e = ej["eras"][ek]
+    lab = f"{ek} レイヤー"
+    fs = e["facilities"]
+    check(e["label"] == {"sui": "隋", "wudai": "五代", "song": "北宋"}[ek], f"{lab}: label が不正")
+    check(len(fs) == cfg9["total"] and e["summary"]["facilities_total"] == cfg9["total"], f"{lab}: 施設数が{cfg9['total']}でない: {len(fs)}")
+    st9 = Counter(f["status"] for f in fs)
+    cf9 = Counter(f["confidence"] for f in fs)
+    kd9 = Counter(f["kind"] for f in fs)
+    check(st9.get("配置", 0) == cfg9["placed"] and st9.get("未配置", 0) == cfg9["unplaced"], f"{lab}: 配置/未配置が不一致: {dict(st9)}")
+    check(e["summary"]["placed"] == cfg9["placed"] and e["summary"]["unplaced"] == cfg9["unplaced"], f"{lab}: summary 配置/未配置が不一致")
+    check({k: cf9.get(k, 0) for k in ("高", "中", "低")} == cfg9["conf"], f"{lab}: 確度が不一致: {dict(cf9)}")
+    check(dict(kd9) == cfg9["kinds"], f"{lab}: 種別が不一致: {dict(kd9)}")
+    check(e["summary"]["by_kind"] == cfg9["kinds"], f"{lab}: summary 種別が不一致")
+    check(e["summary"]["by_confidence"] == cfg9["conf"], f"{lab}: summary 確度が不一致")
+    check(e["summary"]["excluded_count"] == cfg9["excluded"] and len(e["excluded"]) == cfg9["excluded"], f"{lab}: 除外件数が{cfg9['excluded']}でない: {len(e['excluded'])}")
+    check(e["summary"]["extra_source"] == cfg9["sources"], f"{lab}: 出典内訳が不一致: {e['summary']['extra_source']}")
+    check(not e["unplaced"] and e.get("notes", {}).get("default"), f"{lab}: unplaced/notes が不正")
+    for x in e["excluded"]:
+        check(bool(x.get("reason")) and len(x.get("reason", "")) >= 4, f"{lab} 除外 {x.get('id')}: 除外理由が無い")
+    check(len({f["id"] for f in fs}) == len(fs), f"{lab}: 施設IDが一意でない")
+    check(len({f["name"] for f in fs}) == len(fs), f"{lab}: 施設名が重複している")
+    check(len({(f["name"], f["location_name"]) for f in fs}) == len(fs), f"{lab}: 同名同所属の重複がある")
+    area_map9 = {a["id"]: a for a in e["areas"]}
+    for f in fs:
+        flab = f"{lab} {f['id']}({f['name']})"
+        fac_ids9_all.add(f["source_id"])
+        check(f["era"] == ek and f["era_label"] == {"sui": "隋", "wudai": "五代", "song": "北宋"}[ek], f"{flab}: era/era_label が不正")
+        check(f["source_work"] == "河南志", f"{flab}: source_work が河南志でない")
+        check(f["source_id"] in exfac9, f"{flab}: source_id が河南志抽出に無い")
+        if f["source_id"] in exfac9:
+            it9 = exfac9[f["source_id"]]
+            check(it9["category"] in ("門", "寺観", "池園", "邸宅官署", "宮殿", "橋渠"), f"{flab}: 人物・用語・坊などの非施設をマーカーにしている: {it9['category']}")
+            check(f["source_category"] == it9["category"], f"{flab}: source_category が抽出と不一致")
+            check(f["raw_name"] == it9["name"], f"{flab}: raw_name が抽出原文と不一致")
+            check(f["source_refs"] and f["source_refs"][0]["ref"] in it9["line_ids"], f"{flab}: 行IDが抽出の line_ids に無い")
+        check(bool(f["era_tags"]) and bool(f["era_basis"]), f"{flab}: 時代タグ/根拠が空")
+        check(isinstance(f.get("extraction_era_tags"), list), f"{flab}: extraction_era_tags が無い")
+        check(f["requires_review"] is True and "要確認" in f["note"], f"{flab}: 要確認表示が無い")
+        check("元代重編本系統" in f["note"] and "二次編纂" in f["note"], f"{flab}: 元代重編本系統・二次編纂の注記が無い")
+        check(f["source_layer"] == hz_label, f"{flab}: source_layer が不正")
+        check(f["status"] == "配置" and f["confidence"] in ("高", "中", "低"), f"{flab}: status/confidence が不正")
+        check(len(f["source_refs"]) >= 1, f"{flab}: source_refs が空")
+        for r in f["source_refs"]:
+            hz_ref_ok8(r, flab)
+        if f["source_refs"]:
+            check(f["source_text"] == f["source_refs"][0]["source_text"] and f["link"] == f["source_refs"][0]["link"], f"{flab}: source_text/link が先頭 ref と不一致")
+        check(f["x"] is not None and f["y"] is not None, f"{flab}: 座標が無い")
+        check("模式" in f["position_text"] and "模式" in f["basis"] and "要確認" in f["basis"], f"{flab}: 位置/根拠に模式・要確認が無い")
+        if f["place_type"] == "ward":
+            check(f["ward_id"] in {x["id"] for x in fg9} and f["area_id"] == "", f"{flab}: ward 配置の ward_id が不正")
+            fang9 = next((x for x in fg9 if x["id"] == f["ward_id"]), None)
+            if fang9:
+                rr9 = fang9["rect"]
+                check(rr9["x"] - 0.02 <= f["x"] <= rr9["x"] + rr9["w"] + 0.02 and rr9["y"] - 0.02 <= f["y"] <= rr9["y"] + rr9["h"] + 0.02, f"{flab}: 坊セル外の座標")
+                check(f["ward_name"] == fang9["name"], f"{flab}: ward_name が不一致")
+        elif f["place_type"] == "area":
+            check(f["area_id"] in area_map9, f"{flab}: area_id が時代区域に無い")
+            if f["area_id"] in area_map9:
+                rr9 = area_map9[f["area_id"]]["rect"]
+                check(rr9["x"] - 0.02 <= f["x"] <= rr9["x"] + rr9["w"] + 0.02 and rr9["y"] - 0.02 <= f["y"] <= rr9["y"] + rr9["h"] + 0.02, f"{flab}: 区域外の座標")
+                check(f["area_name"] == area_map9[f["area_id"]]["name"], f"{flab}: area_name が不一致")
+        else:
+            check(False, f"{flab}: place_type が不正 {f['place_type']}")
+        check("口" not in f["name"] and "□" not in f["name"], f"{flab}: 欠字・断片が施設名に残る")
+        check(not f["name"].startswith(("次", "又", "其北", "其南", "殿後")), f"{flab}: 文脈句断片が施設名に残る")
+        if f["source_id"] in ("H01-0192", "H01-0193", "H01-0072", "H01-0130", "H01-0156", "H01-0166", "H01-0187", "H01-0188"):
+            check(f["era_tags"] == [{"sui": "隋", "wudai": "五代"}.get(ek, "北宋")] and "抽出era_tags" in f["era_basis"], f"{flab}: 本文根拠の時代校訂/抽出タグ注記が無い")
+# 隋103里注記・五代範囲・金元分離
+check("隋曰里一百三" in js and "隋103里" in js, "app.js に隋103里の関係注記が無い")
+check("reference_gold_yuan" in ej and len(ej["reference_gold_yuan"]) == 4, "金・元の参考分離が4件でない")
+gy_ids9 = set()
+for x in ej["reference_gold_yuan"]:
+    gy_ids9.add(x["id"])
+    check(bool({"金", "元"} & set(x["era_tags"])), f"金元参考 {x['id']}: 金/元タグが無い")
+    check("分離" in x["note"] and "要確認" in x["note"], f"金元参考 {x['id']}: 分離/要確認注記が無い")
+check(not (gy_ids9 & fac_ids9_all), f"金・元の記述が時代別施設に混入している: {sorted(gy_ids9 & fac_ids9_all)}")
+
+# UI 配線
+for tok in ['id="toggle-sui"', 'id="toggle-wudai"', 'id="toggle-song"', 'id="toggle-tang"', 'id="era-legend"', 'id="era-legend-heading"',
+            'id="era-legend-summary"', 'id="era-kind-legend"', 'id="era-legend-note-full"', '隋・五代・北宋', '河南志120坊',
+            '金・元記述は参考情報として分離']:
+    check(tok in ih, f"index.html に Issue #9 要素 {tok} が無い")
+for tok in [".era-fang", ".era-facility-marker", ".era-facility-label", ".era-toggle-label", ".era-active", "#era-legend[hidden]"]:
+    check(tok in css, f"style.css に Issue #9 クラス {tok} が無い")
+for tok in ["fetch('js/public_data/era_layers.json'", "renderEra", "updateEraLabels", "updateEraLegend", "showEraFang",
+            "showEraFacility", "showEraArea", "makeEraDefaultInfo", "renderEraSearch", "runEraSearch", "buildEraSearchIndexes",
+            "toggle-sui", "toggle-wudai", "toggle-song", "era_layers.json", "era-fang", "era-facility", "era-area",
+            "隋・五代・北宋", "隋103里", "reference_gold_yuan"]:
+    check(tok in js, f"app.js に Issue #9 機能 {tok} が無い")
+check("id=\"toggle-tang\"" in ih and "toggle-tang" in js, "既存の唐トグル #toggle-tang が失われている")
+check("setPointerCapture" in js and "移動量が3pxを超えた時点" in js, "Issue #5 の遅延ポインタキャプチャが維持されていない")
+
+# README・報告書・ガイド・スクリーンショット
+for tok in ["Issue #9", "隋・五代・北宋", "河南志120坊", "施設152件", "施設30件", "施設88件", "高0・中14・低138",
+            "高0・中30・低0", "高0・中11・低77", "除外12", "除外3", "除外44", "金・元", "docs/issue9_sui_layer.png",
+            "docs/issue9_wudai_layer.png", "docs/issue9_song_layer.png", "24ファイル", "6.69MB", "data/era_layers.json",
+            "scripts/generate_era_layers.py", "エラー0件"]:
+    check(tok in readme, f"README.md に Issue #9 の記載が無い: {tok}")
+for tok in ["Issue #9", "隋・五代・北宋", "施設152", "施設30", "施設88", "docs/issue9_sui_layer.png", "docs/issue9_wudai_layer.png",
+            "docs/issue9_song_layer.png", "24ファイル", "6.69MB", "era_layers.json"]:
+    check(tok in report, f"data/volumes.md に Issue #9 の記載が無い: {tok}")
+for tok in ["隋・五代・北宋", "河南志120坊", "施設152", "施設30", "施設88", "元代重編本系統", "二次編纂", "金・元記述"]:
+    check(tok in gh, f"guide.html に Issue #9 の記載が無い: {tok}")
+for name in ["issue9_sui_layer.png", "issue9_wudai_layer.png", "issue9_song_layer.png"]:
+    sp9 = ROOT / "docs" / name
+    check(sp9.is_file(), f"docs/{name} が無い")
+    if sp9.is_file():
+        b = sp9.read_bytes()
+        check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/{name} がPNGでないか小さすぎる: {len(b)} bytes")
+
 # ---------- 出力 ----------
 p1_checks = after_p1 - p0_checks
 p2_checks = after_p2 - after_p1
@@ -1350,7 +1568,8 @@ p8_checks = after_legend - after_gates
 p9_checks = after_tang_east - after_legend
 p10_checks = after_issue7 - after_tang_east
 p11_checks = checks - after_issue7
-print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression + Issue #6 Tang layer + city gates + collapsible legend + Tang east gates + Issue #7 facilities + Issue #8 Henan-Zhi)")
+p12_checks = checks - after_issue8
+print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression + Issue #6 Tang layer + city gates + collapsible legend + Tang east gates + Issue #7 facilities + Issue #8 Henan-Zhi + Issue #9 Era layers)")
 print(f"  Phase 0: checks {p0_checks} / errors {p0_errors}")
 print(f"  Phase 1: checks {p1_checks}")
 print(f"  fang: total {fj['summary']['total']} (里{fj['summary']['ri']}/坊{fj['summary']['fang']}) placed {fj['summary']['placed']} unplaced {fj['summary']['unplaced']} conf {fj['summary']['by_confidence']}")
@@ -1376,7 +1595,8 @@ print(f"  Tang east gates: checks {p9_checks} / gates {len(tangs)} (east {[g['na
 print(f"  Issue #7/8 facilities: checks {p10_checks}+{p11_checks} / 唐兩京城坊考 total {tfsum['total']} placed {tfsum['placed']} unplaced {tfsum['unplaced']} conf {tfsum['by_confidence']}")
 print(f"  Issue #8 Henan-Zhi: fang links {len(hzj['fang_links'])} / facility links {sum(len(v) for v in hzj['facility_links'].values())} (GIS {len(hzj['facility_links'])}) / area links {len(hzj['area_links'])} / new facilities {hzsum['new_facilities_total']} (placed {hzsum['new_facilities_placed']} unplaced {hzsum['new_facilities_unplaced']} excluded {hzsum['excluded_unrecorded']})")
 print(f"  combined Tang facilities: {combined_total} (placed {combined_placed} unplaced {combined_unplaced}) conf {dict(combined_conf)} / areas {tj['summary']['areas_total']}")
-print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks} + Gates {p7_checks} + Legend {p8_checks} + TangEastGates {p9_checks} + Issue7 {p10_checks} + Issue8 {p11_checks}) / errors: {len(errors)}")
+print(f"  Issue #9 Era layers: checks {p12_checks} / 河南志120坊 (matched {ej['fang_grid_summary']['matched_tang']} + extra {ej['fang_grid_summary']['extra_unrecorded']}) / 隋 {ej['eras']['sui']['summary']['facilities_total']} 五代 {ej['eras']['wudai']['summary']['facilities_total']} 北宋 {ej['eras']['song']['summary']['facilities_total']} / 金元参考 {len(ej['reference_gold_yuan'])}")
+print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks} + Gates {p7_checks} + Legend {p8_checks} + TangEastGates {p9_checks} + Issue7 {p10_checks} + Issue8/9 {p11_checks}+{p12_checks}) / errors: {len(errors)}")
 if errors:
     for e in errors:
         print("  ERROR:", e)
