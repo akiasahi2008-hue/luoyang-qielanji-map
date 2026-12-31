@@ -2093,9 +2093,9 @@ for f in gardens12:
     check(len(f.get("research_refs", [])) == 1, f"{lab}: research_refs が1件でない")
     if f.get("research_refs"):
         r = f["research_refs"][0]
-        check(r["work"] == "洛陽名園記" and r["chapter"] == "洛陽名園記 " + f["name"], f"{lab}: research_ref の書名/章が不正")
-        check(len(r["quote"]) >= 20 and "wikisource" in r["url"] and "底本未確定" in r["base_text"] + r["note"], f"{lab}: 引文/URL/底本が不正")
-        check(f["description"] == r["quote"], f"{lab}: 説明文が名園記引文と不一致")
+        check(r["work"] == "洛陽名園記" and r["chapter"] == "洛陽名園記 " + f["book_name"], f"{lab}: research_ref の書名/章が不正")
+        check(len(r["quote"]) >= 12 and "wikisource" in r["url"] and "底本未確定" in r["base_text"] + r["note"], f"{lab}: 引文/URL/底本が不正")
+        check(f["description"] == r["full_quote"] and len(r["full_quote"]) >= 30, f"{lab}: 説明文が名園記全文と不一致")
     for r in f.get("source_refs", []):
         hz_ref_ok8(r, f"{lab} 河南志ref")
     if f["status"] == "配置":
@@ -2144,7 +2144,144 @@ for name in ["issue12_song_reenrich.png", "issue12_garden_card.png", "issue12_wu
         b = sp12.read_bytes()
         check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/{name} がPNGでないか小さすぎる: {len(b)} bytes")
 
-# ---------- 22. 地図のピンチズーム対応（Pointer Events） ----------
+# ---------- 22. Issue #13 洛陽名園記19園カード 出典節・和訳行アンカー ----------
+after_issue13 = checks
+MYJ13 = ROOT.parent.parent / "洛陽名園記"
+t13_required = [
+    "docs/issue13_garden_card_375.png", "docs/issue13_huyuan_375.png", "docs/issue13_garden_card_pc.png",
+]
+for f in t13_required:
+    check((ROOT / f).is_file(), f"Issue #13 必須ファイルが無い: {f}")
+check((MYJ13 / "和訳" / "洛陽名園記_和訳.json").is_file() and (MYJ13 / "解説" / "GIS対応表.json").is_file()
+      and (MYJ13 / "index.html").is_file(), "洛陽名園記プロジェクトの参照ファイルが無い")
+myj_hy13 = load(MYJ13 / "和訳" / "洛陽名園記_和訳.json")
+myj_rows13 = {r["line_id"]: r for r in myj_hy13["rows"]}
+check(len(myj_rows13) == 416 and myj_hy13["stats"]["total_lines"] == 416 and myj_hy13["stats"]["translated_lines"] == 416,
+      f"洛陽名園記の和訳行が416行でない: {len(myj_rows13)}")
+myj_html13 = (MYJ13 / "index.html").read_text(encoding="utf-8")
+check(all(f'id="{lid}"' in myj_html13 for lid in ("L001", "L195", "L324", "L416")), "洛陽名園記 index.html に行アンカーが無い")
+check('data-ann-id="A02"' in myj_html13, "洛陽名園記 index.html に校注 A02 が無い")
+gis13 = load(MYJ13 / "解説" / "GIS対応表.json")
+check(gis13["total"] == 19 and gis13["counts"] == {"対応": 2, "推定": 6, "未収録": 11}
+      and gis13["gis_placed"] == 8 and gis13["gis_unplaced"] == 11, f"GIS対応表の件数が想定外: {gis13.get('counts')}")
+gis13_by_id = {r["gis_id"]: r for r in gis13["rows"]}
+check(set(gis13_by_id) == {f["source_id"] for f in gardens12}, "GIS対応表と北宋19園のIDが不一致")
+lu13 = srs12["luoyang_mingyuan"]
+check("四庫全書本" in lu13["base_text"] and "底本未確定" in lu13["base_text"] and lu13["revid"] == 14234065,
+      "洛陽名園記メタの底本情報が四庫全書本暫定でない")
+check(lu13["translation_url"] == "../../洛陽名園記/index.html" and lu13["translation_lines"] == 416,
+      "洛陽名園記メタの和訳URL/行数が不正")
+check(lu13["gis_counts"] == {"対応": 2, "推定": 6, "未収録": 11}, "洛陽名園記メタのGIS対応表件数が不正")
+g13_anchor = {
+    "MYJ-01": "L071", "MYJ-02": "L111", "MYJ-03": "L130", "MYJ-04": "L147", "MYJ-05": "L162",
+    "MYJ-06": "L172", "MYJ-07": "L185", "MYJ-08": "L195", "MYJ-09": "L204", "MYJ-10": "L232",
+    "MYJ-11": "L242", "MYJ-12": "L254", "MYJ-13": "L268", "MYJ-14": "L275", "MYJ-15": "L282",
+    "MYJ-16": "L301", "MYJ-17": "L313", "MYJ-18": "L324", "MYJ-19": "L351",
+}
+g13_gis_expected = {
+    "MYJ-01": "未収録", "MYJ-02": "未収録", "MYJ-03": "未収録", "MYJ-04": "未収録", "MYJ-05": "未収録",
+    "MYJ-06": "未収録", "MYJ-07": "未収録", "MYJ-08": "対応", "MYJ-09": "推定", "MYJ-10": "推定",
+    "MYJ-11": "推定", "MYJ-12": "推定", "MYJ-13": "未収録", "MYJ-14": "未収録", "MYJ-15": "未収録",
+    "MYJ-16": "対応", "MYJ-17": "未収録", "MYJ-18": "推定", "MYJ-19": "推定",
+}
+for f in gardens12:
+    sid13 = f["source_id"]
+    lab = f"Issue13 洛陽名園記 {f['name']}"
+    r = f["research_refs"][0]
+    grow = gis13_by_id[sid13]
+    check(f["book_name"] == grow["name"] and r["book_name"] == f["book_name"], f"{lab}: 正本名がGIS対応表と不一致")
+    check(r["chapter"] == "洛陽名園記 " + f["book_name"], f"{lab}: chapter が正本名でない")
+    exp_url = f"../../洛陽名園記/index.html#{g13_anchor[sid13]}"
+    check(r["translation_url"] == exp_url, f"{lab}: 和訳行アンカーが想定外: {r.get('translation_url')}")
+    anchor13 = r["translation_url"].split("#")[-1]
+    check(anchor13 in myj_rows13 and f'id="{anchor13}"' in myj_html13, f"{lab}: 和訳行アンカー {anchor13} が和訳ページに無い")
+    lns13 = r.get("line_ids", [])
+    check(lns13 and lns13[0] == anchor13 and all(l in myj_rows13 for l in lns13), f"{lab}: 主要句の行IDが不正: {lns13}")
+    if lns13 and all(l in myj_rows13 for l in lns13):
+        check(r["quote"] == "／".join(myj_rows13[l]["original"] for l in lns13), f"{lab}: 主要句が四庫全書本の原文行と不一致")
+    sec_rows13 = [x for x in myj_hy13["rows"] if x["section"] == f["book_name"] and x["kind"] == "prose"]
+    check(bool(sec_rows13) and r["full_quote"] == "".join(x["original"] for x in sec_rows13),
+          f"{lab}: 園条全文が四庫全書本と不一致")
+    check(f["description"] == r["full_quote"], f"{lab}: description が園条全文と不一致")
+    check("四庫全書本" in r["base_text"] and "底本未確定" in r["base_text"] and "revid 14234065" in r["base_text"]
+          and "(四庫全書本)" in r["url"], f"{lab}: 出典節の底本（四庫全書本暫定・底本未確定）が不正")
+    check("底本未確定" in r["base_text"] + r["note"] and "現代校注本の本文は使用していない" in r["note"] and "／" in r["note"],
+          f"{lab}: 底本未確定/現代校注本不使用/行区切りの注記が無い")
+    check(r["gis_status"] == g13_gis_expected[sid13] and r["gis_status"] == grow["status"], f"{lab}: GIS対応表 status が不正")
+    check(r["gis_clue"] == grow["clue"] and r["gis_note"] == grow["note"], f"{lab}: GIS対応表の clue/note が転記されていない")
+    check(f["requires_review"] is True and "要確認" in f["note"], f"{lab}: 要確認表示が無い")
+    if r["gis_status"] == "対応":
+        check(f["status"] == "配置" and f["confidence"] == "中" and f["ward_name"] == grow["gis_ward"]
+              and "GIS対応表: 対応" in f["basis"] and "要確認" in f["basis"], f"{lab}: 対応（配置）の状態/根拠が不正")
+    elif r["gis_status"] == "推定":
+        check(f["status"] == "配置" and f["confidence"] == "中" and f["ward_name"] == grow["gis_ward"]
+              and "GIS対応表: 推定" in f["basis"] and "要確認" in f["basis"], f"{lab}: 推定配置の要確認表示/根拠が不正")
+    else:
+        check(f["status"] == "未配置" and f["confidence"] == "低" and f["x"] is None and f["y"] is None and f["place_type"] == ""
+              and "未収録" in f["unplaced_reason"] and "要確認" in f["unplaced_reason"], f"{lab}: 未収録（未配置）の状態が不正")
+    if f["name"] != f["book_name"]:
+        check((f["name"], f["book_name"]) in (("苗帥園", "苖帥園"), ("呂文穆園", "吕文穆園")),
+              f"{lab}: 正本表記とGIS表記の異同が想定外")
+# GIS対応表の区分件数とレイヤー状態（格上げなし）
+check(sum(1 for f in gardens12 if f["research_refs"][0]["gis_status"] == "対応") == 2, "対応が2件でない")
+check(sum(1 for f in gardens12 if f["research_refs"][0]["gis_status"] == "推定") == 6, "推定が6件でない")
+check(sum(1 for f in gardens12 if f["research_refs"][0]["gis_status"] == "未収録") == 11, "未収録が11件でない")
+check(sum(1 for f in gardens12 if f["status"] == "配置") == 8 and sum(1 for f in gardens12 if f["status"] == "未配置") == 11,
+      "19園の配置8/未配置11が変わった")
+check(all(f["confidence"] == "中" for f in gardens12 if f["status"] == "配置")
+      and all(f["confidence"] == "低" for f in gardens12 if f["status"] == "未配置"), "19園の確度が変わった")
+check(len(gardens12) == 19, f"19園の件数が不正: {len(gardens12)}")
+# 湖園「兼六」句の異同・校注行リンク
+col13 = [f for f in gardens12 if f["research_refs"][0].get("collation")]
+check([f["name"] for f in col13] == ["湖園"], f"校注情報を持つ園が湖園のみでない: {[f['name'] for f in col13]}")
+if col13:
+    h18 = col13[0]
+    r18 = h18["research_refs"][0]
+    c18 = r18["collation"]
+    check(c18["id"] == "A02" and c18["title"] == "湖園「兼六」句", "湖園校注のID/表題が不正")
+    check(c18["anchor_line"] == "L324" and c18["url"] == "../../洛陽名園記/index.html#L324", "湖園校注行リンクが不正")
+    check(c18["line_ids"] == ["L324", "L325", "L326", "L327"] and all(l in myj_rows13 for l in c18["line_ids"]),
+          "湖園校注の行IDが不正")
+    check(r18["line_ids"] == ["L324", "L325", "L326", "L327"] and "兼此六者惟湖園而巳" in r18["quote"], "湖園の主要句が兼六句でない")
+    check("少蒼古" in c18["base"] and "艱眺望" in c18["base"] and "正本" in c18["note"] and "異同" in c18["note"]
+          and "要確認" in c18["note"], "湖園校注の正本（少蒼古・艱眺望）異同の記載が無い")
+    check("聞見後錄" in c18["note"] and any("聞見後錄" in v["witness"] and "乏蒼古" in v["text"] and "無眺望" in v["text"]
+                                             for v in c18["variants"]), "湖園校注に聞見後錄（乏蒼古・無眺望）の異同が無い")
+    check("說郛" in c18["note"] and any("說郛" in v["witness"] for v in c18["variants"]), "湖園校注に說郛の異同が無い")
+# 既存層の確定値不変（Issue #13 は新規マーカー・件数変更なし）
+check(ej["eras"]["song"]["summary"]["facilities_total"] == 124 and ej["eras"]["song"]["summary"]["placed"] == 113
+      and ej["eras"]["song"]["summary"]["unplaced"] == 11, "Issue #13 で北宋124/113/11が変わった")
+check(ej["eras"]["song"]["summary"]["by_confidence"] == {"高": 0, "中": 35, "低": 89}
+      and ej["eras"]["song"]["summary"]["by_kind"] == {"宮殿": 25, "門": 52, "官署": 7, "池園": 23, "礼制": 3, "邸宅": 1, "観": 3, "寺": 10},
+      "Issue #13 で北宋の確度/種別が変わった")
+check(ej["eras"]["wudai"]["summary"]["facilities_total"] == 38 and ej["eras"]["sui"]["summary"]["facilities_total"] == 152
+      and eh["eras"]["houhan"]["summary"]["facilities_total"] == 199 and eh["eras"]["wei"]["summary"]["facilities_total"] == 51
+      and eh["eras"]["jin"]["summary"]["facilities_total"] == 248, "Issue #13 で他レイヤーが変わった")
+# UI 配線・CSS
+for tok in ["translation_url", "garden-line-link", "garden-collation", "garden-fulltext", "garden-gis",
+            "正本表記", "園条の主要句", "校注行", "四庫全書本暫定", "和訳行", "garden-main-quote",
+            "底本: ", "引文テキストを開く", "gis_status", "gis_clue"]:
+    check(tok in js, f"app.js に Issue #13 機能 {tok} が無い")
+for tok in [".garden-line-link", ".garden-collation", ".garden-fulltext", ".garden-gis", ".garden-main-quote",
+            ".garden-collation-link", ".garden-gis-badge", "@media (max-width: 480px)"]:
+    check(tok in css, f"style.css に Issue #13 クラス {tok} が無い")
+check("和訳行アンカー" in js or "和訳行" in js, "app.js に和訳行アンカー表記が無い")
+# README・報告書・ガイド・スクリーンショット
+for tok in ["Issue #13", "洛陽名園記", "19園", "和訳行", "四庫全書本暫定", "底本未確定", "GIS対応表",
+            "対応2", "推定6", "未収録11", "湖園", "兼六", "少蒼古", "艱眺望", "乏蒼古", "無眺望", "校注行",
+            "375px", "docs/issue13_garden_card_375.png", "docs/issue13_huyuan_375.png", "docs/issue13_garden_card_pc.png"]:
+    check(tok in readme, f"README.md に Issue #13 の記載が無い: {tok}")
+for tok in ["Issue #13", "洛陽名園記", "19園", "和訳行", "四庫全書本暫定", "底本未確定", "GIS対応表",
+            "対応2", "推定6", "未収録11", "湖園", "兼六", "校注行", "375px",
+            "docs/issue13_garden_card_375.png", "docs/issue13_huyuan_375.png", "docs/issue13_garden_card_pc.png"]:
+    check(tok in report, f"data/volumes.md に Issue #13 の記載が無い: {tok}")
+for name in ["issue13_garden_card_375.png", "issue13_huyuan_375.png", "issue13_garden_card_pc.png"]:
+    sp13 = ROOT / "docs" / name
+    if sp13.is_file():
+        b = sp13.read_bytes()
+        check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/{name} がPNGでないか小さすぎる: {len(b)} bytes")
+
+# ---------- 23. 地図のピンチズーム対応（Pointer Events） ----------
 after_pinch = checks
 for tok in ["state.pointers", "activePointerIds", "startPinch", "updatePinch", "pointercancel",
             "Math.hypot", "gesturestart", "gesturechange", "MAX_VIEW_W_FACTOR"]:
@@ -2179,7 +2316,8 @@ p12_checks = checks - after_issue8
 p13_checks = checks - after_issue9
 p14_checks = checks - after_issue10
 p15_checks = checks - after_issue11
-p16_checks = after_pinch - after_issue12
+p16_checks = after_issue13 - after_issue12
+p18_checks = after_pinch - after_issue13
 p17_checks = checks - after_pinch
 print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression + Issue #6 Tang layer + city gates + collapsible legend + Tang east gates + Issue #7 facilities + Issue #8 Henan-Zhi + Issue #9 Era layers + Issue #10 Han-Wei-Jin layers + Issue #11 Jin yiwen + Outer gates + Issue #12 Song re-enrichment + pinch zoom)")
 print(f"  Phase 0: checks {p0_checks} / errors {p0_errors}")
@@ -2212,8 +2350,9 @@ print(f"  Issue #10 Han-Wei-Jin layers: checks {p13_checks} / 後漢 {eh['eras']
 print(f"  Issue #11 Jin yiwen: checks {p14_checks} / 引書 {yws11['citations_total']}・既存出典 {yws11['existing_cited_total']}・新規 {yws11['new_items_total']}（里{yws11['li_total']}・坊{yws11['fang_total']}・未配置{yws11['unplaced_new_total']}）・接続 {yws11['connections_total']}・異同 {yws11['variants_total']}")
 print(f"  Outer gates: checks {p15_checks} / 五代 {len(og_wd)}門（施設{ej['eras']['wudai']['summary']['facilities_total']}）・北宋 {len(og_sg)}門（施設{ej['eras']['song']['summary']['facilities_total']}） / 宋史9門・河南志/宋会要8門の異同、永通→羅門、關門追加")
 print(f"  Issue #12 Song re-enrich: checks {p16_checks} / 坊注再抽出 {len(hz_new12)}・洛陽名園記 {len(gardens12)}（配置{len(placed12)}・未配置{len(unplaced12)}）・五代候補 {len(cands12)} / 北宋 {ej['eras']['song']['summary']['facilities_total']}（配置{ej['eras']['song']['summary']['placed']}・未配置{ej['eras']['song']['summary']['unplaced']}）")
+print(f"  Issue #13 洛陽名園記19園: checks {p18_checks} / 出典節・和訳行アンカー19件（四庫全書本暫定・底本未確定）・GIS対応表 対応2/推定6/未収録11・湖園「兼六」句校注A02（校注行L324）・北宋124不変")
 print(f"  Pinch zoom: checks {p17_checks} / Pointer Events 2本指ピンチ拡縮・touch-action none・既存ホイール/ボタン維持")
-print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks} + Gates {p7_checks} + Legend {p8_checks} + TangEastGates {p9_checks} + Issue7 {p10_checks} + Issue8/9/10/11/OG/12/13 {p11_checks}+{p12_checks}+{p13_checks}+{p14_checks}+{p15_checks}+{p16_checks}+{p17_checks}) / errors: {len(errors)}")
+print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks} + Gates {p7_checks} + Legend {p8_checks} + TangEastGates {p9_checks} + Issue7 {p10_checks} + Issue8/9/10/11/OG/12/13/pinch {p11_checks}+{p12_checks}+{p13_checks}+{p14_checks}+{p15_checks}+{p16_checks}+{p18_checks}+{p17_checks}) / errors: {len(errors)}")
 if errors:
     for e in errors:
         print("  ERROR:", e)

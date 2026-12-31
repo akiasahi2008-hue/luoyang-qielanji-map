@@ -2048,7 +2048,7 @@
     var data = state.eraLayers.eras[f.era];
     var html = '';
     html += '<h2 class="info-title">' + kindChipHTML(f.kind, 'chip-card') + esc(f.name) + '</h2>';
-    var subSrc = f.source_kind === '洛陽名園記' ? '洛陽名園記（北宋・李格非・底本未確定）' : '河南志・元代重編本系統・二次編纂';
+    var subSrc = f.source_kind === '洛陽名園記' ? '洛陽名園記（北宋・李格非・四庫全書本暫定・底本未確定）' : '河南志・元代重編本系統・二次編纂';
     html += '<p class="info-subtitle">' + esc(data.label) + 'レイヤー ／ ' + esc(f.source_section) + '（' + esc(subSrc) + '） ／ ' + esc(f.id) + '</p>';
     html += '<div class="info-badges">' +
       badge('確度: ' + f.confidence, 'conf-' + confClass(f.confidence)) +
@@ -2058,7 +2058,7 @@
     if (f.outer_gate) html += badge('外城門（' + (f.direction || '?') + '面）', 'tang-uncertain');
     if (f.source_kind === '外城門補遺') html += badge('外城門研究補遺（宋史）', 'tang-uncertain');
     if (f.source_kind === '坊注再抽出') html += badge('坊注再抽出（北宋存続・要確認）', 'tang-uncertain');
-    if (f.source_kind === '洛陽名園記') html += badge('洛陽名園記（北宋・底本未確定）', 'tang-uncertain');
+    if (f.source_kind === '洛陽名園記') html += badge('洛陽名園記（北宋・四庫全書本暫定・底本未確定）', 'tang-uncertain');
     if (f.garden) html += badge('園（亭臺は説明に含む）', 'term-absent');
     html += '</div><dl>';
     html += '<dt>時代</dt><dd>' + esc(f.era_label) + '（時代タグ: ' + esc((f.era_tags || []).join('・')) + '）</dd>';
@@ -2067,6 +2067,9 @@
       ? '配置（独自座標系の模式配置。' + (f.place_type === 'ward' ? '坊内の相対位置' : '区域内の模式位置') + '）'
       : '未配置（' + esc(f.unplaced_reason) + '）') + '</dd>';
     html += '<dt>種別</dt><dd>' + esc(f.kind) + '（河南志区分: ' + esc(f.source_category) + '）</dd>';
+    if (f.source_kind === '洛陽名園記' && f.book_name && f.book_name !== f.name) {
+      html += '<dt>正本表記</dt><dd>『洛陽名園記』正本では「' + esc(f.book_name) + '」（GIS表記「' + esc(f.name) + '」・要確認）</dd>';
+    }
     html += '<dt>所属</dt><dd>' + esc(f.location_name || '—') + (f.ward_name ? '（坊）' : (f.area_name ? '（区域）' : '')) + '</dd>';
     html += '<dt>位置（模式）</dt><dd>' + esc(f.position_text || '—');
     if (f.status === '配置') {
@@ -2092,13 +2095,44 @@
     if (f.research_refs && f.research_refs.length) {
       var isGardenRef = f.research_refs.some(function (r) { return r.work === '洛陽名園記'; });
       if (isGardenRef) {
-        html += '<div class="henanzhi-source garden-source"><h3>洛陽名園記（北宋・李格非・底本未確定・要確認）</h3>' +
-          '<p class="henanzhi-note">李格非『洛陽名園記』（北宋・1095年）の本文をWikisourceの公開電子テキストから暫定底本として引用しています（底本未確定）。亭臺等は本文に含め、別マーカー化していません。現代校注本の本文は使用していません。</p>';
+        html += '<div class="henanzhi-source garden-source"><h3>洛陽名園記（北宋・李格非・四庫全書本暫定・底本未確定・要確認）</h3>' +
+          '<p class="henanzhi-note">底本はWikisource『洛陽名園記 (四庫全書本)』revid 14234065（文淵閣四庫全書 0587冊・未校正）を暫定とし、<strong>底本未確定</strong>です。原文句（園条の主要句）と和訳ページの該当行アンカー（全416行）を表示します。「／」は原文行（和訳1行）の区切り。亭臺等は本文に含め、別マーカー化していません。現代校注本の本文は使用していません。</p>';
       } else {
         html += '<div class="henanzhi-source outer-gate-source"><h3>外城門研究校注（河南志・宋史・宋会要）</h3>' +
           '<p class="henanzhi-note">五代・北宋の外城（羅郭城）門について、河南志京城部・宋史地理志・宋会要輯稿の記事を併記します。底本は公開電子テキスト（Wikisource）・河南志行対応表を暫定とし、異同・位置は要確認です。</p>';
       }
       f.research_refs.forEach(function (r) {
+        if (r.work === '洛陽名園記' && r.translation_url) {
+          var gLineLabel = (r.line_ids || []).join('・');
+          var gisCls = r.gis_status === '推定' ? ' is-estimated' : (r.gis_status === '未収録' ? ' is-unrecorded' : ' is-matched');
+          html += '<div class="yiwen-ref garden-ref">' +
+            '<p class="yiwen-meta"><strong>' + esc(r.work) + '</strong> ／ ' + esc(r.chapter) + '</p>' +
+            '<p class="garden-main-label">原文句（園条の主要句・四庫全書本・底本未確定）</p>' +
+            '<blockquote class="yiwen-quote garden-main-quote">' + esc(r.quote) + '</blockquote>' +
+            '<p class="garden-line-link"><a href="' + esc(r.translation_url) + '" target="_blank" rel="noopener">和訳行 ' + esc(gLineLabel) + ' を開く（洛陽名園記）</a></p>' +
+            '<p class="garden-gis"><span class="garden-gis-badge' + gisCls + '">GIS対応表: ' + esc(r.gis_status) + '</span> ' +
+              esc(r.gis_clue || '') + (r.gis_note ? ' ' + esc(r.gis_note) : '') + '</p>';
+          if (r.collation) {
+            html += '<div class="garden-collation"><strong>校注 ' + esc(r.collation.id || '') + ' ' + esc(r.collation.title || '') + '（異同・要確認）</strong>' +
+              '<p>' + esc(r.collation.note || '') + '</p>';
+            if (r.collation.variants && r.collation.variants.length) {
+              html += '<ul class="garden-collation-variants">';
+              r.collation.variants.forEach(function (v) {
+                html += '<li><span class="garden-variant-witness">' + esc(v.witness) + '</span>「' + esc(v.text) + '」</li>';
+              });
+              html += '</ul>';
+            }
+            html += '<p class="garden-collation-link"><a href="' + esc(r.collation.url) + '" target="_blank" rel="noopener">校注行 ' + esc(r.collation.anchor_line || '') + ' を開く（洛陽名園記・校注 ' + esc(r.collation.id || '') + '）</a></p></div>';
+          }
+          html += '<p class="yiwen-note">底本: ' + esc(r.base_text) + '。' + esc(r.note) +
+            ' <a href="' + esc(r.url) + '" target="_blank" rel="noopener">引文テキストを開く</a></p>';
+          if (r.full_quote) {
+            html += '<details class="garden-fulltext"><summary>園条全文（四庫全書本・暫定・底本未確定）を表示</summary>' +
+              '<blockquote class="yiwen-quote garden-full-quote">' + esc(r.full_quote) + '</blockquote></details>';
+          }
+          html += '</div>';
+          return;
+        }
         html += '<div class="yiwen-ref"><p class="yiwen-meta"><strong>' + esc(r.work) + '</strong> ／ ' + esc(r.chapter) + '</p>' +
           '<blockquote class="yiwen-quote">' + esc(r.quote) + '</blockquote>' +
           '<p class="yiwen-note">' + esc(r.note) + ' <a href="' + esc(r.url) + '" target="_blank" rel="noopener">引文テキストを開く</a></p></div>';

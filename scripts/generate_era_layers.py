@@ -756,30 +756,42 @@ def build():
             rr = hz_ref(lid)
             if rr:
                 refs.append(rr)
-        research = [OrderedDict([
-            ("id", f"MYJ-{g['id']}"), ("work", "洛陽名園記"), ("chapter", "洛陽名園記 " + g["name"]),
-            ("quote", g["quote"]), ("url", g["source_url"]), ("base_text", g["base_text"]),
+        g13_ref = OrderedDict([
+            ("id", f"MYJ-{g['id']}"), ("work", "洛陽名園記"), ("chapter", "洛陽名園記 " + g["book_name"]),
+            ("book_name", g["book_name"]), ("quote", g["main_quote"]), ("line_ids", g["main_line_ids"]),
+            ("translation_url", g["translation_url"]), ("full_quote", g["quote"]),
+            ("url", g["source_url"]), ("base_text", g["base_text"]),
             ("note", g["citation_note"]),
-        ])]
-        note = g["note"] + " 『河南志』（元代重編本系統・二次編纂）の坊注と『洛陽名園記』（北宋・李格非、底本はWikisource等の公開電子テキストを暫定・底本未確定・要確認）を併記。"
+            ("gis_status", g["gis_status"]), ("gis_clue", g["gis_clue"]), ("gis_note", g["gis_note"]),
+        ])
+        if g.get("collation"):
+            g13_ref["collation"] = OrderedDict(g["collation"])
+        research = [g13_ref]
+        note = g["note"] + " 出典節に『洛陽名園記』四庫全書本（暫定・底本未確定）の主要句と和訳行アンカー（" + g["translation_line"] + "）、GIS対応表（" + g["gis_status"] + "・要確認）を表示。『河南志』（元代重編本系統・二次編纂）の坊注と併記。"
         rec = OrderedDict([
             ("id", f"era-song-MYJ-{g['id']}"), ("source_id", g["id"]), ("source_work", "洛陽名園記"),
             ("era", "song"), ("era_label", "北宋"),
             ("era_tags", ["北宋"]), ("extraction_era_tags", []),
-            ("era_basis", "李格非『洛陽名園記』（北宋・1095年・底本暫定・要確認）"),
+            ("era_basis", "李格非『洛陽名園記』（北宋・1095年・四庫全書本暫定・底本未確定・要確認）"),
             ("source_section", "洛陽名園記（北宋・李格非）"), ("source_category", "池園"),
-            ("raw_name", g["name"]), ("name", g["name"]), ("kind", "池園"),
+            ("raw_name", g["name"]), ("name", g["name"]), ("book_name", g["book_name"]), ("kind", "池園"),
             ("position_text", ""), ("requires_review", True), ("unplaced_reason", ""),
             ("owner", g["owner"]), ("garden", True),
         ])
-        src_layer = "洛陽名園記（北宋・李格非・底本未確定）"
+        src_layer = "洛陽名園記（北宋・李格非・四庫全書本暫定・底本未確定）"
         refs_txt = refs[0]["source_text"] if refs else ""
         link = refs[0]["link"] if refs else g["source_url"]
+        if g["status"] == "配置" and g["gis_status"] == "対応":
+            g13_basis = f"『洛陽名園記』（北宋・李格非・四庫全書本暫定・底本未確定）の{g['book_name']}記事に基づく。本文に坊名「{g['ward']}」の明記あり（GIS対応表: 対応）。坊名から{g['ward']}へ模式配置（要確認）。"
+        elif g["status"] == "配置":
+            g13_basis = f"『洛陽名園記』（北宋・李格非・四庫全書本暫定・底本未確定）の{g['book_name']}記事に基づく。本文に坊名の記載なし。GIS対応表: 推定（要確認）。{g['ward']}へ模式配置（要確認）。"
+        else:
+            g13_basis = f"『洛陽名園記』（北宋・李格非・四庫全書本暫定・底本未確定）の{g['book_name']}記事に基づく。坊名・位置の記載が乏しいため未配置（GIS対応表: 未収録・要確認）。"
+        g13_unplaced = "" if g["status"] == "配置" else "本文に坊名の記載がなく未配置（GIS対応表: 未収録・位置手がかりは対応表に記録済み・要確認）。"
         make_ward_record(rec, g["ward"], "池園", "池園", g["confidence"], g["status"],
                          "洛陽名園記", src_layer, "洛陽名園記（北宋・李格非）", note, refs, research,
-                         "洛陽名園記",
-                         f"『洛陽名園記』（北宋・李格非・底本未確定）の{g['name']}記事に基づく。{('坊名 ' + g['ward'] + ' から模式配置。' if g['status'] == '配置' else '位置・坊名の記載が乏しいため未配置。')}要確認。",
-                         "", g["quote"], refs_txt, link)
+                         "洛陽名園記", g13_basis,
+                         g13_unplaced, g["quote"], refs_txt, link)
         if refs:
             rec["source_text"] = refs[0]["source_text"]
         sr_new.append(rec)
