@@ -2281,6 +2281,95 @@ for name in ["issue13_garden_card_375.png", "issue13_huyuan_375.png", "issue13_g
         b = sp13.read_bytes()
         check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/{name} がPNGでないか小さすぎる: {len(b)} bytes")
 
+# ---------- 24. Issue #14 外郭城門の注記追加（西壁に門なし・外郭8門） ----------
+after_issue14 = checks
+check((ROOT / "docs" / "issue14_legend_375.png").is_file(), "Issue #14 必須ファイルが無い: docs/issue14_legend_375.png")
+for tok in ["外郭城門は8門（南3・東3・北2）で西壁に門はない", "麗景門は金代以降の洛陽城の西門", "隋唐外郭の西門ではない"]:
+    check(tok in ih, f"index.html に Issue #14 の外郭城門注記が無い: {tok}")
+    check(tok in js, f"app.js に Issue #14 の外郭城門注記が無い: {tok}")
+check(ih.count("外郭城門は8門（南3・東3・北2）で西壁に門はない") >= 5,
+      f"index.html の外郭城門注記が唐・隋五代北宋の各注記に行き渡っていない: {ih.count('外郭城門は8門（南3・東3・北2）で西壁に門はない')}")
+check("西1關門" in js and "關門を補遺表示" in js and "關門を補遺表示" in ih, "北宋の關門異同の注記が無い")
+for tok in ["外郭城門は8門（南3・東3・北2）で西壁に門はない", "麗景門は金代以降の洛陽城の西門", "隋唐外郭の西門ではない",
+            "長夏門", "定鼎門", "厚載門", "上東門", "建春門", "永通門", "安喜門", "徽安門", "羅門", "接喜門",
+            "關門", "要確認"]:
+    check(tok in gh, f"guide.html に Issue #14 の外郭城門注記が無い: {tok}")
+
+# 既存門レコードの照合（変更しない。結果を記録・検証）
+# 唐: tang.json gates 8（南3・東3・北2、西0）、麗景門は皇城（太微城）
+tg14 = tj.get("gates", [])
+check(len(tg14) == 8, f"唐レイヤーの外郭門が8門でない: {len(tg14)}")
+check([g["name"] for g in tg14] == ["定鼎門", "長夏門", "厚載門", "上東門", "建春門", "永通門", "安喜門", "徽安門"],
+      f"唐レイヤーの外郭門の顔ぶれが8門（定鼎・長夏・厚載・上東・建春・永通・安喜・徽安）と不一致: {[g['name'] for g in tg14]}")
+sides14 = [g.get("side") for g in tg14]
+check(sides14.count("south") == 3 and sides14.count("east") == 3 and sides14.count("north") == 2 and sides14.count("west") == 0,
+      f"唐レイヤーの外郭門の面別が南3・東3・北2・西0でない: {sides14}")
+check(all(g["name"] != "麗景門" for g in tg14), "唐レイヤーの外郭門に麗景門が含まれている")
+tfj14 = tfj["facilities"]
+tang_lj = [f for f in tfj14 if f.get("name") == "麗景門"]
+check(len(tang_lj) >= 1 and all(f.get("area_name") == "皇城（太微城）" for f in tang_lj),
+      "唐レイヤーの麗景門が皇城（太微城）の門になっていない")
+check(all(f.get("status") != "配置" or f.get("place_type") != "outer" for f in tang_lj), "唐の麗景門が外郭門として配置されている")
+# 五代: 外郭8門（南3・東3・北2、西0）
+wd_og14 = [f for f in ej["eras"]["wudai"]["facilities"] if f.get("outer_gate")]
+check(len(wd_og14) == 8, f"五代レイヤーの外郭門が8門でない: {len(wd_og14)}")
+check({f["name"] for f in wd_og14} == {"定鼎門", "長夏門", "厚載門", "上東門", "建春門", "永通門", "安喜門", "徽安門"},
+      f"五代レイヤーの外郭門の顔ぶれが不一致: {sorted(f['name'] for f in wd_og14)}")
+wd_dirs14 = [f.get("direction") for f in wd_og14]
+check(wd_dirs14.count("南") == 3 and wd_dirs14.count("東") == 3 and wd_dirs14.count("北") == 2 and wd_dirs14.count("西") == 0,
+      f"五代レイヤーの外郭門の面別が南3・東3・北2・西0でない: {wd_dirs14}")
+check(all(f["name"] != "麗景門" for f in wd_og14), "五代レイヤーの外郭門に麗景門が含まれている")
+# 隋: 外郭8門（南3・東3・北2、西壁なし）。顔ぶれは河南志隋城闕古跡の既存抽出のまま（羅門・接喜門、永通門なし）
+sui_og14 = [f for f in ej["eras"]["sui"]["facilities"] if f.get("kind") == "門" and f.get("area_name") == "外郭（隋・模式）"]
+check(len(sui_og14) == 8, f"隋レイヤーの外郭門が8門でない: {len(sui_og14)}")
+check({f["name"] for f in sui_og14} == {"定鼎門", "長夏門", "厚載門", "上東門", "羅門", "建春門", "接喜門", "徽安門"},
+      f"隋レイヤーの外郭門の既存の顔ぶれが想定外: {sorted(f['name'] for f in sui_og14)}")
+check(sum(1 for f in sui_og14 if f["y"] == 4500.0) == 3 and sum(1 for f in sui_og14 if f["x"] == 4600.0) == 3
+      and sum(1 for f in sui_og14 if f["y"] == -3450.0) == 2, "隋レイヤーの外郭門の南3・東3・北2配置が不正")
+check(all(f["x"] != -2100.0 for f in sui_og14), "隋レイヤーの外郭に西壁の門がある")
+check(not any(f["name"] == "麗景門" for f in sui_og14), "隋レイヤーの外郭門に麗景門が含まれている")
+sui_lj = [f for f in ej["eras"]["sui"]["facilities"] if f["name"] == "麗景門"]
+check(len(sui_lj) == 1 and sui_lj[0].get("area_name") == "皇城（隋・太微城）", "隋レイヤーの麗景門が皇城（隋・太微城）の門になっていない")
+# 北宋: 河南志・宋会要の8門（南3・東3・北2）＋宋史地理志の西1關門（補遺・異同）＝既存9門
+sg_og14 = [f for f in ej["eras"]["song"]["facilities"] if f.get("outer_gate")]
+check(len(sg_og14) == 9, f"北宋レイヤーの外郭門が既存9門でない: {len(sg_og14)}")
+sg_base14 = [f for f in sg_og14 if f.get("source_kind") != "外城門補遺"]
+sg_extra14 = [f for f in sg_og14 if f.get("source_kind") == "外城門補遺"]
+check(len(sg_base14) == 8 and {f["name"] for f in sg_base14} == {"定鼎門", "長夏門", "厚載門", "上東門", "羅門", "建春門", "安喜門", "徽安門"},
+      f"北宋の基本8門（河南志・宋会要）の顔ぶれが不一致: {sorted(f['name'] for f in sg_base14)}")
+sg_dirs14 = [f.get("direction") for f in sg_base14]
+check(sg_dirs14.count("南") == 3 and sg_dirs14.count("東") == 3 and sg_dirs14.count("北") == 2 and sg_dirs14.count("西") == 0,
+      f"北宋の基本8門の面別が南3・東3・北2・西0でない: {sg_dirs14}")
+check(len(sg_extra14) == 1 and sg_extra14[0]["name"] == "關門" and sg_extra14[0].get("direction") == "西"
+      and sg_extra14[0].get("source_work") == "宋史", "北宋の宋史地理志による西1關門の補遺が保持されていない")
+check(all(f["name"] != "麗景門" for f in sg_og14), "北宋レイヤーの外郭門に麗景門が含まれている")
+song_lj = [f for f in ej["eras"]["song"]["facilities"] if f["name"] == "麗景門"]
+check(len(song_lj) == 1 and song_lj[0].get("area_name") == "皇城（北宋）", "北宋レイヤーの麗景門が皇城（北宋）の門になっていない")
+# 全レイヤーで外郭門に麗景門なし・麗景門は外郭門ではない
+for ek14 in ("sui", "wudai", "song"):
+    check(not any(f["name"] == "麗景門" and f.get("outer_gate") for f in ej["eras"][ek14]["facilities"]),
+          f"{ek14} レイヤーで麗景門が外郭門扱いになっている")
+# 確定値・他レイヤー不変（注記追加のみ・件数/データ変更なし）
+check(ej["eras"]["sui"]["summary"]["facilities_total"] == 152 and ej["eras"]["wudai"]["summary"]["facilities_total"] == 38
+      and ej["eras"]["song"]["summary"]["facilities_total"] == 124 and ej["eras"]["song"]["summary"]["placed"] == 113
+      and ej["eras"]["song"]["summary"]["unplaced"] == 11, "Issue #14 で隋・五代・北宋の確定値が変わった")
+check(ej["eras"]["song"]["summary"]["by_confidence"] == {"高": 0, "中": 35, "低": 89}, "Issue #14 で北宋の確度が変わった")
+check(tfsum["total"] == 541 and tfsum["placed"] == 491 and tfsum["unplaced"] == 50
+      and combined_total == 637 and combined_placed == 583 and combined_unplaced == 54, "Issue #14 で唐の確定値が変わった")
+check(eh["eras"]["houhan"]["summary"]["facilities_total"] == 199 and eh["eras"]["wei"]["summary"]["facilities_total"] == 51
+      and eh["eras"]["jin"]["summary"]["facilities_total"] == 248, "Issue #14 で後漢・魏・晉が変わった")
+# README・報告書・スクリーンショット
+for tok in ["Issue #14", "外郭城門は8門", "南3・東3・北2", "西壁に門はない", "麗景門", "金代以降", "隋唐外郭の西門ではない",
+            "羅門", "接喜門", "永通門", "關門", "宋史", "375px", "docs/issue14_legend_375.png", "25ファイル", "8.95MB"]:
+    check(tok in readme, f"README.md に Issue #14 の記載が無い: {tok}")
+for tok in ["Issue #14", "外郭城門は8門", "南3・東3・北2", "西壁に門はない", "麗景門", "金代以降", "隋唐外郭の西門ではない",
+            "羅門", "接喜門", "永通門", "關門", "375px", "docs/issue14_legend_375.png"]:
+    check(tok in report, f"data/volumes.md に Issue #14 の記載が無い: {tok}")
+sp14 = ROOT / "docs" / "issue14_legend_375.png"
+if sp14.is_file():
+    b = sp14.read_bytes()
+    check(b[:8] == b"\x89PNG\r\n\x1a\n" and len(b) > 20000, f"docs/issue14_legend_375.png がPNGでないか小さすぎる: {len(b)} bytes")
+
 # ---------- 23. 地図のピンチズーム対応（Pointer Events） ----------
 after_pinch = checks
 for tok in ["state.pointers", "activePointerIds", "startPinch", "updatePinch", "pointercancel",
@@ -2317,7 +2406,8 @@ p13_checks = checks - after_issue9
 p14_checks = checks - after_issue10
 p15_checks = checks - after_issue11
 p16_checks = after_issue13 - after_issue12
-p18_checks = after_pinch - after_issue13
+p18_checks = after_issue14 - after_issue13
+p19_checks = after_pinch - after_issue14
 p17_checks = checks - after_pinch
 print("Validation (Phase 0 + Phase 1 + Phase 2 + Phase 3 + Issue #5 regression + Issue #6 Tang layer + city gates + collapsible legend + Tang east gates + Issue #7 facilities + Issue #8 Henan-Zhi + Issue #9 Era layers + Issue #10 Han-Wei-Jin layers + Issue #11 Jin yiwen + Outer gates + Issue #12 Song re-enrichment + pinch zoom)")
 print(f"  Phase 0: checks {p0_checks} / errors {p0_errors}")
@@ -2351,8 +2441,9 @@ print(f"  Issue #11 Jin yiwen: checks {p14_checks} / 引書 {yws11['citations_to
 print(f"  Outer gates: checks {p15_checks} / 五代 {len(og_wd)}門（施設{ej['eras']['wudai']['summary']['facilities_total']}）・北宋 {len(og_sg)}門（施設{ej['eras']['song']['summary']['facilities_total']}） / 宋史9門・河南志/宋会要8門の異同、永通→羅門、關門追加")
 print(f"  Issue #12 Song re-enrich: checks {p16_checks} / 坊注再抽出 {len(hz_new12)}・洛陽名園記 {len(gardens12)}（配置{len(placed12)}・未配置{len(unplaced12)}）・五代候補 {len(cands12)} / 北宋 {ej['eras']['song']['summary']['facilities_total']}（配置{ej['eras']['song']['summary']['placed']}・未配置{ej['eras']['song']['summary']['unplaced']}）")
 print(f"  Issue #13 洛陽名園記19園: checks {p18_checks} / 出典節・和訳行アンカー19件（四庫全書本暫定・底本未確定）・GIS対応表 対応2/推定6/未収録11・湖園「兼六」句校注A02（校注行L324）・北宋124不変")
+print(f"  Issue #14 外郭城門注記: checks {p19_checks} / 外郭8門（南3・東3・北2・西壁なし）・麗景門は金代以降の西門（既存は皇城・夾城門） / 唐8・五代8・隋8（羅門・接喜門）・北宋8＋宋史關門1＝9 / 確定値不変")
 print(f"  Pinch zoom: checks {p17_checks} / Pointer Events 2本指ピンチ拡縮・touch-action none・既存ホイール/ボタン維持")
-print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks} + Gates {p7_checks} + Legend {p8_checks} + TangEastGates {p9_checks} + Issue7 {p10_checks} + Issue8/9/10/11/OG/12/13/pinch {p11_checks}+{p12_checks}+{p13_checks}+{p14_checks}+{p15_checks}+{p16_checks}+{p18_checks}+{p17_checks}) / errors: {len(errors)}")
+print(f"  total checks: {checks} (Phase0 {p0_checks} + Phase1 {p1_checks} + Phase2 {p2_checks} + Phase3 {p3_checks} + Issue5 {p4_checks} + Issue6 {p6_checks} + Gates {p7_checks} + Legend {p8_checks} + TangEastGates {p9_checks} + Issue7 {p10_checks} + Issue8/9/10/11/OG/12/13/14/pinch {p11_checks}+{p12_checks}+{p13_checks}+{p14_checks}+{p15_checks}+{p16_checks}+{p18_checks}+{p19_checks}+{p17_checks}) / errors: {len(errors)}")
 if errors:
     for e in errors:
         print("  ERROR:", e)
